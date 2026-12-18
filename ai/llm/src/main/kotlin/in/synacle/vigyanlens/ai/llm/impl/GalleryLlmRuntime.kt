@@ -2,26 +2,53 @@ package `in`.synacle.vigyanlens.ai.llm.impl
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.util.Log
+import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
+import com.google.ai.edge.litertlm.Conversation
+import com.google.ai.edge.litertlm.ConversationConfig
+import com.google.ai.edge.litertlm.Engine
+import com.google.ai.edge.litertlm.Message
+import com.google.ai.edge.litertlm.MessageCallback
+import com.google.ai.edge.litertlm.ResponseFormat
+import com.google.ai.edge.litertlm.SamplerConfig
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
+import `in`.synacle.vigyanlens.gallery.common.ImageUtils
 import `in`.synacle.vigyanlens.gallery.data.Accelerator
 import `in`.synacle.vigyanlens.gallery.data.ConfigKeys
 import `in`.synacle.vigyanlens.gallery.data.Model
 import `in`.synacle.vigyanlens.gallery.data.ModelDownloadInfo
 import `in`.synacle.vigyanlens.gallery.data.createLlmChatConfigs
-import `in`.synacle.vigyanlens.gallery.runtime.EXTRA_CONTEXT_MAX_OUTPUT_TOKENS
 import `in`.synacle.vigyanlens.gallery.ui.llmchat.LlmChatModelHelper
+import `in`.synacle.vigyanlens.gallery.ui.llmchat.LlmModelInstance
+import java.util.concurrent.Executors
 import javax.inject.Inject
+import kotlinx.coroutines.CancellationException
 
 /**
- * [LlmRuntime] over the reused Gallery LiteRT-LM helper (third_party/gallery). This is the only
- * place in the app that touches Gallery or LiteRT-LM classes.
+ * [LlmRuntime] over LiteRT-LM. Gallery's helper (third_party/gallery) creates and frees the
+ * engine; conversations are ours, because we need two things the helper does not do:
+ * - **prefix reuse** (D-032): one base conversation per system prompt, created with
+ *   `prefillPrefaceOnInit`, so the prompt is prefilled once; each turn runs on `base.clone()`;
+ * - **constrained JSON**: the schema goes to `sendMessageAsync(responseFormat = json(schema))` on
+ *   a conversation created with `enableResponseFormat` (the helper accepted a schema but dropped it).
+ *
+ * This is the only class in the app that touches Gallery or LiteRT-LM classes.
  */
 internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private val context: Context) :
   LlmRuntime {
   private var model: Model? = null
-  private var supportImage = false
+  private var engine: Engine? = null
+  private var sampler: SamplerConfig? = null
+  private val bases = HashMap<String, Conversation>()
+  private var prefix: Conversation? = null
+  private var structured = false
+
+  private val lock = Any() // a cancel racing a close crashes natively
+  @Volatile private var active: Conversation? = null
+  // Conversation.close() must not run on a LiteRT-LM callback thread (it would join itself).
+  private val closer = Executors.newSingleThreadExecutor { r -> Thread(r, "llm-close").apply { isDaemon = true } }
 
   override fun load(path: String, backend: LlmBackend, supportImage: Boolean, maxContextTokens: Int): String? {
     val accelerator =
@@ -56,51 +83,114 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
       supportImage = supportImage,
       supportAudio = false,
       onDone = { error = it.ifEmpty { null } },
-      systemInstruction = Contents.of(DefaultPromptBuilder.SYSTEM),
-      enableResponseFormat = true,
+      systemInstruction = null,
     )
-    if (error == null) {
-      model = m
-      this.supportImage = supportImage
+    if (error != null) return error
+    val instance = m.instance as? LlmModelInstance ?: return "engine not created"
+    // The helper's own conversation is unused: free it.
+    synchronized(instance.conversationLock) {
+      runCatching { instance.conversation?.close() }
+      instance.conversation = null
     }
-    return error
+    model = m
+    engine = instance.engine
+    sampler =
+      if (backend == LlmBackend.NPU) null
+      else SamplerConfig(topK = TOP_K, topP = TOP_P.toDouble(), temperature = TEMPERATURE.toDouble())
+    return null
   }
 
-  override fun resetConversation(systemPrompt: String) {
-    val m = model ?: return
-    LlmChatModelHelper.resetConversation(
-      model = m,
-      supportImage = supportImage,
-      systemInstruction = Contents.of(systemPrompt),
-      enableResponseFormat = true,
-    )
+  override fun usePrefix(systemPrompt: String, structured: Boolean) {
+    val e = engine ?: return
+    val key = (if (structured) "J|" else "T|") + systemPrompt
+    prefix =
+      bases.getOrPut(key) {
+        e.createConversation(
+          ConversationConfig(
+            systemInstruction = Contents.of(systemPrompt),
+            samplerConfig = sampler,
+            prefillPrefaceOnInit = true,
+            enableResponseFormat = structured,
+          )
+        )
+      }
+    this.structured = structured
   }
 
   override fun send(text: String, image: Bitmap?, maxOutputTokens: Int, jsonSchema: String?, listener: LlmRuntime.Listener) {
-    val m = model ?: return listener.onError("model not loaded")
-    LlmChatModelHelper.runInference(
-      model = m,
-      input = text,
-      resultListener = { partial, done, _ -> if (done) listener.onDone() else if (partial.isNotEmpty()) listener.onChunk(partial) },
-      cleanUpListener = {},
-      onError = { listener.onError(it) },
-      images = listOfNotNull(image),
-      extraContext = mapOf(EXTRA_CONTEXT_MAX_OUTPUT_TOKENS to maxOutputTokens.toString()),
-      responseJsonSchema = jsonSchema,
-    )
+    val base = prefix ?: return listener.onError("model not loaded")
+    val turn =
+      try {
+        base.clone()
+      } catch (e: Exception) {
+        return listener.onError("clone failed: ${e.message}")
+      }
+    active = turn
+    val contents = ArrayList<Content>(2)
+    if (image != null) contents += Content.ImageBytes(ImageUtils.encodeTga(image))
+    contents += Content.Text(text)
+    val format = if (structured && jsonSchema != null) ResponseFormat.json(jsonSchema) else null
+
+    fun finish() {
+      synchronized(lock) { if (active === turn) active = null }
+      closer.execute { synchronized(lock) { runCatching { turn.close() } } }
+    }
+    try {
+      turn.sendMessageAsync(
+        Contents.of(contents),
+        object : MessageCallback {
+          override fun onMessage(message: Message) {
+            val t = message.toString()
+            if (t.isNotEmpty()) listener.onChunk(t)
+          }
+
+          override fun onDone() {
+            finish()
+            listener.onDone()
+          }
+
+          override fun onError(throwable: Throwable) {
+            finish()
+            if (throwable is CancellationException) listener.onDone()
+            else listener.onError(throwable.message ?: "inference failed")
+          }
+        },
+        mapOf("enable_thinking" to false),
+        maxOutputToken = maxOutputTokens,
+        responseFormat = format,
+      )
+    } catch (e: Exception) {
+      finish()
+      listener.onError(e.message ?: "send failed")
+    }
   }
 
   override fun stop() {
-    model?.let { LlmChatModelHelper.stopResponse(it) }
+    synchronized(lock) {
+      try {
+        active?.cancelProcess()
+      } catch (e: Exception) {
+        Log.w(TAG, "cancel failed: ${e.message}")
+      }
+    }
   }
 
   override fun unload() {
+    stop()
+    synchronized(lock) {
+      active = null
+      for (c in bases.values) runCatching { c.close() }
+    }
+    bases.clear()
+    prefix = null
+    engine = null
     val m = model ?: return
     LlmChatModelHelper.cleanUp(m) {}
     model = null
   }
 
   companion object {
+    private const val TAG = "VL_LlmRuntime"
     private const val TASK_ID = "vigyan_tutor"
     // Low temperature: short factual explanations, not creative writing.
     private const val TOP_K = 40

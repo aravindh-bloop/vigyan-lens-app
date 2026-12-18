@@ -47,7 +47,7 @@ private class FakeLlmRuntime(private val scope: CoroutineScope, var chunks: Int 
     return if (backend in failBackends) "no $backend" else null
   }
 
-  override fun resetConversation(systemPrompt: String) {}
+  override fun usePrefix(systemPrompt: String, structured: Boolean) {}
 
   override fun send(text: String, image: Bitmap?, maxOutputTokens: Int, jsonSchema: String?, listener: LlmRuntime.Listener) {
     sends++

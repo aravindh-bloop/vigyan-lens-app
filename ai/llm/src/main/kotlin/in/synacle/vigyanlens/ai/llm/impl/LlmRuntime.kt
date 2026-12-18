@@ -12,8 +12,12 @@ internal interface LlmRuntime {
   /** Loads the model file. Returns null on success or an error message. */
   fun load(path: String, backend: LlmBackend, supportImage: Boolean, maxContextTokens: Int): String?
 
-  /** Starts a fresh conversation with [systemPrompt] as its fixed prefix. */
-  fun resetConversation(systemPrompt: String)
+  /**
+   * Makes [systemPrompt] the prefix of the next [send]. The first time a prefix is seen it is
+   * prefilled once into a base conversation; every later turn starts from a copy of that base, so
+   * the prefix is not processed again (D-032). [structured] turns accept a JSON schema.
+   */
+  fun usePrefix(systemPrompt: String, structured: Boolean)
 
   /** Streams a reply; exactly one of onDone/onError is called at the end (also after [stop]). */
   fun send(text: String, image: Bitmap?, maxOutputTokens: Int, jsonSchema: String?, listener: Listener)

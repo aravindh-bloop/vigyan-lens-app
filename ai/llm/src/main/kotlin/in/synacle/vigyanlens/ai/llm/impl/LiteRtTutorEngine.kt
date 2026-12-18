@@ -167,7 +167,9 @@ constructor(
   private suspend fun warmUp(thread: DedicatedDispatcher) {
     val done = Channel<Unit>(1)
     withContext(thread.dispatcher) {
-      runtime.resetConversation(DefaultPromptBuilder.SYSTEM)
+      // Prefill both fixed prefixes once (D-032); later turns start from copies of them.
+      runtime.usePrefix(DefaultPromptBuilder.STRUCTURED_SYSTEM, structured = true)
+      runtime.usePrefix(DefaultPromptBuilder.SYSTEM, structured = false)
       runtime.send(
         "Hi",
         null,
@@ -263,7 +265,7 @@ constructor(
       running = true
       try {
         withContext(thread.dispatcher) {
-          runtime.resetConversation(system)
+          runtime.usePrefix(system, structured = schema != null)
           runtime.send(
             text,
             image,
