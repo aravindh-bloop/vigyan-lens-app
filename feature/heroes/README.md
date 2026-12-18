@@ -6,14 +6,15 @@
 `Measurement`, a WORLD `ArScene` and a demo-mode script.
 
 ## Pendulum (`phys-pendulum`): `pendulum/measure`
-- **`PendulumAnalyzer`** (pure, preallocated):
-  - PCA on the 3-axis gyro finds the swing axis; projecting onto it rejects twist about the string, and the leftover energy is reported.
-  - Low-pass at 3 Hz, then sensor-timestamped rising zero crossings with a least-squares period fit.
-  - Parabolic-peak timing as a cross-check.
-  - Swing amplitude.
+- **`PendulumAnalyzer`** (pure, preallocated; hardened in D-050):
+  - PCA on the 3-axis gyro finds the swing axis; projecting onto it rejects twist about the string (reported as `twistRatio`).
+  - 3 Hz low-pass; what it removes is reported as `wobbleRatio`.
+  - Zero crossings with hysteresis and timestamp interpolation. Swing numbers come from the gaps (a missed crossing is inferred, outliers are dropped), and the period is a least-squares fit over the latest 10 swings.
+  - A parabolic-peak cross-check; amplitude from the latest 3 peaks; `periodJitter`.
+  - Limit: a twist stronger than the swing itself is not recognised (D-050).
 - **`PendulumMeasurement`:**
   - Gyro at the spec's `sampleRateHz` (50), registered only between `start` and `stop`.
-  - Gates: swinging, ≥ `minSwings`, amplitude ≤ `maxAmplitudeDeg`, twist.
+  - Checks (label, detail and a fix text each): swinging, enough swings, swing size (blocking), no twist, steady hanging point. Thresholds are untuned on a real swing.
   - Trial 1 = long string (MEASURE), trial 2 = short string (APPLY).
   - Results: `length`, `period`, `swings`, `shortLength`, `shortPeriod`, `periodRatio`, `gEstimate` (T = k·√L fit through the origin, g = 4π²/k²).
   - `correctChoice("length_x4")` uses content factors and the student's own exponent (D-047).
