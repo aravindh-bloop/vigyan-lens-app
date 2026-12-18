@@ -49,7 +49,8 @@ constructor(@ApplicationContext private val context: Context, private val dispat
   init {
     scope.launch {
       val stored = load()
-      if (stored != null && stored.apiLevel == Build.VERSION.SDK_INT) {
+      val rulesVersion = context.deviceStore.data.first()[K_RULES]
+      if (stored != null && stored.apiLevel == Build.VERSION.SDK_INT && rulesVersion == RULES_VERSION) {
         _profile.value = stored
         Log.i(TAG, "stored profile: $stored")
       } else {
@@ -76,7 +77,7 @@ constructor(@ApplicationContext private val context: Context, private val dispat
     val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager
     val ramGb = ActivityManager.MemoryInfo().also { am.getMemoryInfo(it) }.totalMem / (1024f * 1024f * 1024f)
     val arcore = arcoreSupported()
-    val tier = DeviceTiering.tier(ramGb, arcore)
+    val tier = DeviceTiering.tier(ramGb)
     return DeviceProfile(
       tier = tier,
       ramGb = ramGb,
@@ -91,11 +92,17 @@ constructor(@ApplicationContext private val context: Context, private val dispat
 
   /** ARCore "supported" means the device is on Google's list (installed or installable). */
   private suspend fun arcoreSupported(): Boolean {
+    var last: ArCoreApk.Availability? = null
     repeat(ARCORE_CHECK_TRIES) {
       val a = runCatching { ArCoreApk.getInstance().checkAvailability(context) }.getOrNull() ?: return false
-      if (!a.isTransient) return a.isSupported
+      last = a
+      if (!a.isTransient) {
+        Log.i(TAG, "ARCore availability: $a")
+        return a.isSupported
+      }
       delay(ARCORE_CHECK_DELAY_MS)
     }
+    Log.i(TAG, "ARCore availability still $last after ${ARCORE_CHECK_TRIES * ARCORE_CHECK_DELAY_MS} ms: treating as unsupported (overlay AR)")
     return false
   }
 
@@ -123,6 +130,7 @@ constructor(@ApplicationContext private val context: Context, private val dispat
       it[K_SOC] = d.socModel
       it[K_API] = d.apiLevel
       it[K_GPU] = d.gpuSafe
+      it[K_RULES] = RULES_VERSION
     }
   }
 
@@ -137,5 +145,8 @@ constructor(@ApplicationContext private val context: Context, private val dispat
     private val K_SOC = stringPreferencesKey("soc")
     private val K_API = intPreferencesKey("api")
     private val K_GPU = booleanPreferencesKey("gpu_safe")
+    private val K_RULES = intPreferencesKey("rules_version")
+    /** Bump when DeviceTiering changes, so stored profiles are detected again (2 = D-046). */
+    private const val RULES_VERSION = 2
   }
 }

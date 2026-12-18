@@ -10,7 +10,7 @@ enum class DeviceTier {
   /** ~6 GB RAM: Gemma 4 E2B text on device (D-035), Show & Learn packs then cloud, ARCore without depth, hands 15 Hz. */
   MID,
 
-  /** 4 GB RAM or no ARCore: no on-device LLM (cloud, then pre-written), overlay AR, hands 10 Hz. */
+  /** ~4 GB RAM: no on-device LLM (cloud, then pre-written), hands 10 Hz. No ARCore -> overlay AR on any tier (D-046). */
   LOW,
 }
 
@@ -60,9 +60,12 @@ object DeviceTiering {
   const val HIGH_LLM = "gemma-4-e2b-it"
   const val MID_LLM = "gemma-4-e2b-it"
 
-  fun tier(ramGb: Float, arcoreSupported: Boolean): DeviceTier =
+  /**
+   * The AI tier comes from RAM only (D-046). ARCore support is separate: it picks full AR or the
+   * overlay AR mode ([DeviceProfile.arcoreSupported]) and never takes the on-device tutor away.
+   */
+  fun tier(ramGb: Float): DeviceTier =
     when {
-      !arcoreSupported -> DeviceTier.LOW
       ramGb >= HIGH_MIN_RAM_GB -> DeviceTier.HIGH
       ramGb >= MID_MIN_RAM_GB -> DeviceTier.MID
       else -> DeviceTier.LOW

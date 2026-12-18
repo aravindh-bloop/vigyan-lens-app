@@ -8,12 +8,11 @@ import org.junit.Test
 
 class DeviceTieringTest {
   @Test
-  fun tiersFollowRamAndArcore() {
-    assertEquals(DeviceTier.HIGH, DeviceTiering.tier(11.3f, arcoreSupported = true)) // 12 GB flagship
-    assertEquals(DeviceTier.HIGH, DeviceTiering.tier(7.5f, arcoreSupported = true))
-    assertEquals(DeviceTier.MID, DeviceTiering.tier(5.5f, arcoreSupported = true)) // Redmi Note 12 (measured 5.5)
-    assertEquals(DeviceTier.LOW, DeviceTiering.tier(3.6f, arcoreSupported = true)) // 4 GB phone
-    assertEquals(DeviceTier.LOW, DeviceTiering.tier(11.3f, arcoreSupported = false)) // no ARCore -> overlay, LOW
+  fun tiersFollowRamOnly() {
+    assertEquals(DeviceTier.HIGH, DeviceTiering.tier(11.3f)) // 12 GB flagship
+    assertEquals(DeviceTier.HIGH, DeviceTiering.tier(7.5f))
+    assertEquals(DeviceTier.MID, DeviceTiering.tier(5.5f)) // Redmi Note 12 (measured 5.5 GB, no ARCore -> still MID)
+    assertEquals(DeviceTier.LOW, DeviceTiering.tier(3.6f)) // 4 GB phone
   }
 
   @Test

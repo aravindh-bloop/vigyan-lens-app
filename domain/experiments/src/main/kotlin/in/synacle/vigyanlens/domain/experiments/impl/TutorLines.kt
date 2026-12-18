@@ -71,7 +71,8 @@ internal class TutorLines(
           Log.w(TAG, "$target failed: ${e.message}")
           false
         }
-      val text = sb.toString().trim()
+      // A reply cut by the token cap ends mid-sentence: keep only complete sentences.
+      val text = completeSentences(sb.toString())
       router.report(decision, target, clock.nowMillis() - t0, tokens)
       if (!ok || text.isEmpty()) continue
       val bad = guard.violations(text)
@@ -86,6 +87,13 @@ internal class TutorLines(
 
   companion object {
     private const val TAG = "VL_Tutor"
+
+    /** Text up to its last sentence end (. ! ?), or "" if there is none. */
+    fun completeSentences(raw: String): String {
+      val t = raw.trim()
+      val end = t.indexOfLast { it == '.' || it == '!' || it == '?' }
+      return if (end < 0) "" else t.substring(0, end + 1)
+    }
     /** On-device: a MID phone needs ~5.5 s to the first token + 40 tokens at ~5 tok/s (PERF.md). */
     const val DEVICE_TIMEOUT_MS = 30_000L
     const val CLOUD_TIMEOUT_MS = 10_000L

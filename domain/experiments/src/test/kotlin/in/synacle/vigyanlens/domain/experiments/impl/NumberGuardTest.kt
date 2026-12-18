@@ -22,3 +22,12 @@ class NumberGuardTest {
     assertEquals(listOf("42"), guard.violations("You did 42 swings."))
   }
 }
+
+class CompleteSentencesTest {
+  @Test
+  fun cutRepliesKeepOnlyWholeSentences() {
+    assertEquals("It took 2.00 s. Gravity pulls it back.", TutorLines.completeSentences("It took 2.00 s. Gravity pulls it back. This confirms"))
+    assertEquals("", TutorLines.completeSentences("This confirms that the"))
+    assertEquals("Why? Because.", TutorLines.completeSentences(" Why? Because. "))
+  }
+}
