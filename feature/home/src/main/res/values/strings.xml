@@ -3,6 +3,8 @@
     <string name="home_title">Science Workshop</string>
     <string name="home_subtitle">Pick a shelf. Explore a subject!</string>
     <string name="home_now_looking">Now looking: %1$s</string>
+    <string name="home_app_title">VIGYAN LENS</string>
+    <string name="home_show_learn">SHOW &amp; LEARN</string>
     <string name="home_choose_subject">Choose a subject</string>
     <string name="home_close">Close</string>
     <string name="home_motion_on">Motion: on</string>

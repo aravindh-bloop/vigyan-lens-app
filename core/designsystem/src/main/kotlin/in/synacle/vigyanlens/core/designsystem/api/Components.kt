@@ -40,6 +40,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -76,6 +77,8 @@ fun VlPrimaryButton(
   contentColor: Color = VlColors.White,
   minHeight: Dp = VlSpacing.button,
   textStyle: TextStyle = MaterialTheme.typography.labelLarge,
+  shape: Shape = VlShapes.pill,
+  shadowRadius: Dp = 999.dp,
 ) {
   val interaction = remember { MutableInteractionSource() }
   val pressed by interaction.collectIsPressedAsState()
@@ -83,10 +86,10 @@ fun VlPrimaryButton(
     onClick = onClick,
     modifier = modifier
       .height(minHeight)
-      .vlHardShadow(offset = if (pressed) VlShadow.pressed else VlShadow.control, radius = 999.dp),
+      .vlHardShadow(offset = if (pressed) VlShadow.pressed else VlShadow.control, radius = shadowRadius),
     enabled = enabled,
     interactionSource = interaction,
-    shape = VlShapes.pill,
+    shape = shape,
     colors = ButtonDefaults.buttonColors(
       containerColor = containerColor,
       contentColor = contentColor,

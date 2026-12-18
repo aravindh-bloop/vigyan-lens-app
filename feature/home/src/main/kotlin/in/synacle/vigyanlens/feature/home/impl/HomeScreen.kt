@@ -60,7 +60,7 @@ import `in`.synacle.vigyanlens.core.designsystem.api.VlColors
 import `in`.synacle.vigyanlens.core.designsystem.api.VlIconButton
 import `in`.synacle.vigyanlens.core.designsystem.api.VlPill
 import `in`.synacle.vigyanlens.core.designsystem.api.VlPrimaryButton
-import `in`.synacle.vigyanlens.core.designsystem.api.VlSecondaryButton
+import `in`.synacle.vigyanlens.core.designsystem.api.VlShapes
 import `in`.synacle.vigyanlens.core.designsystem.api.VlSpacing
 import `in`.synacle.vigyanlens.core.perf.api.QualityTier
 import `in`.synacle.vigyanlens.feature.home.R
@@ -179,13 +179,12 @@ internal fun HomeScreenContent(
       drawRoom(w, h, camX, camY, anim, animateObjects, k)
       active.let { focused ->
         val fp = subjectPosition(focused, w, baseY, shelfShift, camX, camY)
-        drawFocusRing(fp.x, fp.y - 60f * k, k)
+        drawFocusRing(fp.x, fp.y - 79f * k, k)
       }
       for (subject in HomeSubject.entries) {
         val p = subjectPosition(subject, w, baseY, shelfShift, camX, camY)
         drawShelf(subject, p.x, p.y, subject == active, anim, animateObjects, k)
       }
-      drawWorkbench(centerX, h * 0.79f, active, anim, animateObjects, k)
     }
 
     for (subject in HomeSubject.entries) {
@@ -207,51 +206,31 @@ internal fun HomeScreenContent(
       }
     }
 
-    VlCard(
+    Row(
       modifier = Modifier
         .align(Alignment.TopStart)
-        .windowInsetsPadding(WindowInsets.statusBars)
-        .padding(VlSpacing.screen)
-        .width(224.dp),
-    ) {
-      Column(modifier = Modifier.padding(VlSpacing.md)) {
-        Text(
-          text = stringResource(R.string.home_title),
-          style = MaterialTheme.typography.headlineMedium,
-          color = VlColors.Ink,
-        )
-        Text(
-          text = stringResource(R.string.home_subtitle),
-          style = MaterialTheme.typography.bodyMedium,
-          color = VlColors.Muted,
-        )
-      }
-    }
-
-    Box(
-      modifier = Modifier
         .fillMaxWidth()
         .windowInsetsPadding(WindowInsets.statusBars)
-        .padding(top = 100.dp),
-      contentAlignment = Alignment.Center,
+        .padding(VlSpacing.screen),
+      horizontalArrangement = Arrangement.SpaceBetween,
+      verticalAlignment = Alignment.CenterVertically,
     ) {
-      VlPill(
-        text = stringResource(R.string.home_now_looking, stringResource(active.labelRes)),
-        containerColor = VlColors.Cream,
+      Text(
+        text = stringResource(R.string.home_app_title),
+        style = MaterialTheme.typography.headlineLarge,
+        color = VlColors.Ink,
+        maxLines = 1,
+      )
+      VlPrimaryButton(
+        text = stringResource(R.string.home_show_learn),
+        onClick = { onSubjectSelected(HomeSubject.SHOW_LEARN) },
+        containerColor = VlColors.Berry,
         textStyle = MaterialTheme.typography.labelMedium,
+        minHeight = VlSpacing.touch,
+        shape = VlShapes.medium,
+        shadowRadius = 22.dp,
       )
     }
-
-    VlSecondaryButton(
-      text = stringResource(if (look.motionEnabled && look.hasSensor) R.string.home_motion_on else R.string.home_motion_off),
-      onClick = onToggleMotion,
-      modifier = Modifier
-        .align(Alignment.TopEnd)
-        .windowInsetsPadding(WindowInsets.statusBars)
-        .padding(VlSpacing.screen),
-      containerColor = VlColors.Paper,
-      textStyle = MaterialTheme.typography.labelMedium,
-    )
 
     Column(
       modifier = Modifier
@@ -384,10 +363,6 @@ private fun nearestSubject(
 
 private fun DrawScope.drawRoom(w: Float, h: Float, camX: Float, camY: Float, t: Float, animate: Boolean, k: Float) {
   drawRect(VlColors.Cream, size = Size(w, h))
-  val windowW = w * 0.23f
-  val windowH = h * 0.18f
-  drawWindow(w * 0.10f + camX * 0.04f, h * 0.17f + camY * 0.03f, windowW, windowH, t, animate, k)
-  drawWindow(w * 0.67f + camX * 0.04f, h * 0.14f + camY * 0.03f, windowW, windowH, t + 1.8f, animate, k)
 
   val floorTop = h * 0.70f
   drawRect(VlColors.Sun.copy(alpha = 0.10f), topLeft = Offset(0f, floorTop), size = Size(w, h - floorTop))
@@ -414,51 +389,51 @@ private fun DrawScope.drawRoom(w: Float, h: Float, camX: Float, camY: Float, t: 
   drawRoundRect(VlColors.Ink.copy(alpha = 0.45f), topLeft = Offset(-20f * k, plankY), size = Size(w + 40f * k, plankH), cornerRadius = CornerRadius(plankH / 2f), style = Stroke(2.5f * k))
 }
 
-private fun DrawScope.drawWindow(x: Float, y: Float, w: Float, h: Float, t: Float, animate: Boolean, k: Float) {
-  val r = 18f * k
-  drawRoundRect(VlColors.Ink.copy(alpha = 0.20f), topLeft = Offset(x + 5f * k, y + 5f * k), size = Size(w, h), cornerRadius = CornerRadius(r))
-  drawRoundRect(VlColors.Sky, topLeft = Offset(x, y), size = Size(w, h), cornerRadius = CornerRadius(r))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(x, y), size = Size(w, h), cornerRadius = CornerRadius(r), style = Stroke(3f * k))
-  drawLine(VlColors.Ink, Offset(x + w / 2f, y), Offset(x + w / 2f, y + h), strokeWidth = 3f * k)
-  drawLine(VlColors.Ink, Offset(x, y + h / 2f), Offset(x + w, y + h / 2f), strokeWidth = 3f * k)
-  val drift = if (animate) sin(t) * w * 0.04f else 0f
-  drawCircle(VlColors.Sun, radius = h * 0.13f, center = Offset(x + w * 0.74f + drift, y + h * 0.26f))
-  drawCircle(VlColors.Paper, radius = h * 0.10f, center = Offset(x + w * 0.28f - drift, y + h * 0.34f))
-  drawCircle(VlColors.Paper, radius = h * 0.13f, center = Offset(x + w * 0.39f - drift, y + h * 0.31f))
-  drawRoundRect(VlColors.Paper, topLeft = Offset(x + w * 0.18f - drift, y + h * 0.34f), size = Size(w * 0.36f, h * 0.11f), cornerRadius = CornerRadius(h * 0.06f))
-  val sillH = 8f * k
-  drawRoundRect(VlColors.Cream, topLeft = Offset(x - 8f * k, y + h - 4f * k), size = Size(w + 16f * k, sillH), cornerRadius = CornerRadius(sillH / 2f))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(x - 8f * k, y + h - 4f * k), size = Size(w + 16f * k, sillH), cornerRadius = CornerRadius(sillH / 2f), style = Stroke(2.5f * k))
-}
-
 private fun DrawScope.drawShelf(subject: HomeSubject, x: Float, y: Float, active: Boolean, t: Float, animate: Boolean, k: Float) {
-  val scale = if (active) 1.06f else 1f
-  val cardW = 96f * k * scale
-  val cardH = 120f * k * scale
-  val left = x - cardW / 2f
-  val top = y - cardH
   val color = subjectColor(subject)
+  val w = 116f * k
+  val h = 158f * k
+  val left = x - w / 2f
+  val top = y - h
+  val r = 14f * k
+  val edge = 6f * k
 
-  if (active) {
-    drawCircle(VlColors.Sun.copy(alpha = 0.28f), radius = 74f * k * scale, center = Offset(x, y - cardH * 0.52f))
-    val bookW = 26f * k
-    val bookH = 72f * k
-    val bookX = left + cardW + 4f * k
-    val bookY = top + 22f * k
-    drawRoundRect(VlColors.Sun, topLeft = Offset(bookX, bookY), size = Size(bookW, bookH), cornerRadius = CornerRadius(8f * k))
-    drawRoundRect(VlColors.Ink, topLeft = Offset(bookX, bookY), size = Size(bookW, bookH), cornerRadius = CornerRadius(8f * k), style = Stroke(3f * k))
+  if (active) drawCircle(VlColors.Sun.copy(alpha = 0.30f), radius = 96f * k, center = Offset(x, y - h / 2f))
+
+  drawRoundRect(VlColors.Ink.copy(alpha = 0.22f), topLeft = Offset(left + edge, top + edge), size = Size(w, h), cornerRadius = CornerRadius(r))
+  drawRoundRect(VlColors.Paper, topLeft = Offset(left, top), size = Size(w, h), cornerRadius = CornerRadius(r))
+  drawRoundRect(color, topLeft = Offset(left, top), size = Size(w, h), cornerRadius = CornerRadius(r), style = Stroke(3f * k))
+
+  val crownH = 12f * k
+  drawRoundRect(color, topLeft = Offset(left - 8f * k, top - crownH), size = Size(w + 16f * k, crownH), cornerRadius = CornerRadius(5f * k))
+  drawRoundRect(VlColors.Ink, topLeft = Offset(left - 8f * k, top - crownH), size = Size(w + 16f * k, crownH), cornerRadius = CornerRadius(5f * k), style = Stroke(2f * k))
+
+  val rows = 2
+  val boardH = 7f * k
+  val innerTop = top + 10f * k
+  val innerBottom = y - 10f * k
+  val rowH = (innerBottom - innerTop) / rows
+  val palette = listOf(color, VlColors.Sun, VlColors.Sky, VlColors.Cream, VlColors.Grass, VlColors.Paper)
+  val perRow = (subject.bookCount + rows - 1) / rows
+
+  for (row in 0 until rows) {
+    val boardY = innerTop + (row + 1) * rowH - boardH
+    drawRoundRect(VlColors.Cream, topLeft = Offset(left + edge, boardY), size = Size(w - 2f * edge, boardH), cornerRadius = CornerRadius(3f * k))
+    drawRoundRect(VlColors.Ink, topLeft = Offset(left + edge, boardY), size = Size(w - 2f * edge, boardH), cornerRadius = CornerRadius(3f * k), style = Stroke(2f * k))
+
+    val areaW = w - 20f * k
+    val slot = areaW / perRow
+    val maxBookH = rowH - boardH - 4f * k
+    for (i in 0 until perRow) {
+      val bw = slot * 0.76f
+      val bh = maxBookH * (0.62f + ((i * 37 + row * 11) % 33) / 100f)
+      val bx = left + 10f * k + i * slot + (slot - bw) / 2f
+      val by = boardY - bh
+      drawRoundRect(palette[(i + row) % palette.size], topLeft = Offset(bx, by), size = Size(bw, bh), cornerRadius = CornerRadius(3f * k))
+      drawRoundRect(VlColors.Ink, topLeft = Offset(bx, by), size = Size(bw, bh), cornerRadius = CornerRadius(3f * k), style = Stroke(2f * k))
+      drawLine(VlColors.Ink.copy(alpha = 0.35f), Offset(bx + bw * 0.66f, by + 5f * k), Offset(bx + bw * 0.66f, by + bh - 5f * k), strokeWidth = 2f * k)
+    }
   }
-
-  val r = 18f * k
-  drawRoundRect(VlColors.Ink.copy(alpha = 0.22f), topLeft = Offset(left + 5f * k, top + 5f * k), size = Size(cardW, cardH), cornerRadius = CornerRadius(r))
-  drawRoundRect(color, topLeft = Offset(left, top), size = Size(cardW, cardH), cornerRadius = CornerRadius(r))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(left, top), size = Size(cardW, cardH), cornerRadius = CornerRadius(r), style = Stroke(3f * k))
-  drawRoundRect(VlColors.Paper, topLeft = Offset(left + 8f * k, top + 8f * k), size = Size(cardW - 16f * k, 24f * k), cornerRadius = CornerRadius(10f * k))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(left + 8f * k, top + 8f * k), size = Size(cardW - 16f * k, 24f * k), cornerRadius = CornerRadius(10f * k), style = Stroke(2f * k))
-  drawRoundRect(VlColors.Cream, topLeft = Offset(left + 12f * k, y - 20f * k), size = Size(cardW - 24f * k, 16f * k), cornerRadius = CornerRadius(8f * k))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(left + 12f * k, y - 20f * k), size = Size(cardW - 24f * k, 16f * k), cornerRadius = CornerRadius(8f * k), style = Stroke(2.5f * k))
-
-  drawShelfIcon(subject, x, top + 70f * k * scale, t, animate, scale * k)
 }
 
 private fun DrawScope.drawShelfIcon(subject: HomeSubject, x: Float, y: Float, t: Float, animate: Boolean, s: Float) {
@@ -515,29 +490,8 @@ private fun DrawScope.drawLeafShape(x: Float, y: Float, size: Float, angle: Floa
   }
 }
 
-private fun DrawScope.drawWorkbench(x: Float, y: Float, subject: HomeSubject, t: Float, animate: Boolean, k: Float) {
-  val color = subjectColor(subject)
-  val half = 82f * k
-  val top = y - 4f * k
-  drawLine(VlColors.Ink, Offset(x - 52f * k, y + 24f * k), Offset(x - 52f * k, y + 78f * k), strokeWidth = 6f * k, cap = StrokeCap.Round)
-  drawLine(VlColors.Ink, Offset(x + 52f * k, y + 24f * k), Offset(x + 52f * k, y + 78f * k), strokeWidth = 6f * k, cap = StrokeCap.Round)
-  drawRoundRect(VlColors.Ink.copy(alpha = 0.20f), topLeft = Offset(x - half + 5f * k, top + 5f * k), size = Size(half * 2f, 30f * k), cornerRadius = CornerRadius(12f * k))
-  drawRoundRect(VlColors.Paper, topLeft = Offset(x - half, top), size = Size(half * 2f, 30f * k), cornerRadius = CornerRadius(12f * k))
-  drawRoundRect(VlColors.Ink, topLeft = Offset(x - half, top), size = Size(half * 2f, 30f * k), cornerRadius = CornerRadius(12f * k), style = Stroke(3f * k))
-
-  val pivotY = y - 116f * k
-  drawLine(VlColors.Ink, Offset(x - 28f * k, pivotY), Offset(x + 28f * k, pivotY), strokeWidth = 5f * k, cap = StrokeCap.Round)
-  val angle = if (animate) sin(t * 1.1f) * 0.6f else 0.35f
-  val length = 78f * k
-  val bobX = x + sin(angle) * length
-  val bobY = pivotY + cos(angle) * length
-  drawLine(VlColors.Ink, Offset(x, pivotY), Offset(bobX, bobY), strokeWidth = 4f * k, cap = StrokeCap.Round)
-  drawCircle(color, radius = 18f * k, center = Offset(bobX, bobY))
-  drawCircle(VlColors.Ink, radius = 18f * k, center = Offset(bobX, bobY), style = Stroke(3f * k))
-}
-
 private fun DrawScope.drawFocusRing(x: Float, y: Float, k: Float) {
-  val radius = 78f * k
+  val radius = 100f * k
   drawCircle(VlColors.Paper.copy(alpha = 0.90f), radius = radius, center = Offset(x, y))
   drawCircle(VlColors.Coral, radius = radius, center = Offset(x, y), style = Stroke(5f * k))
   drawCircle(VlColors.Ink, radius = radius - 4f * k, center = Offset(x, y), style = Stroke(2f * k))
