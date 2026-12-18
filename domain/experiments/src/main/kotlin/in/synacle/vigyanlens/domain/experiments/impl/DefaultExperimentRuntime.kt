@@ -2,11 +2,13 @@ package `in`.synacle.vigyanlens.domain.experiments.impl
 
 import android.util.Log
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudAi
+import `in`.synacle.vigyanlens.ai.llm.api.LessonSnippet
 import `in`.synacle.vigyanlens.ai.llm.api.LlmModels
 import `in`.synacle.vigyanlens.ai.llm.api.ModelManager
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
 import `in`.synacle.vigyanlens.ai.llm.api.TutorEngine
 import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
+import `in`.synacle.vigyanlens.ai.rag.api.LessonIndex
 import `in`.synacle.vigyanlens.ai.router.api.AiRouter
 import `in`.synacle.vigyanlens.ai.router.api.AiTask
 import `in`.synacle.vigyanlens.ai.router.api.Target
@@ -71,6 +73,7 @@ constructor(
   private val clock: MonotonicClock,
   private val models: ModelManager,
   private val device: DeviceProfileProvider,
+  private val lessons: LessonIndex,
 ) : ExperimentRuntime {
   private val lines = TutorLines(router, engine, cloud, prompts, clock)
 
@@ -323,10 +326,14 @@ constructor(
         PhaseKind.APPLY -> "In 1 or 2 short sentences, link the student's result to everyday life."
         else -> "In 1 or 2 short sentences, help the student with this step."
       }
-    val request = TutorRequest(spec.title, spec.subject.jsonName(), phase.kind.jsonName(), text.measured(values), question = instruction)
+    val request = TutorRequest(spec.title, spec.subject.jsonName(), phase.kind.jsonName(), text.measured(values), snippets(spec.title + " " + phase.tutor), question = instruction)
     val task = if (phase.kind == PhaseKind.ANALYZE) AiTask.ExplainResult(spec.id) else AiTask.Narration(spec.id, phase.kind.jsonName())
     return lines.generate(task, request, TutorEngine.IN_EXPERIMENT_MAX_TOKENS, guard ?: NumberGuard(spec, values.values))
   }
+
+  /** Top lesson snippets for grounding (BM25, on device); PromptBuilder trims them to budget. */
+  private suspend fun snippets(query: String): List<LessonSnippet> =
+    runCatching { lessons.search(query, SNIPPETS) }.getOrDefault(emptyList()).map { LessonSnippet(it.chunk.source, it.chunk.text) }
 
   // ---- follow-up questions ----
 
@@ -342,7 +349,7 @@ constructor(
         val phase = spec.phases[st.phaseIndex]
         val values = text.values(st.result, st.inputs)
         _state.update { it.copy(tutor = TutorLine("", Target.PREWRITTEN, streaming = true)) }
-        val request = TutorRequest(spec.title, spec.subject.jsonName(), phase.kind.jsonName(), text.measured(values), question = q)
+        val request = TutorRequest(spec.title, spec.subject.jsonName(), phase.kind.jsonName(), text.measured(values), snippets("${spec.title} $q"), question = q)
         val answer =
           lines.generate(AiTask.FollowUpQuestion(spec.id, q), request, TutorEngine.DEFAULT_MAX_TOKENS, guard ?: NumberGuard(spec, values.values)) { partial, src ->
             _state.update { it.copy(tutor = TutorLine(partial, src, streaming = true)) }
@@ -420,6 +427,7 @@ constructor(
     private const val TAG = "VL_Runtime"
     private const val READING_INTERVAL_MS = 33L // <= 30 Hz to the UI
     private const val MAX_QUESTION_CHARS = 300
+    private const val SNIPPETS = 3
     private val SENTENCE = Regex("(?<=[.!?])\\s+")
   }
 }

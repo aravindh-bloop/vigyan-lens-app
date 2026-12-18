@@ -8,6 +8,7 @@ import `in`.synacle.vigyanlens.core.common.api.Outcome
 import `in`.synacle.vigyanlens.core.testing.FakeAiRouter
 import `in`.synacle.vigyanlens.core.testing.FakeCloudAi
 import `in`.synacle.vigyanlens.core.testing.FakeDeviceProfileProvider
+import `in`.synacle.vigyanlens.core.testing.FakeLessonIndex
 import `in`.synacle.vigyanlens.core.testing.FakeMeasurement
 import `in`.synacle.vigyanlens.core.testing.FakeModelManager
 import `in`.synacle.vigyanlens.core.testing.FakeTutorEngine
@@ -72,11 +73,12 @@ class DefaultExperimentRuntimeTest {
     val router = FakeAiRouter { target }
     val cloud = FakeCloudAi()
     val records = Records()
+    val lessons = FakeLessonIndex(listOf(`in`.synacle.vigyanlens.ai.rag.api.LessonChunk("c1", "phys-pendulum/analyze", "Pendulum: longer strings swing slower.")))
     val measurement = FakeMeasurement("PendulumMeasurement", ::pendulumResult, correctChoices = mapOf("length_x4" to 1))
     val runtime =
       DefaultExperimentRuntime(
         validator, router, engine, cloud, prompts, records, TestAppDispatchers(dispatcher), TestClock(scope.testScheduler),
-        FakeModelManager(ready = setOf("gemma-4-e2b-it")), FakeDeviceProfileProvider(),
+        FakeModelManager(ready = setOf("gemma-4-e2b-it")), FakeDeviceProfileProvider(), lessons,
       )
 
     fun next(times: Int = 1) = repeat(times) { runtime.onAction(StudentAction.Next) }
@@ -247,6 +249,9 @@ class DefaultExperimentRuntimeTest {
     val st = r.runtime.state.value
     assertEquals(Target.CLOUD, st.tutor!!.source)
     assertEquals("Gravity pulls the bob back to the middle.", st.tutor!!.text)
+    assertTrue(r.lessons.queries.single().contains("Why does it swing?"))
+    val sent = (r.cloud.requests.single() as `in`.synacle.vigyanlens.ai.cloud.api.CloudRequest.Tutor).user
+    assertTrue(sent, sent.contains("Why does it swing?"))
     assertFalse(st.tutor!!.streaming)
     r.runtime.stop()
 
