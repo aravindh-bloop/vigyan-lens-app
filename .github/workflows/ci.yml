@@ -27,6 +27,9 @@ jobs:
       - name: Install Android SDK platform 37
         run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-37.0" "platforms;android-37.1" > /dev/null
 
+      - name: Validate content (specs and Show & Learn packs)
+        run: ./gradlew :tools:validate-content:run :tools:validate-content:test
+
       - name: Build debug APK
         run: ./gradlew assembleDebug --stacktrace
 
