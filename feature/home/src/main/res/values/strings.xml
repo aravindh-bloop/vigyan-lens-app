@@ -24,6 +24,8 @@
     <string name="lessons_back">Back</string>
     <string name="lessons_start">Start lab</string>
     <string name="lessons_soon">Coming soon</string>
+    <string name="lessons_hero_badge">★ Ready lab</string>
+    <string name="lessons_other_chapters">Other chapters on this shelf</string>
     <string name="lessons_ready_sub">Hands-on lab with your phone</string>
     <string name="lessons_soon_sub">Chapter book</string>
     <string name="lessons_progress">%1$d%% done</string>
