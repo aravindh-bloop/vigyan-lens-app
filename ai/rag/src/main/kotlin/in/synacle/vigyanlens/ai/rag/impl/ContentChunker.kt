@@ -27,6 +27,19 @@ internal object ContentChunker {
       if (t.isNotEmpty()) split(t).forEachIndexed { i, s -> out += LessonChunk("$id/$source/$i", "$id/$source", "$title: $s") }
     }
     add("summary", listOf(o.str("summary"), (o["conceptTags"] as? JsonArray)?.mapNotNull { it.str() }?.joinToString(", ")))
+    // Teaching sections (content/templates): the tutor's "Why?" answers are grounded in these first.
+    objects(o, "concepts").forEach { c -> add("concept:${c.str("id")}", listOf(c.str("title") + ".", c.str("simple_explanation"), c.str("analogy"))) }
+    objects(o, "formulas").forEachIndexed { i, f ->
+      val symbols = (f["symbols"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.let { y -> "${y.str("symbol")} is ${y.str("meaning")} in ${y.str("unit")}." } }.orEmpty()
+      add("formula$i", listOf("Formula: " + f.str("name") + ".", f.str("display") ?: f.str("expression"), symbols.joinToString(" "), f.str("derivation_or_origin"), f.str("when_it_applies"), f.str("limits")))
+    }
+    objects(o, "worked_examples").forEachIndexed { i, w -> add("example$i", listOf("Worked example:", w.str("problem"), w.strings("steps").joinToString(" "), w.str("answer"))) }
+    objects(o, "misconceptions").forEachIndexed { i, m -> add("misconception$i", listOf("Some students think: ${m.str("wrong_idea")}", m.str("why_students_think_it"), m.str("why_wrong"), m.str("quick_test"))) }
+    objects(o, "real_life").forEachIndexed { i, r -> add("reallife$i", listOf(r.str("where") + ":", r.str("how_it_connects"))) }
+    objects(o, "practice").forEachIndexed { i, q -> add("practice$i", listOf("Practice question:", q.str("question"), q.str("answer"), q.str("explanation"))) }
+    add("glossary", objects(o, "glossary").map { g -> "${g.str("term")}: ${g.str("meaning")}" })
+    add("takeaways", o.strings("takeaways"))
+    add("safety", o.strings("safety"))
     (o["phases"] as? JsonArray)?.forEach { p ->
       val ph = p as? JsonObject ?: return@forEach
       add(
@@ -56,6 +69,8 @@ internal object ContentChunker {
     (o["quiz"] as? JsonArray)?.forEachIndexed { i, q -> (q as? JsonObject)?.let { add("quiz$i", "${it.str("q")} ${it.str("explain")}") } }
     return out
   }
+
+  private fun objects(o: JsonObject, k: String): List<JsonObject> = (o[k] as? JsonArray)?.mapNotNull { it as? JsonObject }.orEmpty()
 
   private fun clean(s: String) = PLACEHOLDER_SENTENCE.replace(s, "").replace(Regex("\\s+"), " ").trim()
 
