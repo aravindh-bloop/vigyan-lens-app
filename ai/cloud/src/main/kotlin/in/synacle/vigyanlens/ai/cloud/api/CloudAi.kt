@@ -16,13 +16,12 @@ enum class ShowLearnStage {
 sealed interface CloudRequest {
   data class Tutor(val system: String, val user: String, val maxTokens: Int = 60) : CloudRequest
 
-  data class ShowLearn(val image: Bitmap, val stage: ShowLearnStage, val objectHint: String? = null, val language: String = "en") :
-    CloudRequest
+  data class ShowLearn(val image: Bitmap, val stage: ShowLearnStage, val objectHint: String? = null) : CloudRequest
 
   /** A page photo, or text already read on the device (OCR), to concept tags. */
-  data class Scan(val image: Bitmap? = null, val text: String? = null, val language: String = "en") : CloudRequest
+  data class Scan(val image: Bitmap? = null, val text: String? = null) : CloudRequest
 
-  data class PlanLesson(val topic: String, val tags: List<String> = emptyList(), val language: String = "en") : CloudRequest
+  data class PlanLesson(val topic: String, val tags: List<String> = emptyList()) : CloudRequest
 }
 
 /** What arrives while a cloud task streams. */

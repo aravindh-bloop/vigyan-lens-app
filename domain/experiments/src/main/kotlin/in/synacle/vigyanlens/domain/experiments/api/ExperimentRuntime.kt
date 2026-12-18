@@ -17,7 +17,7 @@ data class RuntimeState(
   val phaseIndex: Int = 0,
   val phase: PhaseKind = PhaseKind.HOOK,
   val tutor: TutorLine? = null,
-  val choices: List<LocalizedText> = emptyList(),
+  val choices: List<String> = emptyList(),
   val prediction: Int? = null,
   val latestReading: Reading? = null,
   val gates: List<GateStatus> = emptyList(),

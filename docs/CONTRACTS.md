@@ -26,7 +26,7 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `CloudAi`, `CloudRequest`, `CloudPartial`, `CloudConfig` | ai/cloud | The only link to our server: `stream(request): Flow<CloudPartial>` (Text deltas, validated Json, Done), 8 s / 12 s timeouts, images downscaled, on-device cache | BRAIN | `FakeCloudAi` |
 | `HandTracker`, `Hands`, `Hand` | ai/vision | 21 landmarks per hand at 10–20 Hz, One-Euro smoothed | **WORLD** | `FakeHandTracker` + `SyntheticHands` (grab, pour, stir, lost, two hands) |
 | `ObjectClassifier`, `Classification` | ai/vision | Show & Learn instant name | **WORLD** | `FakeObjectClassifier` |
-| `ExperimentSpec`, `Phase`, `PhaseKind` (9), `QuizItem`, `LocalizedText`, `SceneKeySpec` | domain/experiments | The JSON spec in `content/experiments/<id>.json` | BRAIN (specs) | — |
+| `ExperimentSpec`, `Phase`, `PhaseKind` (9), `QuizItem`, `SceneKeySpec` | domain/experiments | The JSON spec in `content/experiments/<id>.json` | BRAIN (specs) | — |
 | `SpecValidator`, `SpecValidation`, `SpecError` | domain/experiments | Validates specs at load time and in CI | BRAIN | — |
 | `ExperimentRuntime`, `RuntimeState`, `TutorLine` | domain/experiments | Plays any spec through the 9 phases; emits `SceneState`; takes `StudentAction` | BRAIN | — |
 | `Measurement`, `Reading`, `GateStatus`, `MeasurementResult` | domain/experiments | Sensor data in, result out (one per experiment) | BRAIN | — |

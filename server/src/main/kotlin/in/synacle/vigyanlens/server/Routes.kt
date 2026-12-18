@@ -75,8 +75,8 @@ fun Route.apiRoutes(deps: ServerDeps) {
           )
         else -> return@post call.badRequest("stage must be parts or details")
       }
-    val p = ProviderRequest(Modality.VISION, JSON_SYSTEM + deps.schemas.text(schema), user + language(req.language), image, max, 0.2, json = true)
-    call.streamTask(deps, "showlearn-${req.stage}", ResponseCache.key("showlearn", req.stage, req.objectHint, req.language, image), p, schema)
+    val p = ProviderRequest(Modality.VISION, JSON_SYSTEM + deps.schemas.text(schema), user, image, max, 0.2, json = true)
+    call.streamTask(deps, "showlearn-${req.stage}", ResponseCache.key("showlearn", req.stage, req.objectHint, image), p, schema)
   }
 
   post("/vision/scan") {
@@ -98,13 +98,12 @@ fun Route.apiRoutes(deps: ServerDeps) {
       "Plan a short hands-on lesson for Class 6-8 students on: ${req.topic}" +
         (if (req.tags.isNotEmpty()) " (concepts: ${req.tags.joinToString()})" else "") +
         ". Fill every phase with one or two short sentences a child understands. Pick the generic AR scene that fits best." +
-        " Never invent measured numbers." + language(req.language)
+        " Never invent measured numbers."
     val p = ProviderRequest(Modality.TEXT, JSON_SYSTEM + deps.schemas.text(Schemas.PLAN), user, null, 900, 0.4, json = true)
-    call.streamTask(deps, "plan", ResponseCache.key("plan", req.topic.lowercase().trim(), req.tags, req.language), p, Schemas.PLAN)
+    call.streamTask(deps, "plan", ResponseCache.key("plan", req.topic.lowercase().trim(), req.tags), p, Schemas.PLAN)
   }
 }
 
-private fun language(code: String) = if (code == "ta") " Write all text fields in Tamil." else ""
 
 private suspend fun <T> ApplicationCall.parse(serializer: kotlinx.serialization.KSerializer<T>): T? =
   try {

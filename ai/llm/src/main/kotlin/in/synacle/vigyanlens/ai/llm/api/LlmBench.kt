@@ -29,7 +29,6 @@ data class BenchPrompt(
 /** One prompt's measured result. All times measured in code on the phone. */
 data class BenchPromptResult(
   val promptId: String,
-  val language: TutorLanguage,
   val timeToFirstTokenMs: Long,
   val decodeTokensPerSecond: Double,
   val outputTokens: Int,

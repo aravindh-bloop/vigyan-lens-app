@@ -6,20 +6,7 @@
   "additionalProperties": false,
   "required": ["id", "version", "subject", "classLevel", "title", "conceptTags", "arScene", "inputs", "offlineReady", "phases", "quiz"],
   "$defs": {
-    "text": {
-      "oneOf": [
-        { "type": "string", "minLength": 1, "maxLength": 400 },
-        {
-          "type": "object",
-          "additionalProperties": false,
-          "required": ["en"],
-          "properties": {
-            "en": { "type": "string", "minLength": 1, "maxLength": 400 },
-            "ta": { "type": "string", "minLength": 1, "maxLength": 600 }
-          }
-        }
-      ]
-    },
+    "text": { "type": "string", "minLength": 1, "maxLength": 400 },
     "input": { "enum": ["gyro", "accel", "rotation", "magnetometer", "mic", "camera", "hands", "touch"] },
     "phase": {
       "type": "object",

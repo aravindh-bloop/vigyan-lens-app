@@ -1,7 +1,6 @@
 package `in`.synacle.vigyanlens.ai.llm.impl
 
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
-import `in`.synacle.vigyanlens.ai.llm.api.TutorLanguage
 import `in`.synacle.vigyanlens.ai.llm.api.TutorPrompt
 import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
 import javax.inject.Inject
@@ -30,13 +29,6 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
     val tail = buildString {
       append("Q: ")
       append(QUESTION_SLOT)
-      append('\n')
-      append(
-        when (request.language) {
-          TutorLanguage.EN -> "Reply in English."
-          TutorLanguage.TA -> "Reply in Tamil (தமிழ்). If unsure, say \"எனக்குத் தெரியவில்லை.\""
-        }
-      )
     }
 
     // Snippets: in rank order while they fit their own 500-token budget.

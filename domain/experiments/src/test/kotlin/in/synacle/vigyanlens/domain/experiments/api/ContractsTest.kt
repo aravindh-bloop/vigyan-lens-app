@@ -31,16 +31,6 @@ class ContractsTest {
   }
 
   @Test
-  fun localizedTextAcceptsStringOrObject() {
-    val plain = json.decodeFromString(LocalizedText.serializer(), "\"Turns milky\"")
-    assertEquals("Turns milky", plain.en)
-    assertNull(plain.ta)
-    val both = json.decodeFromString(LocalizedText.serializer(), """{"en":"Hi","ta":"வணக்கம்"}""")
-    assertEquals("வணக்கம்", both.get(Language.TA))
-    assertEquals("Hi", plain.copy(en = "Hi").get(Language.TA))
-  }
-
-  @Test
   fun phaseKindUsesSnakeCaseNames() {
     assertEquals("\"quiz_record\"", json.encodeToString(PhaseKind.serializer(), PhaseKind.QUIZ_RECORD))
     assertEquals(9, PhaseKind.entries.size)

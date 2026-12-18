@@ -2,7 +2,7 @@
 
 A native Android science lab and AI tutor for Class 6–8 students: AR experiments driven by the
 phone's sensors, taught by an AI tutor that runs on the phone, with the cloud only for heavy jobs.
-English and Tamil. Built for the iQOO Builders Cup by a two-person team.
+English only. Built for the iQOO Builders Cup.
 
 - Product and architecture: [`docs/MASTER.md`](docs/MASTER.md) (authoritative PDF: `docs/MASTER.pdf`)
 - Binding performance budgets: [`docs/PERFORMANCE_RULES.md`](docs/PERFORMANCE_RULES.md)
@@ -34,7 +34,7 @@ feature/home lab heroes showlearn scan
 server/                   Ktor backend: holds all keys, AI proxy, cache, cost log
 benchmark/                Macrobenchmark + Baseline Profiles
 third_party/gallery/      reused Gallery code (Apache-2.0)
-content/                  experiment specs, lessons, Tamil text (JSON)
+content/                  experiment specs, lessons, Show & Learn packs (JSON)
 docs/                     MASTER, PERFORMANCE_RULES, CONTRACTS, DECISIONS, PERF, REQUESTS
 ```
 

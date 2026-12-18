@@ -29,7 +29,7 @@
 - Errors are values (`Outcome`), no `GlobalScope`, no `runBlocking` outside tests, no per-sample /
   per-frame allocation in hot paths, lifecycle-bound `start()`/`stop()` for anything using a
   sensor, the camera, the mic, a model or the renderer.
-- Student-visible strings in resources with a Tamil translation (`values-ta`).
+- Student-visible strings in resources. **English only** (no Tamil / no `values-ta`; D-037).
 - Small commits, one feature or fix each, clear messages (`llm: add TutorEngine streaming with
   cancel`). Work on `feat/<half>-<thing>` branches and merge by PR with CI green.
 - Log every decision, assumption about the other half, and deviation in `docs/DECISIONS.md`

@@ -204,7 +204,6 @@ constructor(
             put("imageJpegBase64", b64(encoder.encode(r.image)))
             put("stage", if (r.stage == ShowLearnStage.PARTS) "parts" else "details")
             r.objectHint?.let { put("objectHint", it) }
-            put("language", r.language)
           }.toString(),
           VISION_TIMEOUT_MS,
           true,
@@ -215,7 +214,6 @@ constructor(
           buildJsonObject {
             r.image?.let { put("imageJpegBase64", b64(encoder.encode(it))) }
             r.text?.let { put("text", it) }
-            put("language", r.language)
           }.toString(),
           if (r.image != null) VISION_TIMEOUT_MS else TEXT_TIMEOUT_MS,
           true,
@@ -226,7 +224,6 @@ constructor(
           buildJsonObject {
             put("topic", r.topic)
             putJsonArray("tags") { r.tags.forEach { add(it) } }
-            put("language", r.language)
           }.toString(),
           // Planning streams a longer JSON; the server holds the provider to 8 s, we allow the
           // stream plus a validation round-trip.

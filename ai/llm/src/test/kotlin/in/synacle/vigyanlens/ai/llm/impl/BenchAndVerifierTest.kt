@@ -4,7 +4,6 @@ import `in`.synacle.vigyanlens.ai.llm.api.BenchModelResult
 import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptKind
 import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptResult
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
-import `in`.synacle.vigyanlens.ai.llm.api.TutorLanguage
 import java.io.File
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -22,8 +21,7 @@ class BenchAndVerifierTest {
   fun shippedBenchPromptsParse() {
     val prompts = DefaultLlmBench.parsePrompts(File(root(), "content/bench/prompts.json").readText())
     val tutor = prompts.filter { it.kind == BenchPromptKind.TUTOR }
-    assertEquals(5, tutor.count { it.request!!.language == TutorLanguage.EN })
-    assertEquals(3, tutor.count { it.request!!.language == TutorLanguage.TA })
+    assertEquals(5, tutor.size)
     assertEquals(3, prompts.count { it.kind == BenchPromptKind.IMAGE_JSON })
     assertEquals(1, prompts.count { it.kind == BenchPromptKind.PAGE_JSON })
     prompts.filter { it.kind != BenchPromptKind.TUTOR }.forEach { p ->
@@ -38,8 +36,8 @@ class BenchAndVerifierTest {
       BenchModelResult(
         "m", 10, LlmBackend.GPU, 1000, 200, 900, "NONE", "LIGHT",
         listOf(
-          BenchPromptResult("p1", TutorLanguage.EN, 300, 12.5, 40, 3500, "He said \"hi\",\nthen left."),
-          BenchPromptResult("p2", TutorLanguage.EN, 400, 10.0, 80, 9000, "{}", BenchPromptKind.IMAGE_JSON, jsonValid = false),
+          BenchPromptResult("p1", 300, 12.5, 40, 3500, "He said \"hi\",\nthen left."),
+          BenchPromptResult("p2", 400, 10.0, 80, 9000, "{}", BenchPromptKind.IMAGE_JSON, jsonValid = false),
         ),
       )
     val rows = DefaultLlmBench.toCsv(listOf(r), "Redmi Note 12", 35)

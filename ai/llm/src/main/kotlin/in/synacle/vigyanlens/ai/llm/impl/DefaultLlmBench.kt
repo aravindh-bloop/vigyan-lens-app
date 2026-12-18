@@ -17,7 +17,6 @@ import `in`.synacle.vigyanlens.ai.llm.api.LlmModels
 import `in`.synacle.vigyanlens.ai.llm.api.MeasuredValue
 import `in`.synacle.vigyanlens.ai.llm.api.ModelManager
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
-import `in`.synacle.vigyanlens.ai.llm.api.TutorLanguage
 import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
 import `in`.synacle.vigyanlens.core.common.api.AppDispatchers
 import `in`.synacle.vigyanlens.core.common.api.JsonSchemaLite
@@ -122,9 +121,8 @@ constructor(
     }
 
   private suspend fun runPrompt(p: BenchPrompt, vision: Boolean): BenchPromptResult {
-    val language = p.request?.language ?: TutorLanguage.EN
     if (p.kind != BenchPromptKind.TUTOR && p.imageAsset != null && !vision) {
-      return BenchPromptResult(p.id, language, 0, 0.0, 0, 0, "(skipped: model has no vision input)", p.kind, null)
+      return BenchPromptResult(p.id, 0, 0.0, 0, 0, "(skipped: model has no vision input)", p.kind, null)
     }
     val answer = StringBuilder()
     var valid: Boolean? = null
@@ -152,7 +150,6 @@ constructor(
     val s = engine.lastStats.value
     return BenchPromptResult(
       promptId = p.id,
-      language = language,
       timeToFirstTokenMs = s?.timeToFirstTokenMs ?: 0,
       decodeTokensPerSecond = s?.tokensPerSecond ?: 0.0,
       outputTokens = s?.outputTokens ?: 0,
@@ -210,21 +207,20 @@ constructor(
 
     val CSV_HEADER =
       "device,api,model_id,file_bytes,backend,load_ms,warmup_ms,peak_pss_mb,thermal_before,thermal_after," +
-        "prompt_id,kind,lang,ttft_ms,decode_tok_s,output_tokens,total_ms,json_valid,error,answer"
+        "prompt_id,kind,ttft_ms,decode_tok_s,output_tokens,total_ms,json_valid,error,answer"
 
     internal fun toCsv(results: List<BenchModelResult>, device: String, api: Int): List<String> {
       fun q(s: String) = "\"" + s.replace("\"", "\"\"").replace("\n", " ") + "\""
       val rows = arrayListOf(CSV_HEADER)
       for (r in results) {
         val head = listOf(q(device), api, r.modelId, r.fileBytes, r.backend ?: "", r.loadMs, r.warmupMs, r.peakPssMb, r.thermalBefore, r.thermalAfter)
-        if (r.prompts.isEmpty()) rows += (head + listOf("", "", "", "", "", "", "", "", q(r.error ?: ""), "")).joinToString(",")
+        if (r.prompts.isEmpty()) rows += (head + listOf("", "", "", "", "", "", "", q(r.error ?: ""), "")).joinToString(",")
         for (p in r.prompts) {
           rows +=
             (head +
                 listOf(
                   p.promptId,
                   p.kind,
-                  p.language,
                   p.timeToFirstTokenMs,
                   "%.2f".format(Locale.US, p.decodeTokensPerSecond),
                   p.outputTokens,
@@ -257,7 +253,6 @@ constructor(
                   MeasuredValue(m.str("label") ?: "", m.str("value") ?: "", m.str("unit") ?: "")
                 } ?: emptyList(),
               question = r.str("question") ?: "",
-              language = if (r.str("language") == "ta") TutorLanguage.TA else TutorLanguage.EN,
             )
           }
         BenchPrompt(

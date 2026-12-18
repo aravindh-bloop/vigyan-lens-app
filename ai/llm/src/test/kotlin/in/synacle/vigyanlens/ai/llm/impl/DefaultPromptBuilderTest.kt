@@ -3,10 +3,8 @@ package `in`.synacle.vigyanlens.ai.llm.impl
 import `in`.synacle.vigyanlens.ai.llm.api.LessonSnippet
 import `in`.synacle.vigyanlens.ai.llm.api.MeasuredValue
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
-import `in`.synacle.vigyanlens.ai.llm.api.TutorLanguage
 import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -24,7 +22,7 @@ class DefaultPromptBuilderTest {
   @Test
   fun systemPromptFitsItsBudgetAndIsFixed() {
     val a = builder.build(base)
-    val b = builder.build(base.copy(question = "Something else", language = TutorLanguage.TA))
+    val b = builder.build(base.copy(question = "Something else"))
     assertTrue("system ${a.estimatedSystemTokens}", a.estimatedSystemTokens <= PromptBuilder.MAX_SYSTEM_TOKENS)
     assertEquals(a.system, b.system)
   }
@@ -43,14 +41,6 @@ class DefaultPromptBuilderTest {
   }
 
   @Test
-  fun languageSwitch() {
-    assertTrue(builder.build(base).user.endsWith("Reply in English."))
-    val ta = builder.build(base.copy(language = TutorLanguage.TA)).user
-    assertTrue(ta.contains("Reply in Tamil"))
-    assertFalse(ta.contains("Reply in English"))
-  }
-
-  @Test
   fun snippetsBeyondTheirBudgetAreDropped() {
     val snippets = List(40) { LessonSnippet("lesson-$it", "A pendulum's period depends on its length and on gravity. ".repeat(3)) }
     val p = builder.build(base.copy(snippets = snippets))
@@ -64,10 +54,5 @@ class DefaultPromptBuilderTest {
     val p = builder.build(base.copy(question = "why ".repeat(2000)))
     assertTrue("total ${p.estimatedTotalTokens}", p.estimatedTotalTokens <= PromptBuilder.MAX_TOTAL_TOKENS)
     assertTrue(p.user.contains("period = 1.42 s"))
-  }
-
-  @Test
-  fun tamilCountsAsMoreTokensThanEnglish() {
-    assertTrue(TokenEstimator.estimate("ஊசலின் அலைவு நேரம்") > TokenEstimator.estimate("pendulum period"))
   }
 }

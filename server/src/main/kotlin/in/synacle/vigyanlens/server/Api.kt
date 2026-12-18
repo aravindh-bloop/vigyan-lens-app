@@ -13,14 +13,13 @@ data class ShowLearnRequest(
   /** "parts" (fast first result) or "details" (x-ray, steps, links, quiz). */
   val stage: String = "parts",
   val objectHint: String? = null,
-  val language: String = "en",
 )
 
 @Serializable
-data class ScanRequest(val imageJpegBase64: String? = null, val text: String? = null, val language: String = "en")
+data class ScanRequest(val imageJpegBase64: String? = null, val text: String? = null)
 
 @Serializable
-data class PlanRequest(val topic: String, val tags: List<String> = emptyList(), val language: String = "en")
+data class PlanRequest(val topic: String, val tags: List<String> = emptyList())
 
 @Serializable
 data class DoneEvent(val provider: String, val model: String, val cached: Boolean, val latencyMs: Long, val repaired: Boolean = false)

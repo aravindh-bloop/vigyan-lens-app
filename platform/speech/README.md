@@ -2,7 +2,7 @@
 
 **Owner:** BRAIN
 
-**What it does:** On-device speech to text and text to speech (English, Tamil).
+**What it does:** On-device speech to text and text to speech (English, en-IN).
 
 **Public API (`api/`):** see `src/main/kotlin/in/synacle/vigyanlens/platform/speech/api/`.
 

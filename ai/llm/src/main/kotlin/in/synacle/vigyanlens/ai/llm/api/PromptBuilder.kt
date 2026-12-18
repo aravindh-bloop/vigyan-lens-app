@@ -6,11 +6,6 @@ data class MeasuredValue(val label: String, val value: String, val unit: String 
 /** A lesson snippet retrieved by ai/rag (empty until Phase 2.6). */
 data class LessonSnippet(val source: String, val text: String)
 
-enum class TutorLanguage {
-  EN,
-  TA,
-}
-
 /** Everything the tutor may use for one reply. Numbers are computed by code, never by the LLM. */
 data class TutorRequest(
   val experimentTitle: String,
@@ -19,7 +14,6 @@ data class TutorRequest(
   val measured: List<MeasuredValue> = emptyList(),
   val snippets: List<LessonSnippet> = emptyList(),
   val question: String,
-  val language: TutorLanguage = TutorLanguage.EN,
 )
 
 /** A built prompt: the fixed system prefix plus the per-turn user text, with token estimates. */

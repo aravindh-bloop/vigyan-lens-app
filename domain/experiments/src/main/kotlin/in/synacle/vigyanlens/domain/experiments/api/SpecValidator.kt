@@ -10,7 +10,7 @@ sealed interface SpecValidation {
 }
 
 /**
- * Validates a spec against the shared schema rules (9 phases in order, Tamil for built-ins, quiz
+ * Validates a spec against the shared schema rules (9 phases in order, quiz
  * answers in range, ...). Used at load time and by the unit test that checks every file in
  * content/experiments. Implemented by BRAIN.
  */

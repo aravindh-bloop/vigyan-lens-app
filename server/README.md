@@ -18,9 +18,9 @@ deadline: **8 s text, 12 s vision**. No failover after text has started streamin
 | Endpoint | Body | Events |
 |---|---|---|
 | `POST /tutor/stream` | `{system, user, maxTokens≤120}` | `delta {text}` … `done` |
-| `POST /vision/showlearn` | `{imageJpegBase64, stage: parts\|details, objectHint?, language}` | `delta`… `result <json>` `done` |
+| `POST /vision/showlearn` | `{imageJpegBase64, stage: parts\|details, objectHint?}` | `delta`… `result <json>` `done` |
 | `POST /vision/scan` | `{imageJpegBase64?, text?}` | `delta`… `result <concepts json>` `done` |
-| `POST /plan/lesson` | `{topic, tags?, language}` | `delta`… `result <lesson-plan json>` `done` |
+| `POST /plan/lesson` | `{topic, tags?}` | `delta`… `result <lesson-plan json>` `done` |
 | `GET /packs/{id}/manifest` | — | `server/packs/<id>/manifest.json` |
 | `GET /health`, `GET /stats` | — | JSON |
 

@@ -1,21 +1,9 @@
 package `in`.synacle.vigyanlens.domain.experiments.api
 
-import kotlinx.serialization.KSerializer
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.descriptors.SerialDescriptor
-import kotlinx.serialization.descriptors.buildClassSerialDescriptor
-import kotlinx.serialization.encoding.Decoder
-import kotlinx.serialization.encoding.Encoder
-import kotlinx.serialization.json.JsonDecoder
 import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.JsonEncoder
-import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.jsonPrimitive
-import kotlinx.serialization.json.put
 
 /**
  * One experiment, as stored in `content/experiments/<id>.json` (MASTER.md "Experiment spec
@@ -29,7 +17,7 @@ data class ExperimentSpec(
   val version: Int,
   val subject: Subject,
   val classLevel: List<Int>,
-  val title: LocalizedText,
+  val title: String,
   val conceptTags: List<String>,
   /** e.g. "pack-phys-pendulum@1"; null for planned lessons that use generic AR kit scenes. */
   val assetPack: String? = null,
@@ -99,11 +87,11 @@ data class Phase(
    * Pre-written tutor line. May contain `{placeholders}` that code fills from the measured result
    * (e.g. "{period_s}"); the LLM never computes these numbers.
    */
-  val tutor: LocalizedText,
+  val tutor: String,
   /** Extra pre-written lines (hints, step instructions) shown in order. */
-  val steps: List<LocalizedText> = emptyList(),
+  val steps: List<String> = emptyList(),
   /** Answer choices (PREDICT, and optional choices elsewhere). */
-  val choices: List<LocalizedText> = emptyList(),
+  val choices: List<String> = emptyList(),
   /** Initial SceneState values for this phase, merged over the previous phase's state. */
   val arState: Map<String, JsonPrimitive> = emptyMap(),
   /** Sensor used in this phase (MEASURE). */
@@ -116,11 +104,11 @@ data class Phase(
 
 @Serializable
 data class QuizItem(
-  val q: LocalizedText,
-  val options: List<LocalizedText>,
+  val q: String,
+  val options: List<String>,
   /** Index into [options]. */
   val answer: Int,
-  val explain: LocalizedText? = null,
+  val explain: String? = null,
 )
 
 @Serializable
@@ -130,48 +118,3 @@ data class SceneKeySpec(
   val type: String,
   val description: String,
 )
-
-/**
- * Text in English and Tamil. In JSON either an object `{"en": "...", "ta": "..."}` or a plain
- * string (English only, allowed for planned lessons; built-in specs must have Tamil).
- */
-@Serializable(with = LocalizedTextSerializer::class)
-data class LocalizedText(val en: String, val ta: String? = null) {
-  fun get(language: Language): String =
-    when (language) {
-      Language.EN -> en
-      Language.TA -> ta ?: en
-    }
-}
-
-enum class Language {
-  EN,
-  TA,
-}
-
-object LocalizedTextSerializer : KSerializer<LocalizedText> {
-  override val descriptor: SerialDescriptor = buildClassSerialDescriptor("LocalizedText")
-
-  override fun deserialize(decoder: Decoder): LocalizedText {
-    val input = decoder as? JsonDecoder ?: error("LocalizedText supports JSON only")
-    return when (val element = input.decodeJsonElement()) {
-      is JsonPrimitive -> LocalizedText(en = element.content)
-      is JsonObject ->
-        LocalizedText(
-          en = element["en"]?.jsonPrimitive?.contentOrNull ?: "",
-          ta = element["ta"]?.jsonPrimitive?.contentOrNull,
-        )
-      else -> error("LocalizedText must be a string or an object")
-    }
-  }
-
-  override fun serialize(encoder: Encoder, value: LocalizedText) {
-    val output = encoder as? JsonEncoder ?: error("LocalizedText supports JSON only")
-    output.encodeJsonElement(
-      buildJsonObject {
-        put("en", value.en)
-        value.ta?.let { put("ta", it) }
-      }
-    )
-  }
-}
