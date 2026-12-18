@@ -60,8 +60,6 @@ import com.google.ai.edge.gallery.R
 import com.google.ai.edge.gallery.common.logButtonClick
 import com.google.ai.edge.gallery.customtasks.agentchat.agentSkillTopK
 import com.google.ai.edge.gallery.customtasks.agentchat.agentSkillTopKAdjusted
-import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models.xrTeacherTopK
-import com.google.ai.edge.gallery.customtasks.xrlanguageteacher.models.xrTeacherTopKAdjusted
 import com.google.ai.edge.gallery.data.BuiltInTaskId
 import com.google.ai.edge.gallery.data.Config
 import com.google.ai.edge.gallery.data.ConfigKeys
@@ -509,10 +507,6 @@ fun TaskConfigDialog(
         BuiltInTaskId.LLM_AGENT_CHAT -> {
           model.agentSkillTopKAdjusted = true
           model.agentSkillTopK = curConfigValues[ConfigKeys.TOPK.label]
-        }
-        BuiltInTaskId.LLM_XR_LANGUAGE_TEACHER -> {
-          model.xrTeacherTopKAdjusted = true
-          model.xrTeacherTopK = curConfigValues[ConfigKeys.TOPK.label]
         }
       }
       modelManagerViewModel.updateConfigValuesUpdateTrigger()

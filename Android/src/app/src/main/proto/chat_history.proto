@@ -17,7 +17,6 @@ syntax = "proto3";
 
 package com.google.ai.edge.gallery.proto;
 
-import "ar_translator.proto";
 
 option java_package = "com.google.ai.edge.gallery.proto";
 option java_outer_classname = "ChatHistory";
@@ -57,9 +56,7 @@ message ChatMessageProto {
   // Optional persona identifier (e.g., "buddy", "professor") for persona-based
   // tasks.
   string persona_id = 11;
-  // Optional full vocabulary card for "AR_VOCAB" messages in XR Language
-  // Teacher sessions. `content` still holds "word\nmeaning" for older readers.
-  VocabCardProto vocab_card = 12;
+  reserved 12; // was vocab_card (XR Language Teacher, removed)
   // Name of the attached file if this is a file message.
   string file_name = 13;
   // Human-readable size string of the attached file.
