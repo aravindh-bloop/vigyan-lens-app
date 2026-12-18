@@ -1,0 +1,108 @@
+{
+  "_format": "kind TUTOR uses 'request' through the real PromptBuilder; IMAGE_JSON / PAGE_JSON send 'prompt' as is with the schema file from content/schemas and an optional test image (tools/test-images, our own images only). Numbers in requests are what the app's code would have measured.",
+  "prompts": [
+    {
+      "id": "en-pendulum-why",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "Pendulum", "subject": "physics", "phase": "analyze", "language": "en",
+        "measured": [ { "label": "period", "value": "1.42", "unit": "s" }, { "label": "string length", "value": "50", "unit": "cm" } ],
+        "question": "My pendulum period was 1.42 s at 50 cm length. In 2 short sentences, explain why."
+      }
+    },
+    {
+      "id": "en-pendulum-compare",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "Pendulum", "subject": "physics", "phase": "compare", "language": "en",
+        "measured": [ { "label": "period at 25 cm", "value": "1.00", "unit": "s" }, { "label": "period at 100 cm", "value": "2.01", "unit": "s" }, { "label": "student's prediction", "value": "4 times longer", "unit": "" } ],
+        "question": "I predicted the period would be 4 times longer when the string is 4 times longer. Was I right? Why?"
+      }
+    },
+    {
+      "id": "en-pulse-exercise",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "Pulse Lab", "subject": "biology", "phase": "analyze", "language": "en",
+        "measured": [ { "label": "resting heart rate", "value": "72", "unit": "beats per minute" }, { "label": "after 20 jumping jacks", "value": "118", "unit": "beats per minute" } ],
+        "question": "Why did my heart rate go up after the jumping jacks?"
+      }
+    },
+    {
+      "id": "en-limewater-milky",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "Lime Water Lab", "subject": "chemistry", "phase": "analyze", "language": "en",
+        "measured": [ { "label": "breaths blown", "value": "6", "unit": "" }, { "label": "stage reached", "value": "milky", "unit": "" } ],
+        "question": "Why did the lime water turn milky when I blew into it?"
+      }
+    },
+    {
+      "id": "en-clinometer-height",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "Clinometer", "subject": "maths", "phase": "analyze", "language": "en",
+        "measured": [ { "label": "distance to tree", "value": "10.0", "unit": "m" }, { "label": "angle to the top", "value": "38", "unit": "degrees" }, { "label": "eye height", "value": "1.3", "unit": "m" }, { "label": "tree height", "value": "9.1", "unit": "m" } ],
+        "question": "How did the app find the height of the tree from the angle?"
+      }
+    },
+    {
+      "id": "ta-pendulum-why",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "ஊசல்", "subject": "physics", "phase": "analyze", "language": "ta",
+        "measured": [ { "label": "அலைவு நேரம்", "value": "1.42", "unit": "வினாடி" }, { "label": "நூலின் நீளம்", "value": "50", "unit": "செ.மீ" } ],
+        "question": "50 செ.மீ நீளத்தில் என் ஊசலின் அலைவு நேரம் 1.42 வினாடி. ஏன் என்று இரண்டு சிறிய வாக்கியங்களில் விளக்கவும்."
+      }
+    },
+    {
+      "id": "ta-pulse-exercise",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "நாடித்துடிப்பு ஆய்வகம்", "subject": "biology", "phase": "analyze", "language": "ta",
+        "measured": [ { "label": "ஓய்வில் இதயத் துடிப்பு", "value": "72", "unit": "நிமிடத்திற்கு" }, { "label": "20 குதிப்புகளுக்குப் பின்", "value": "118", "unit": "நிமிடத்திற்கு" } ],
+        "question": "உடற்பயிற்சிக்குப் பின் என் இதயத் துடிப்பு ஏன் அதிகரித்தது?"
+      }
+    },
+    {
+      "id": "ta-limewater-milky",
+      "kind": "TUTOR",
+      "request": {
+        "experiment": "சுண்ணாம்பு நீர் ஆய்வகம்", "subject": "chemistry", "phase": "analyze", "language": "ta",
+        "measured": [ { "label": "ஊதிய மூச்சுகள்", "value": "6", "unit": "" } ],
+        "question": "நான் ஊதியபோது சுண்ணாம்பு நீர் ஏன் பால் போல மாறியது?"
+      }
+    },
+    {
+      "id": "img-fan-parts",
+      "kind": "IMAGE_JSON",
+      "image": "fan.jpg",
+      "schema": "showlearn-parts.schema.json",
+      "maxTokens": 384,
+      "prompt": "Look at the object in the photo. Name it and list up to 6 visible parts. For each part give a short name, a one-line role for a Class 7 student, and its box as [x0, y0, x1, y1] with values from 0 to 1 relative to the image. Reply with JSON only: {\"object\": \"...\", \"parts\": [{\"name\": \"...\", \"role\": \"...\", \"box\": [x0, y0, x1, y1]}]}"
+    },
+    {
+      "id": "img-bulb-parts",
+      "kind": "IMAGE_JSON",
+      "image": "bulb.jpg",
+      "schema": "showlearn-parts.schema.json",
+      "maxTokens": 384,
+      "prompt": "Look at the object in the photo. Name it and list up to 6 visible parts. For each part give a short name, a one-line role for a Class 7 student, and its box as [x0, y0, x1, y1] with values from 0 to 1 relative to the image. Reply with JSON only: {\"object\": \"...\", \"parts\": [{\"name\": \"...\", \"role\": \"...\", \"box\": [x0, y0, x1, y1]}]}"
+    },
+    {
+      "id": "img-fan-details",
+      "kind": "IMAGE_JSON",
+      "image": "fan.jpg",
+      "schema": "showlearn-details.schema.json",
+      "maxTokens": 600,
+      "prompt": "The photo shows a table fan. Describe what is inside it as a simple 3D sketch for a school app: up to 8 shapes, each {\"id\": \"snake_case\", \"label\": \"...\", \"shape\": \"box|cylinder|sphere|cone|torus|capsule\", \"pos\": [x, y, z] between -1 and 1, \"size\": [sx, sy, sz] between 0.01 and 2, \"motion\": \"none|spin|oscillate|slide|pulse\", \"axis\": \"x|y|z\"}. Then 3 to 5 short steps of how it works. Reply with JSON only: {\"xray\": [...], \"steps\": [\"...\"]}"
+    },
+    {
+      "id": "page-light-concepts",
+      "kind": "PAGE_JSON",
+      "schema": "concepts.schema.json",
+      "maxTokens": 160,
+      "prompt": "Text read from a Class 7 science textbook page (OCR):\n\"Chapter 15: Light. Light travels in a straight line. A plane mirror forms an image that is erect, of the same size and at the same distance behind the mirror as the object is in front of it. The image is laterally inverted. Spherical mirrors can be concave or convex. A lens can also form images; a convex lens converges light.\"\nGive the topic, the school subject (physics, chemistry, biology or maths) and up to 6 short concept tags. Reply with JSON only: {\"topic\": \"...\", \"subject\": \"...\", \"tags\": [\"...\"]}"
+    }
+  ]
+}

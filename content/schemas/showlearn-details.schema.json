@@ -1,0 +1,62 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vigyanlens/showlearn-details.schema.json",
+  "title": "Show & Learn: X-ray scene, how it works, subject links, quiz (bounded so a bad reply can never break the renderer)",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["xray", "steps"],
+  "properties": {
+    "xray": {
+      "type": "array",
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "shape", "pos", "size"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z][a-z0-9_]{0,23}$" },
+          "label": { "type": "string", "maxLength": 30 },
+          "shape": { "enum": ["box", "cylinder", "sphere", "cone", "torus", "capsule"] },
+          "pos": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1, "maximum": 1 } },
+          "size": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": 0.01, "maximum": 2 } },
+          "color": { "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "motion": { "enum": ["none", "spin", "oscillate", "slide", "pulse"] },
+          "axis": { "enum": ["x", "y", "z"] }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "links": {
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subject", "idea"],
+        "properties": {
+          "subject": { "enum": ["physics", "chemistry", "biology", "maths"] },
+          "idea": { "type": "string", "maxLength": 80 }
+        }
+      }
+    },
+    "quiz": {
+      "type": "array",
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["q", "options", "answer"],
+        "properties": {
+          "q": { "type": "string", "maxLength": 120 },
+          "options": { "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "maxLength": 60 } },
+          "answer": { "type": "integer", "minimum": 0, "maximum": 2 }
+        }
+      }
+    }
+  }
+}

@@ -13,6 +13,15 @@ class MainActivity : ComponentActivity() {
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
     enableEdgeToEdge()
-    setContent { VigyanLensNavHost() }
+    // Debug only: `adb shell am start -n <pkg>/in.synacle.vigyanlens.MainActivity
+    //   --es bench_models qwen3.5-0.8b-int8,gemma-4-e2b-it` opens the LLM bench and runs it.
+    val benchModels =
+      if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_BENCH_MODELS)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
+      else null
+    setContent { VigyanLensNavHost(autoBenchModels = benchModels) }
+  }
+
+  companion object {
+    const val EXTRA_BENCH_MODELS = "bench_models"
   }
 }

@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vigyanlens/experiment.schema.json",
+  "title": "VIGYAN LENS experiment spec (MASTER.md 'Experiment spec format')",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "subject", "classLevel", "title", "conceptTags", "arScene", "inputs", "offlineReady", "phases", "quiz"],
+  "$defs": {
+    "text": {
+      "oneOf": [
+        { "type": "string", "minLength": 1, "maxLength": 400 },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["en"],
+          "properties": {
+            "en": { "type": "string", "minLength": 1, "maxLength": 400 },
+            "ta": { "type": "string", "minLength": 1, "maxLength": 600 }
+          }
+        }
+      ]
+    },
+    "input": { "enum": ["gyro", "accel", "rotation", "magnetometer", "mic", "camera", "hands", "touch"] },
+    "phase": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "tutor"],
+      "properties": {
+        "kind": { "enum": ["hook", "predict", "setup", "measure", "visualize", "analyze", "compare", "apply", "quiz_record"] },
+        "tutor": { "$ref": "#/$defs/text" },
+        "steps": { "type": "array", "maxItems": 8, "items": { "$ref": "#/$defs/text" } },
+        "choices": { "type": "array", "maxItems": 5, "items": { "$ref": "#/$defs/text" } },
+        "arState": { "type": "object", "additionalProperties": { "type": ["string", "number", "boolean"] } },
+        "sensor": { "$ref": "#/$defs/input" },
+        "qualityGates": { "type": "array", "maxItems": 8, "items": { "type": "string", "pattern": "^[A-Za-z]+(:[0-9.]+[a-z]*)?$" } },
+        "personalize": { "type": "boolean" }
+      }
+    }
+  },
+  "properties": {
+    "id": { "type": "string", "pattern": "^(phys|chem|bio|math|plan)-[a-z0-9-]{2,40}$" },
+    "version": { "type": "integer", "minimum": 1 },
+    "subject": { "enum": ["physics", "chemistry", "biology", "maths"] },
+    "classLevel": { "type": "array", "minItems": 1, "maxItems": 3, "items": { "type": "integer", "minimum": 6, "maximum": 8 } },
+    "title": { "$ref": "#/$defs/text" },
+    "conceptTags": { "type": "array", "minItems": 1, "maxItems": 12, "items": { "type": "string", "minLength": 2, "maxLength": 40 } },
+    "assetPack": { "type": "string", "pattern": "^pack-[a-z0-9-]+@[0-9]+$" },
+    "measurement": { "type": "string", "pattern": "^[A-Z][A-Za-z0-9]+Measurement$" },
+    "arScene": { "type": "string", "pattern": "^([A-Z][A-Za-z0-9]+Scene|kit-[a-z]+)$" },
+    "inputs": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/input" } },
+    "offlineReady": { "type": "boolean" },
+    "phases": { "type": "array", "minItems": 9, "maxItems": 9, "items": { "$ref": "#/$defs/phase" } },
+    "quiz": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["q", "options", "answer"],
+        "properties": {
+          "q": { "$ref": "#/$defs/text" },
+          "options": { "type": "array", "minItems": 2, "maxItems": 5, "items": { "$ref": "#/$defs/text" } },
+          "answer": { "type": "integer", "minimum": 0, "maximum": 4 },
+          "explain": { "$ref": "#/$defs/text" }
+        }
+      }
+    },
+    "sceneKeys": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["key", "type", "description"],
+        "properties": {
+          "key": { "type": "string", "pattern": "^[a-z][A-Za-z0-9_.]*$" },
+          "type": { "enum": ["float", "int", "bool", "string"] },
+          "description": { "type": "string", "maxLength": 200 }
+        }
+      }
+    },
+    "params": { "type": "object" }
+  }
+}

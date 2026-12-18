@@ -1,5 +1,6 @@
 package `in`.synacle.vigyanlens.core.testing
 
+import android.graphics.Bitmap
 import `in`.synacle.vigyanlens.ai.llm.api.GenerationStats
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
 import `in`.synacle.vigyanlens.ai.llm.api.LlmLoadState
@@ -21,6 +22,8 @@ class FakeTutorEngine(
   var reply: String = "The pendulum swings back and forth because gravity pulls it down.",
   var chunkDelayMs: Long = 20,
   var failLoad: Boolean = false,
+  /** Reply for [generateStructured]; tests set it to valid or invalid JSON. */
+  var structuredReply: String = "{}",
 ) : TutorEngine {
   private val _state = MutableStateFlow<LlmLoadState>(LlmLoadState.Unloaded)
   override val state: StateFlow<LlmLoadState> = _state
@@ -66,6 +69,19 @@ class FakeTutorEngine(
     }
     _lastStats.value =
       GenerationStats(prompt.length, sent, chunkDelayMs, chunkDelayMs * sent, 1000.0 / chunkDelayMs, sent < words.size)
+  }
+
+  val structuredCalls = mutableListOf<Triple<String, String, Boolean>>()
+
+  override fun generateStructured(prompt: String, jsonSchema: String, image: Bitmap?, maxTokens: Int): Flow<String> = flow {
+    val myGeneration = ++generation
+    structuredCalls += Triple(prompt, jsonSchema, image != null)
+    maxTokensSeen += maxTokens.coerceIn(1, TutorEngine.STRUCTURED_MAX_TOKENS_CAP)
+    for (chunk in structuredReply.chunked(16)) {
+      delay(chunkDelayMs)
+      if (myGeneration != generation) break
+      emit(chunk)
+    }
   }
 
   override fun cancel() {
