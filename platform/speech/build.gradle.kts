@@ -10,3 +10,5 @@ android { namespace = "in.synacle.vigyanlens.platform.speech" }
 dependencies {
   api(project(":core:common"))
 }
+
+dependencies { testImplementation(libs.junit) }
