@@ -133,8 +133,18 @@ private suspend fun ApplicationCall.decodeImage(b64: String): ByteArray? {
 }
 
 private fun Writer.event(name: String, data: String) {
-  write("event: $name\ndata: $data\n\n")
+  write(sseEvent(name, data))
   flush()
+}
+
+/**
+ * One SSE event. Every line of [data] gets its own `data:` prefix (SSE spec); a provider's
+ * pretty-printed JSON otherwise reaches the client as just its first line.
+ */
+internal fun sseEvent(name: String, data: String): String = buildString {
+  append("event: ").append(name).append('\n')
+  for (line in data.split('\n')) append("data: ").append(line.removeSuffix("\r")).append('\n')
+  append('\n')
 }
 
 /**
