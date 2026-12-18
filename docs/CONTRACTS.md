@@ -31,6 +31,8 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `ObjectClassifier`, `Classification` | ai/vision | Show & Learn instant name | **WORLD** | `FakeObjectClassifier` |
 | `ExperimentSpec`, `Phase`, `PhaseKind` (9), `QuizItem`, `SceneKeySpec` | domain/experiments | The JSON spec in `content/experiments/<id>.json` | BRAIN (specs) | — |
 | `SpecValidator`, `SpecValidation`, `SpecError` | domain/experiments | Validates specs at load time and in CI | BRAIN | — |
+| `LabController`, `LabUiState`, `LiveUi`, `GraphWindow` | domain/experiments | The lab as the UI sees it: state + actions; docs/UI_CONTRACT.md | BRAIN (`lab.LabViewModel`) — the UI developer consumes it | `FakeLabViewModel` |
+| `MeasurementFactory` | domain/experiments | Builds the measurement a spec names (real or demo signal) | BRAIN (feature/heroes) | — |
 | `ExperimentRuntime`, `RuntimeState`, `TutorLine` | domain/experiments | Plays any spec through the 9 phases; emits `SceneState`; takes `StudentAction` | BRAIN | — |
 | `Measurement`, `Reading`, `GateStatus`, `MeasurementResult` | domain/experiments | Sensor data in, result out (one per experiment) | BRAIN | — |
 | `ArScene`, `SceneHost` | domain/experiments | `mount(host)`, `update(state, dtMs)`, `dispose()` per experiment | **WORLD** | `FakeArScene` (records states) |
