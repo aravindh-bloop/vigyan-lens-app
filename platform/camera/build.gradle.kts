@@ -9,5 +9,6 @@ android { namespace = "in.synacle.vigyanlens.platform.camera" }
 
 dependencies {
   api(project(":core:common"))
+  api(libs.androidx.lifecycle.runtime.ktx)
   implementation(project(":core:perf"))
 }
