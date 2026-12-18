@@ -2,8 +2,13 @@
 
 Base: `google-ai-edge/gallery` pinned at commit `8f9a716bf518fd67a0dc288293e71fbc55cdb625`
 (app version 1.0.25, LiteRT-LM Android 0.21.0). Paths below are relative to
-`Android/src/app/src/main/java/com/google/ai/edge/gallery/` in that commit. Where our code
-moved a piece, the "Ours" column says where it went.
+`Android/src/app/src/main/java/com/google/ai/edge/gallery/` in that commit.
+
+**Where they live now:** the same relative paths under
+`third_party/gallery/src/main/java/in/synacle/vigyanlens/gallery/` (package
+`in.synacle.vigyanlens.gallery`). Removed since import: everything under `ui/` except
+`ui/llmchat/LlmChatModelHelper.kt`, `agent/`, `skills/`, `tools/`, `mcp/`, `services/`,
+`runtime/aicore/`, notifications, Firebase. Only `ai/llm` may depend on `:third_party:gallery`.
 
 ## Project / Gradle
 | What | Where in Gallery |

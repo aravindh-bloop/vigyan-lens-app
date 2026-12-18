@@ -1,12 +1,16 @@
 VIGYAN LENS
 Copyright 2026 The VIGYAN LENS authors (team Synacle)
 
-This product is built on Google AI Edge Gallery
+This product includes software from Google AI Edge Gallery
 (https://github.com/google-ai-edge/gallery), Copyright 2025 Google LLC,
 licensed under the Apache License, Version 2.0 (see LICENSE).
 Imported from upstream commit 8f9a716bf518fd67a0dc288293e71fbc55cdb625.
 
-Files that originate from Google AI Edge Gallery keep their original
-copyright headers. Files we changed carry a note that they were modified.
-Everything outside the reused Gallery code is our own work, released under
-the same Apache License, Version 2.0.
+The reused Gallery code is in third_party/gallery. It was modified by the
+VIGYAN LENS authors: package renamed from com.google.ai.edge.gallery to
+in.synacle.vigyanlens.gallery, reduced to the model download manager and the
+LiteRT-LM runtime, Firebase Analytics removed, protos and resources trimmed.
+Those files keep their original copyright headers.
+
+Everything outside third_party/gallery is our own work, released under the
+same Apache License, Version 2.0.
