@@ -1,3 +1,25 @@
+# VIGYAN LENS
+
+A native Android science lab and AI tutor for Class 6–8 students: AR experiments driven by the
+phone's sensors, taught by an AI tutor that runs on the phone, with the cloud only for heavy jobs.
+Built for the iQOO Builders Cup. Product and architecture: `docs/MASTER.md`. Binding performance
+budgets: `docs/PERFORMANCE_RULES.md`.
+
+## Base and our work
+
+- **Base:** [Google AI Edge Gallery](https://github.com/google-ai-edge/gallery) (Apache-2.0),
+  imported at upstream commit `8f9a716b`. We reuse only its **model download manager** (progress,
+  resume, cache) and its **LiteRT-LM runtime** (on-device LLM inference, token streaming, cancel,
+  image input). See `NOTICE` and `docs/GALLERY_NOTES.md`.
+- **Ours:** everything else — the experiment engine and 9-phase runtime, sensor and camera
+  pipelines and DSP, the four hero experiments, AR scenes, hand tracking integration, Show & Learn,
+  scan-plan-teach, the AI router, on-device RAG, speech, thermal/quality tiers, the Ktor server and
+  all UI. Line counts of Gallery code vs ours are recorded in `docs/DECISIONS.md`.
+
+---
+
+*The upstream Gallery README follows unchanged for reference until the strip-down is finished.*
+
 # Google AI Edge Gallery ✨
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
