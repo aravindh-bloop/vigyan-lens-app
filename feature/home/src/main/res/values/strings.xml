@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_title">Science Workshop</string>
+    <string name="home_subtitle">Pick a shelf. Explore a subject!</string>
+    <string name="home_now_looking">Now looking: %1$s</string>
+    <string name="home_choose_subject">Choose a subject</string>
+    <string name="home_close">Close</string>
+    <string name="home_motion_on">Motion: on</string>
+    <string name="home_motion_off">Motion: off</string>
+    <string name="home_drag_hint">Drag to look around</string>
+    <string name="home_motion_hint">Move your phone to look around</string>
+    <string name="home_tap_hint">Tap a shelf to open it</string>
+    <string name="home_previous">Previous subject</string>
+    <string name="home_next">Next subject</string>
+
+    <string name="subject_physics">Physics</string>
+    <string name="subject_physics_hint">Pendulum shelf</string>
+    <string name="subject_chemistry">Chemistry</string>
+    <string name="subject_chemistry_hint">Bubbling lab shelf</string>
+    <string name="subject_biology">Biology</string>
+    <string name="subject_biology_hint">Garden shelf</string>
+    <string name="subject_maths">Maths</string>
+    <string name="subject_maths_hint">Pattern shelf</string>
+    <string name="subject_show_learn">Show and Learn</string>
+    <string name="subject_show_learn_hint">Show me anything</string>
+</resources>
