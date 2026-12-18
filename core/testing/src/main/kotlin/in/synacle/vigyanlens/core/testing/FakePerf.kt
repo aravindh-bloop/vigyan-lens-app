@@ -1,5 +1,7 @@
 package `in`.synacle.vigyanlens.core.testing
 
+import `in`.synacle.vigyanlens.core.perf.api.HintSession
+import `in`.synacle.vigyanlens.core.perf.api.PerformanceHints
 import `in`.synacle.vigyanlens.core.common.api.DeviceProfile
 import `in`.synacle.vigyanlens.core.common.api.DeviceProfileProvider
 import `in`.synacle.vigyanlens.core.common.api.DeviceTier
@@ -41,4 +43,29 @@ class FakeDeviceProfileProvider(
   override val profile = MutableStateFlow(initial)
 
   override suspend fun refresh(): Outcome<DeviceProfile> = Outcome.Ok(profile.value)
+}
+
+/** Records hint sessions and reported work durations. */
+class FakePerformanceHints(var supported: Boolean = true) : PerformanceHints {
+  val sessions = mutableListOf<FakeHintSession>()
+
+  override fun createSession(name: String, threadIds: IntArray, targetWorkNs: Long): HintSession? =
+    if (!supported) null else FakeHintSession(name, targetWorkNs).also { sessions += it }
+}
+
+class FakeHintSession(val name: String, var targetNs: Long) : HintSession {
+  val reported = mutableListOf<Long>()
+  var closed = false
+
+  override fun reportActualWork(durationNs: Long) {
+    reported += durationNs
+  }
+
+  override fun updateTarget(targetWorkNs: Long) {
+    targetNs = targetWorkNs
+  }
+
+  override fun close() {
+    closed = true
+  }
 }

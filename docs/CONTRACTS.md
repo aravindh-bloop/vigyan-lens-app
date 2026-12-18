@@ -13,6 +13,7 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `AppDispatchers`, `DedicatedDispatcher`, `MonotonicClock` | core/common | Main/Default/IO + one single-thread dispatcher per ML model; injectable time | BRAIN | `TestAppDispatchers`, `TestClock`, `ManualClock` |
 | `DeviceProfile`, `DeviceTier`, `DeviceProfileProvider` | core/common | HIGH/MID/LOW tier, RAM, ARCore, chosen LLM | BRAIN | `FakeDeviceProfileProvider` |
 | `ThermalMonitor`, `ThermalState`, `ThermalStatus` | core/perf | Thermal status listener + headroom polling during heavy screens | BRAIN | `FakeThermalMonitor` |
+| `PerformanceHints`, `HintSession` | core/perf | ADPF hint sessions (API 31+, else null); report actual work per frame/unit | BRAIN — WORLD uses it for the render thread | `FakePerformanceHints` |
 | `QualityTier`, `QualityTierSource` | core/perf | HIGH/MEDIUM/LOW/CRITICAL with knobs: `targetFps`, `particleScale`, `depthAllowed`, `handTrackingHz`, `llmOnDeviceAllowed`, `arEffectsEnabled` | BRAIN (source) — WORLD reads it for rendering | `FakeQualityTierSource` |
 | `CameraHub`, `Frame`, `FramePlane`, `CameraState` | platform/camera | The only camera owner; `frames(consumerId, size, maxHz)` keep-latest fan-out of YUV planes (no Bitmaps); `torch(on)` | BRAIN | `FakeCameraHub` (uniform-colour frames, default 72 bpm pulse) |
 | `ArFrameSource` | platform/camera | While AR runs, the ARCore session feeds CameraHub so nobody opens a second stream | **WORLD** (ARCore session) | — |
