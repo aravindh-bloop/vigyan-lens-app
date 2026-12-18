@@ -13,20 +13,22 @@ import javax.inject.Inject
  */
 internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
   override fun build(request: TutorRequest): TutorPrompt {
+    // Compact structured context block (A.3b): one short line per field.
     val head = buildString {
-      append("Experiment: ").append(request.experimentTitle).append(" (").append(request.subject).append("). ")
-      append("Phase: ").append(request.phase).append(".\n")
+      append("EXP: ").append(request.experimentTitle).append(" | ").append(request.subject)
+      append(" | phase ").append(request.phase).append('\n')
       if (request.measured.isNotEmpty()) {
-        append("Measured by the app (use these exact numbers):\n")
-        for (m in request.measured) {
-          append("- ").append(m.label).append(": ").append(m.value)
+        append("DATA (exact): ")
+        request.measured.forEachIndexed { i, m ->
+          if (i > 0) append("; ")
+          append(m.label).append(" = ").append(m.value)
           if (m.unit.isNotEmpty()) append(' ').append(m.unit)
-          append('\n')
         }
+        append('\n')
       }
     }
     val tail = buildString {
-      append("Student question: ")
+      append("Q: ")
       append(QUESTION_SLOT)
       append('\n')
       append(
@@ -52,7 +54,7 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
     fun assemble(snippets: List<String>, question: String): String = buildString {
       append(head)
       if (snippets.isNotEmpty()) {
-        append("Lesson notes:\n")
+        append("NOTES:\n")
         snippets.forEach { append(it) }
       }
       append(tail.replace(QUESTION_SLOT, question))
@@ -82,15 +84,11 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
   companion object {
     private const val QUESTION_SLOT = "\u0000Q\u0000"
 
-    /** Fixed system prefix for every tutor turn (<= 300 tokens; checked by a unit test). */
+    /** Fixed system prefix for every tutor turn (<= 100 tokens; checked by a unit test). */
     const val SYSTEM =
-      "You are Vigyan, a friendly science tutor for students in Class 6 to 8 in India.\n" +
-        "Rules:\n" +
-        "- Reply in 2 or 3 short, simple sentences.\n" +
-        "- Use only the numbers given in the message. Never invent, estimate or calculate new numbers.\n" +
-        "- Explain the science idea behind the student's result in everyday words.\n" +
-        "- If you do not know the answer, reply only \"I'm not sure.\" Otherwise do not say it.\n" +
-        "- No lists, no markdown, no emojis."
+      "You are Vigyan, a friendly science tutor for Class 6-8 students in India. " +
+        "Answer in 2 short, simple sentences. Use only numbers from DATA; never invent or calculate numbers. " +
+        "Explain the science in everyday words. If unsure, say only \"I'm not sure.\" No lists, markdown or emojis."
 
     /** System prefix for structured (JSON) generations. */
     const val STRUCTURED_SYSTEM =

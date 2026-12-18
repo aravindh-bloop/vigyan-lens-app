@@ -96,6 +96,8 @@ interface TutorEngine {
 
   companion object {
     const val DEFAULT_MAX_TOKENS = 60
+    /** Cap for tutor lines shown inside an experiment (A.3d); free questions use the default. */
+    const val IN_EXPERIMENT_MAX_TOKENS = 40
     const val MAX_TOKENS_CAP = 120
     const val STRUCTURED_DEFAULT_MAX_TOKENS = 384
     const val STRUCTURED_MAX_TOKENS_CAP = 768

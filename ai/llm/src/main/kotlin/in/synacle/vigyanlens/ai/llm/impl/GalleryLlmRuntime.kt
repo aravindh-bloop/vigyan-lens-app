@@ -2,6 +2,7 @@ package `in`.synacle.vigyanlens.ai.llm.impl
 
 import android.content.Context
 import android.graphics.Bitmap
+import android.os.SystemClock
 import android.util.Log
 import com.google.ai.edge.litertlm.Content
 import com.google.ai.edge.litertlm.Contents
@@ -105,14 +106,19 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
     val key = (if (structured) "J|" else "T|") + systemPrompt
     prefix =
       bases.getOrPut(key) {
+        val t0 = SystemClock.elapsedRealtime()
         e.createConversation(
-          ConversationConfig(
-            systemInstruction = Contents.of(systemPrompt),
-            samplerConfig = sampler,
-            prefillPrefaceOnInit = true,
-            enableResponseFormat = structured,
+            ConversationConfig(
+              systemInstruction = Contents.of(systemPrompt),
+              samplerConfig = sampler,
+              prefillPrefaceOnInit = true,
+              enableResponseFormat = structured,
+            )
           )
-        )
+          .also {
+            // Measured prefix size and prefill time, for PERF.md (logcat VL_LlmRuntime).
+            Log.i(TAG, "prefix prefilled: ${runCatching { it.getTokenCount() }.getOrDefault(-1)} tokens in ${SystemClock.elapsedRealtime() - t0} ms (structured=$structured)")
+          }
       }
     this.structured = structured
   }

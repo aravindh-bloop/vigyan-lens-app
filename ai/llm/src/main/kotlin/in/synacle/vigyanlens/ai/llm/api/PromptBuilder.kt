@@ -33,7 +33,7 @@ data class TutorPrompt(
 )
 
 /**
- * Builds tutor prompts within budget (PERFORMANCE_RULES.md §9): system <= 300 tokens, snippets
+ * Builds tutor prompts within budget (PERFORMANCE_RULES.md §9): system <= 100 tokens, snippets
  * <= 500, total <= 1000. The system prefix is identical for every turn so the runtime can reuse
  * it. Implemented by BRAIN.
  */
@@ -41,7 +41,7 @@ interface PromptBuilder {
   fun build(request: TutorRequest): TutorPrompt
 
   companion object {
-    const val MAX_SYSTEM_TOKENS = 300
+    const val MAX_SYSTEM_TOKENS = 100
     const val MAX_SNIPPET_TOKENS = 500
     const val MAX_TOTAL_TOKENS = 1000
   }

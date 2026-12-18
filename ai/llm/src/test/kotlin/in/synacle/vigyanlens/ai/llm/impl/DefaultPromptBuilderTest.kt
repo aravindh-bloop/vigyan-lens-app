@@ -32,17 +32,14 @@ class DefaultPromptBuilderTest {
   @Test
   fun measuredNumbersArePassedVerbatim() {
     val p = builder.build(base)
-    assertTrue(p.user.contains("- period: 1.42 s"))
-    assertTrue(p.user.contains("- length: 50 cm"))
-    assertTrue(p.user.contains("- g estimate: 9.79 m/s²"))
-    assertTrue(p.user.contains("use these exact numbers"))
+    assertTrue(p.user, p.user.contains("DATA (exact): period = 1.42 s; length = 50 cm; g estimate = 9.79 m/s²"))
   }
 
   @Test
   fun numbersAreNotReformatted() {
     val p = builder.build(base.copy(measured = listOf(MeasuredValue("period", "1.420", "s"), MeasuredValue("bpm", "072", ""))))
     assertTrue(p.user.contains("1.420 s"))
-    assertTrue(p.user.contains("bpm: 072"))
+    assertTrue(p.user.contains("bpm = 072"))
   }
 
   @Test
@@ -66,7 +63,7 @@ class DefaultPromptBuilderTest {
   fun hugeQuestionIsShortenedToFitTotalBudget() {
     val p = builder.build(base.copy(question = "why ".repeat(2000)))
     assertTrue("total ${p.estimatedTotalTokens}", p.estimatedTotalTokens <= PromptBuilder.MAX_TOTAL_TOKENS)
-    assertTrue(p.user.contains("- period: 1.42 s"))
+    assertTrue(p.user.contains("period = 1.42 s"))
   }
 
   @Test
