@@ -1,6 +1,16 @@
 package `in`.synacle.vigyanlens
 
 import android.os.Bundle
+import android.os.SystemClock
+import android.util.Log
+import androidx.lifecycle.lifecycleScope
+import `in`.synacle.vigyanlens.platform.speech.api.Speaker
+import `in`.synacle.vigyanlens.platform.speech.api.SpeechInput
+import javax.inject.Inject
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -11,8 +21,13 @@ import `in`.synacle.vigyanlens.navigation.VigyanLensNavHost
 /** Single activity; every screen is a Compose destination in [VigyanLensNavHost]. */
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
+  @Inject lateinit var speechInput: SpeechInput
+  @Inject lateinit var speaker: Speaker
+
   override fun onCreate(savedInstanceState: Bundle?) {
     super.onCreate(savedInstanceState)
+    // Debug only: `--es speech_check 1` logs TTS voices and speech recognition support (VL_SPEECH).
+    if (BuildConfig.DEBUG && intent?.getStringExtra(EXTRA_SPEECH_CHECK) != null) speechCheck()
     enableEdgeToEdge()
     // Debug only: `adb shell am start -n <pkg>/in.synacle.vigyanlens.MainActivity
     //   --es bench_models qwen3.5-0.8b-int8,gemma-4-e2b-it` opens the LLM bench and runs it.
@@ -29,7 +44,22 @@ class MainActivity : ComponentActivity() {
     setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null) }
   }
 
+  private fun speechCheck() {
+    lifecycleScope.launch {
+      val caps = withContext(Dispatchers.IO) { speechInput.capabilities() }
+      Log.i("VL_SPEECH", "capabilities: $caps")
+      val ready = speaker.prepare()
+      Log.i("VL_SPEECH", "speaker prepared: $ready, state ${speaker.state.value}")
+      if (ready) {
+        val t0 = SystemClock.elapsedRealtime()
+        speaker.speakStream(flowOf("The pendulum swings back and forth. ", "Gravity pulls it to the middle."))
+        Log.i("VL_SPEECH", "spoke two sentences in ${SystemClock.elapsedRealtime() - t0} ms")
+      }
+    }
+  }
+
   companion object {
+    const val EXTRA_SPEECH_CHECK = "speech_check"
     const val EXTRA_BENCH_MODELS = "bench_models"
     const val EXTRA_BENCH_KINDS = "bench_kinds"
     const val EXTRA_CLOUD_CHECK = "cloud_check"
