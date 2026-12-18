@@ -22,6 +22,7 @@ kotlin {
 
 dependencies {
   api(project(":core:common"))
+  api(project(":domain:laboratory"))
   implementation(libs.arcore)
   implementation(libs.kotlinx.coroutines.core)
   implementation(libs.sceneview.ar)

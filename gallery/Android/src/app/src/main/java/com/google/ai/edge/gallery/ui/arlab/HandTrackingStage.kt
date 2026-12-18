@@ -43,7 +43,7 @@ internal fun HandTrackingStage(onClose: () -> Unit) {
   var rotate by remember { mutableStateOf(false) }
   var enabled by remember { mutableStateOf(false) }
   var visualize by remember { mutableStateOf(true) }
-  var gpu by remember { mutableStateOf(false) }
+  var gpu by remember { mutableStateOf(true) }
   var twoHands by remember { mutableStateOf(false) }
   var resumed by remember { mutableStateOf(lifecycle.currentState == Lifecycle.State.RESUMED) }
   val held = enabled && interact && resumed && interactionState.objectId != null &&
@@ -106,6 +106,12 @@ internal fun HandTrackingStage(onClose: () -> Unit) {
               Offset(b.x * size.width, b.y * size.height), 2.dp.toPx())
           }
           for (p in points) drawCircle(Color.Yellow, 3.dp.toPx(), Offset(p.x * size.width, p.y * size.height))
+        }
+      }
+      if(enabled && interact && !held) Canvas(Modifier.fillMaxSize()) {
+        state.hands.singleOrNull()?.smoothed?.takeIf { it.size==21 }?.let { p ->
+          val center=Offset((p[4].x+p[8].x)*.5f*size.width,(p[4].y+p[8].y)*.5f*size.height)
+          drawCircle(Color.White,7.dp.toPx(),center,style=Stroke(2.dp.toPx()))
         }
       }
       if(held) Canvas(Modifier.fillMaxSize()) {

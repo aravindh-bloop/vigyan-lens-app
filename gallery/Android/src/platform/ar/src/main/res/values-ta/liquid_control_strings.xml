@@ -1,0 +1,6 @@
+<resources>
+  <string name="lab_target">தேர்ந்தெடுத்தது: %1$s</string>
+  <string name="lab_place_first">திரவத்தைச் சேர்க்கும் முன் பாத்திரத்தை வைக்கவும்.</string>
+  <string name="lab_fill_first">CO₂ சேர்க்க முதலில் சுண்ணாம்பு நீரைச் சேர்க்கவும்.</string>
+  <string name="lab_accessory">வாயுக் குழாய் ஒரு துணைப்பொருள். திரவம் அல்லது CO₂ சேர்க்க பாத்திரத்தைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

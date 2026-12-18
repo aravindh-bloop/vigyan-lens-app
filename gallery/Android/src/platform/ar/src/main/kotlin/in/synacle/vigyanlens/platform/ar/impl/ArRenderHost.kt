@@ -30,7 +30,8 @@ internal class ArRenderHost(
   context: Context,
   private val stage: StageController,
   private val routeLifecycle: Lifecycle,
-  private val objects: ObjectController,
+  private val lab: LabScene,
+
   private val frames: CameraFrameConsumer? = null,
   private val interaction: `in`.synacle.vigyanlens.platform.ar.api.HandInteraction? = null,
 ) : FrameLayout(context) {
@@ -51,7 +52,9 @@ internal class ArRenderHost(
   private var activeGeneration = -1
   private var renderer: ARSceneView? = null
   private var overlayRenderer: io.github.sceneview.SceneView? = null
-  private var objectRenderer: ObjectRenderer? = null
+  private var objectRenderers = emptyList<ObjectRenderer>()
+  private var labRenderer: LabRenderer? = null
+  private val objects get()=lab.active
   private var preview: OverlayPreview? = null
   private var owner: RenderLifecycle? = null
   private var frameAt = 0L
@@ -108,7 +111,7 @@ internal class ArRenderHost(
         scene.lifecycle = lifecycleOwner.lifecycle
         scene.cameraNode.position = io.github.sceneview.math.Position(0f, .04f, .6f)
         addView(scene, LayoutParams(-1, -1))
-        objectRenderer = ObjectRenderer(scene, objects, ArMode.OVERLAY, interaction)
+        setupObjects(scene, ArMode.OVERLAY)
       } catch (error: Exception) {
         Log.w(TAG, "Overlay renderer failed", error)
         objects.error(`in`.synacle.vigyanlens.platform.ar.api.PlacementStatus.LOAD_FAILED)
@@ -141,7 +144,7 @@ internal class ArRenderHost(
         stage.fail(generation)
       },
       onSessionUpdated = { session, frame ->
-        objectRenderer?.tracking()
+        objectRenderers.forEach { it.tracking() }
         frameAt = SystemClock.uptimeMillis()
         val camera = frame.camera
         val tracking = camera.trackingState == TrackingState.TRACKING
@@ -185,7 +188,7 @@ internal class ArRenderHost(
       override val activity: ComponentActivity? get() = null
     }
     renderer = view
-    objectRenderer = ObjectRenderer(view, objects, ArMode.ARCORE, interaction)
+    setupObjects(view, ArMode.ARCORE)
     view.keepScreenOn = false
     view.planeRenderer.isShadowReceiver = false
     view.planeRenderer.maxHitTestPerSecond = 10
@@ -194,6 +197,55 @@ internal class ArRenderHost(
     addView(view, LayoutParams(-1, -1))
     owner.registry.currentState = Lifecycle.State.RESUMED
     postDelayed(arWatchdog, AR_TIMEOUT_MS)
+  }
+
+  private fun setupObjects(view: io.github.sceneview.SceneView, mode: ArMode) {
+    var routed: `in`.synacle.vigyanlens.platform.ar.api.ManipulationCommand? = null
+    var hoveredIndex: Int? = null
+    fun target(x: Float,y: Float): Int? {
+      fun ray(px: Float,py: Float): Int? {
+        val event=android.view.MotionEvent.obtain(0,0,android.view.MotionEvent.ACTION_UP,px,py,0)
+        return try {
+          view.collisionSystem.hitTest(event).sortedBy { it.distance }.firstNotNullOfOrNull { hit ->
+            objectRenderers.indices.firstOrNull { index ->
+              val obj=lab.controllers[index].objects.value.objectState
+              obj!=null && obj.visible && obj.lifecycle==`in`.synacle.vigyanlens.platform.ar.api.ObjectLifecycle.ACTIVE && objectRenderers[index].owns(hit.node)
+            }
+          }
+        } finally { event.recycle() }
+      }
+      ray(x*view.width,y*view.height)?.let { return it }
+      val radius=12f*resources.displayMetrics.density
+      val candidates=mutableSetOf<Int>()
+      for(dx in -1..1) for(dy in -1..1) if(dx!=0 || dy!=0)
+        ray(x*view.width+dx*radius,y*view.height+dy*radius)?.let { candidates.add(it) }
+      return candidates.singleOrNull() // Do not guess between adjacent vessels.
+    }
+    fun route() {
+      val command=interaction?.command ?: return
+      if(command===routed) return
+      routed=command
+      if(command.phase==`in`.synacle.vigyanlens.platform.ar.api.PinchPhase.OPEN || command.phase==`in`.synacle.vigyanlens.platform.ar.api.PinchPhase.START) {
+        hoveredIndex=target(command.x,command.y)
+        if(command.phase==`in`.synacle.vigyanlens.platform.ar.api.PinchPhase.OPEN && lab.allowHoverSelection &&
+          lab.active.objects.value.status==`in`.synacle.vigyanlens.platform.ar.api.PlacementStatus.PLACED) hoveredIndex?.let { lab.select(it) }
+      }
+    }
+    objectRenderers=lab.controllers.mapIndexed { index,c -> ObjectRenderer(view,c,mode,interaction,
+      active={lab.selected.value==index},ownTouch=false,beforeInput={route()},
+      targetHit={ _,_ -> hoveredIndex==index }) }
+    view.setOnTouchListener { _, event ->
+      if(event.action==android.view.MotionEvent.ACTION_UP) {
+        interaction?.cancel()
+        val status=lab.active.objects.value.status
+        if(status!=`in`.synacle.vigyanlens.platform.ar.api.PlacementStatus.PLACING && status!=`in`.synacle.vigyanlens.platform.ar.api.PlacementStatus.INVALID_SURFACE) {
+          target(event.x/view.width,event.y/view.height)?.let { lab.select(it) }
+        }
+        objectRenderers[lab.selected.value].tap(event)
+      }
+      true
+    }
+    labRenderer=LabRenderer(view,lab,objectRenderers)
   }
 
   fun release() {
@@ -211,8 +263,9 @@ internal class ArRenderHost(
         Log.w(TAG, "AR camera pause failed", error)
       }
     }
-    objectRenderer?.close()
-    objectRenderer = null
+    labRenderer?.close(); labRenderer=null
+    objectRenderers.forEach { it.close() }; objectRenderers=emptyList()
+    lab.simulation.dispatch(`in`.synacle.vigyanlens.domain.laboratory.api.LabCommand.Reset)
     overlayRenderer?.let { it.lifecycle = null; it.destroy() }
     overlayRenderer = null
     preview?.close()

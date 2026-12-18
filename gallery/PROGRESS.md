@@ -1,5 +1,10 @@
 # Progress
 
+## Step 6 implementation in progress - 2026-12-19
+
+Added domain/laboratory deterministic quantities/reactions/transfer and generated CC0 vessel kit; AR integration now supports four independently anchored slots with selected-slot gesture manipulation. Liquid mesh uses clipped plane/quadrature; bounded particle/stream previews and compact sandbox controls are wired. Physical pour/reaction, overlay, resource and performance verification pending. Full completion not yet claimed.
+
+
 ## Step 5 visibility follow-up - 2026-12-19
 
 User reports gestures working fine; diagnostic panels obscure the beaker. Both panels now collapse by default. Hand/gesture toggles and move/rotate remain available in compact form; Details reveals diagnostics, Touch controls reveals all existing object controls. Expanded panels have bounded height and scrolling. Thermal pause retains a compact cooling message. User acceptance is functional feedback, not quantified accuracy, overlay or sustained-performance verification.
@@ -97,3 +102,19 @@ Compact-panel follow-up (2026-12-19): :app:assembleDebug passed; APK 464034987 b
 Step 5 grip confirmation: valid grab/hold now maintains a gold object tint distinct from hover/selection. A short expanding ring marks the pinch midpoint; a one-time haptic confirms entry, and compact mode-aware text says In your control - move/rotate now. Release and cancellation clear the held feedback; release gets brief confirmation. Uses actual renderer interaction state and object ID, not pinch recognition alone. No geometry, scale, anchoring, camera or inference changes. Physical feedback verification pending.
 
 Grip-feedback follow-up 2026-12-19: app debug build and all 16 AR JVM tests passed; APK 464036991 bytes installed successfully on SM-A325F through ADB. New visual/haptic cues not physically verified; no new performance measurements.
+
+Step 6 final source build passed, 38 JVM tests passed, APK 464044774 bytes. First Step 6 install succeeded; final resource-label build also passed. Device system shade/lock screen blocked app interaction; unlock prompt sent. Native/overlay liquid visuals, pouring/hand integration and performance remain pending physical acceptance.
+
+Step 6 device follow-up: first native run exposed Filament SIGABRT from empty initial liquid bounds, with a glTF material vertex-attribute warning. Fixed by initializing from nonempty half-fill geometry, supplying normals and using dedicated plain-color materials, with culling/shadows disabled for the dynamic mesh. Rebuilt and reinstalled; corrected native route opened successfully, surface detection observed and all four asset slots/sandbox controls visible via accessibility. New atom-balance test passed: total 39 JVM tests. Actual vessel/liquid placement, pouring, overlay and final lifecycle acceptance remain in progress; no success claim for those yet.
+
+Multi-vessel interaction follow-up: user reported difficult selection. Removed the requirement to preselect an already placed vessel in the menu: open-hand hover now routes to the nearest selectable mesh across slots. Exact centre ray wins; a 12 dp halo assists narrow tubes only when it identifies one unique vessel. Ambiguous halos do not select. Routing runs once per fresh OPEN/START command, never once per render frame. START must match the hovered target; HOLD does not switch targets. Adding/repositioning a vessel retains the explicit placement slot. Touch can select other placed vessels directly. Existing release/loss cancellation and gold/ring/haptic feedback remain. GPU is now the development default based on prior A32 measurements, with existing CPU fallback; no new speed result or full-hand-model change claimed.
+
+Direct-target follow-up also adds a small white thumb/index midpoint cursor before grab, retaining the gold confirmation ring during hold. AR/vision regression tests passed 31/31. Multi-vessel physical accuracy, child usability and new latency measurements remain unverified.
+
+Direct-target/aiming-cursor build passed and installed successfully on A32; APK 464044774 bytes. 31 AR/vision regression tests passed. No fresh interaction-latency or targeting-accuracy measurement; physical multi-vessel check requested.
+
+Liquid/CO2 visibility follow-up: reproduced a placed overlay beaker reporting 10.0 mL while liquid was barely distinguishable through strongly tinted glass. CO2 test presses later showed nonzero turbidity; fill amounts changed during live manual interaction, so this is not a controlled timing/accuracy sample. Fixed liquid top/bottom face winding and made the dedicated material double-sided; increased water/milky contrast and reduced vessel-wall alpha. Controls now show target/readings first, disable fill until a container is placed and gas until liquid exists, explain gas-tube accessory limits, and freeze automatic hover selection while controls are expanded. Physical post-fix visibility and native verification pending.
+
+Liquid visibility fix: final build/install succeeded, 22 laboratory/AR tests passed, APK 464047698 bytes. Overlay 10 mL fill reading and visible blue liquid layer confirmed through device screenshot. Subsequent reaction probe was not controlled: selected slot and quantities changed during capture, so no milky/clear or bubble success claim from that probe. Requested untouched-phone interval before further testing. No new performance metrics.
+
+Controlled post-fix A32 overlay verification completed with phone untouched: placed one beaker, added exactly 10.0 mL; volume/spill stayed 10.0/0.0 through four 0.05 mmol CO2 test doses. Turbidity readings were 0.00 -> 0.50 -> 1.00 -> 0.50 -> 0.00. Screenshot inspection confirmed distinguishable blue liquid, white milky layer and small gas-bubble dots. Native AR appearance, larger fill/tilt, multi-vessel chemistry and sustained performance are not verified by this overlay probe. 22 laboratory/AR tests passed and final build installed. Left the filled beaker in overlay with controls collapsed for user inspection.

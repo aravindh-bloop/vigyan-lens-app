@@ -1,0 +1,14 @@
+<resources>
+  <string name="lab_beaker">குவளை</string>
+  <string name="lab_test_tube">சோதனைக் குழாய்</string>
+  <string name="lab_flask">குடுவை</string>
+  <string name="lab_gas_tube">வாயுக் குழாய்</string>
+  <string name="lab_fill">10 mL சுண்ணாம்பு நீர் சேர்</string>
+  <string name="lab_gas">CO₂ உருவகப்படுத்து</string>
+  <string name="lab_tilt">சாய் / நிமிர்த்து</string>
+  <string name="lab_simulated">உருவக வேதியியல் — அளவிடப்பட்ட மதிப்புகள் அல்ல</string>
+  <string name="lab_readings">அளவு %1$.1f mL · கலக்கம் %2$.2f · சிந்தியது %3$.1f mL</string>
+  <string name="lab_reset">ஆய்வகத்தை மீட்டமை</string>
+  <string name="lab_raise">10 cm உயர்த்து</string>
+  <string name="lab_lower">10 cm இறக்கு</string>
+</resources>

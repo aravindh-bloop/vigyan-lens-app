@@ -86,3 +86,23 @@ Short sampled measurements in PERF.md do not establish sustained 10 Hz tracking.
 Step 5 user feedback: gestures reported working fine; information panels obscured the beaker. Compact-panel follow-up needs final on-device visibility inspection; this does not establish sustained performance or all overlay/recovery gates.
 
 Grip feedback check: hover then pinch over mesh. Gold tint/ring/vibration and In your control appear only after actual grab, remain during hold, clear on release/loss/disable. Rotate mode uses rotate now wording. Verify no added scene occlusion and no persistent gold highlight after touch cancellation; physical check pending.
+
+## Step 6 physical acceptance
+
+- [ ] Open Touch controls. Select/place beaker and test tube on table, flask nearby and gas tube accessory. Inspect spout, ticks, dimensions and independent anchors.
+- [ ] Select beaker, fill several times; inspect fill and simulated volume. Select test tube and fill twice; verify overflow appears as spill. Select each vessel before touch or hand manipulation.
+- [ ] Add CO2 in doses; inspect rising bubbles, gradual turbidity, milky then clear after excess. All quantities are simulated; no real-gas measurement.
+- [ ] Fill source, raise it above receiver, tilt using hand or Tilt/upright. Move source outlet over an upright receiver. Verify visible stream, source decreases, receiver increases, overflow/spill ledger conserved. Move away to spill; return upright/empty to stop.
+- [ ] Rotate and inspect level liquid surface and approximate container containment. Verify mesh does not disappear or flicker during tilt. Gas tube is an accessory, not a physical gas delivery calculation.
+- [ ] Repeat in overlay; screen-space only. Touch fallback, remove/reset, tracking loss, pause/exit and backend switch must stop physics and release resources.
+- [ ] Capture actual presentation FPS, memory and thermal behaviour; no performance claim from tests.
+
+Step 6 device follow-up: first native run exposed Filament SIGABRT from empty initial liquid bounds, with a glTF material vertex-attribute warning. Fixed by initializing from nonempty half-fill geometry, supplying normals and using dedicated plain-color materials, with culling/shadows disabled for the dynamic mesh. Rebuilt and reinstalled; corrected native route opened successfully, surface detection observed and all four asset slots/sandbox controls visible via accessibility. New atom-balance test passed: total 39 JVM tests. Actual vessel/liquid placement, pouring, overlay and final lifecycle acceptance remain in progress; no success claim for those yet.
+
+Direct selection check: place separated beaker/test tube/flask, collapse controls, enable hands/gestures. Hover each without menu selection and pinch to grab. Verify held target stays locked while crossing another vessel; release then grab a different vessel. Test narrow-tube halo, overlapping vessels and tracking loss in native/overlay. GPU default must retain CPU fallback and thermal limits. Physical accuracy/latency pending.
+
+Direct-target follow-up also adds a small white thumb/index midpoint cursor before grab, retaining the gold confirmation ring during hold. AR/vision regression tests passed 31/31. Multi-vessel physical accuracy, child usability and new latency measurements remain unverified.
+
+Liquid visibility follow-up: verify invalid fill/gas disabled with guidance; place beaker, fill, inspect visible low fill. Confirm selected name cannot change from hover while controls open. Dose CO2 and observe bubbles/white turbidity with readings; excess clears. Repeat native and overlay.
+
+Controlled post-fix A32 overlay verification completed with phone untouched: placed one beaker, added exactly 10.0 mL; volume/spill stayed 10.0/0.0 through four 0.05 mmol CO2 test doses. Turbidity readings were 0.00 -> 0.50 -> 1.00 -> 0.50 -> 0.00. Screenshot inspection confirmed distinguishable blue liquid, white milky layer and small gas-bubble dots. Native AR appearance, larger fill/tilt, multi-vessel chemistry and sustained performance are not verified by this overlay probe. 22 laboratory/AR tests passed and final build installed. Left the filled beaker in overlay with controls collapsed for user inspection.

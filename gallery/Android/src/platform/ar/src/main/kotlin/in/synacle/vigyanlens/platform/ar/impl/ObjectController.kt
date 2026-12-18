@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.asStateFlow
 
 /** One object per development scene. IDs survive repositioning within that scene. */
 internal class ObjectController(private val asset: AssetDescriptor = LabAssets.beaker) : SceneObjects {
+  private var supportFloor=0f
   private val mutable = MutableStateFlow(ObjectSceneState(asset = asset))
   override val objects = mutable.asStateFlow()
   fun ready() { mutable.value = mutable.value.copy(status = PlacementStatus.PLACING) }
@@ -38,6 +39,7 @@ internal class ObjectController(private val asset: AssetDescriptor = LabAssets.b
   }
   fun placed(position: Vector3, anchor: String?): Boolean {
     if (!position.finite() || mutable.value.status !in setOf(PlacementStatus.PLACING, PlacementStatus.INVALID_SURFACE)) return false
+    supportFloor=position.y
     val old = mutable.value.objectState
     mutable.value = mutable.value.copy(
       status = PlacementStatus.PLACED,
@@ -59,6 +61,17 @@ internal class ObjectController(private val asset: AssetDescriptor = LabAssets.b
     if (obj.id != id || !position.finite() || !rotation.finite() || obj.lifecycle != ObjectLifecycle.ACTIVE) return false
     mutable.value=old.copy(objectState=obj.copy(position=position,rotation=rotation,selected=true))
     return true
+  }
+  fun toggleTilt() {
+    val obj=mutable.value.objectState ?: return
+    val base=obj.position.y-supportClearance(asset.dimensionsMetres,obj.scale,obj.rotation)
+    val r=obj.rotation.copy(x=if(obj.rotation.x!=0f) 0f else 85f)
+    transform(obj.id,obj.position.copy(y=base+supportClearance(asset.dimensionsMetres,obj.scale,r)),r)
+  }
+  fun elevate(delta: Float) {
+    val obj=mutable.value.objectState ?: return
+    val floor=supportFloor+supportClearance(asset.dimensionsMetres,obj.scale,obj.rotation)
+    transform(obj.id,obj.position.copy(y=(obj.position.y+delta).coerceIn(floor,floor+.5f)),obj.rotation)
   }
   fun clear() { mutable.value = ObjectSceneState(asset = asset) }
 }

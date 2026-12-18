@@ -24,6 +24,9 @@ data class AssetDescriptor(
   }
 }
 object LabAssets {
+  val testTube=AssetDescriptor("lab-test-tube","models/test-tube.glb","vessel",Vector3(.02f,.15f,.02f),license="CC0-1.0",attribution="VIGYAN LENS original kit")
+  val flask=AssetDescriptor("lab-flask","models/flask.glb","vessel",Vector3(.09f,.14f,.09f),license="CC0-1.0",attribution="VIGYAN LENS original kit")
+  val gasTube=AssetDescriptor("lab-gas-tube","models/gas-tube.glb","tube",Vector3(.006f,.16f,.006f),license="CC0-1.0",attribution="VIGYAN LENS original kit")
   val beaker = AssetDescriptor(
     "lab-beaker", "models/beaker.glb", "vessel", Vector3(.07f, .09f, .07f),
     license = "CC0-1.0", attribution = "VIGYAN LENS original procedural placeholder",

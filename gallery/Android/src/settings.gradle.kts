@@ -47,3 +47,5 @@ dependencyResolutionManagement {
 rootProject.name = "AI Edge Gallery"
 
 include(":app", ":platform:ar", ":core:common", ":ai:vision", ":core:testing")
+
+include(":domain:laboratory")

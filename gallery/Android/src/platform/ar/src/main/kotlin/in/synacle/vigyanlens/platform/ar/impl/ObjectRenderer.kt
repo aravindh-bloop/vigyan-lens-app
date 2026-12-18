@@ -18,6 +18,10 @@ internal class ObjectRenderer(
   private val controller: ObjectController,
   private val mode: ArMode,
   private val interaction: HandInteraction? = null,
+  private val active: () -> Boolean = { true },
+  private val ownTouch: Boolean = true,
+  private val beforeInput: () -> Unit = {},
+  private val targetHit: ((Float,Float) -> Boolean)? = null,
 ) {
   private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
   private var node: ModelNode? = null
@@ -25,6 +29,7 @@ internal class ObjectRenderer(
   private var closed = false
   private var lastApplied: SceneObject? = null
   private var detecting: Boolean? = null
+  private var wasActive=false
 
   private val machine = InteractionMachine()
   private var hovered = false
@@ -77,18 +82,28 @@ internal class ObjectRenderer(
         controller.error(PlacementStatus.LOAD_FAILED)
       }
     }
-    view.setOnTouchListener { _, event ->
+    if(ownTouch) view.setOnTouchListener { _, event ->
       if (event.action == MotionEvent.ACTION_UP) tap(event)
       true
     }
   }
 
+  fun refresh() { sync(controller.objects.value) }
+  val modelNode get()=node
   fun tracking() {
     val anchor = anchorNode
     if (anchor != null) controller.tracking(anchor.anchor.trackingState == TrackingState.TRACKING)
   }
 
+  fun owns(candidate: io.github.sceneview.node.Node): Boolean {
+    val model=node ?: return false
+    var n: io.github.sceneview.node.Node?=candidate
+    while(n!=null) { if(n==model || n in model.nodes) return true;n=n.parent }
+    return false
+  }
+
   private fun hit(x: Float, y: Float): Boolean {
+    targetHit?.let { return it(x,y) }
     val model = node ?: return false
     val event = MotionEvent.obtain(0,0,MotionEvent.ACTION_UP,x*view.width,y*view.height,0)
     return try {
@@ -122,6 +137,8 @@ internal class ObjectRenderer(
   }
 
   private fun interact() {
+    beforeInput()
+    if(!active()) { finishGrab(); machine.update(PinchPhase.CANCEL,false); hovered=false; tint(); return }
     val port=interaction ?: return
     val now=android.os.SystemClock.uptimeMillis()
     val obj=controller.objects.value.objectState
@@ -152,7 +169,7 @@ internal class ObjectRenderer(
             target=next
           } else {
             val roll=((cmd.roll-startRoll+540f)%360f)-180f
-            rotationTarget=Vector3((startRotation.x+cmd.tilt-startTilt).coerceIn(-60f,60f),
+            rotationTarget=Vector3((startRotation.x+cmd.tilt-startTilt).coerceIn(-85f,85f),
               startRotation.y+roll, startRotation.z)
             target=startPosition
           }
@@ -185,7 +202,7 @@ internal class ObjectRenderer(
     interaction?.report(ManipulationEvent(InteractionPhase.CANCELLED))
   }
 
-  private fun tap(event: MotionEvent) {
+  fun tap(event: MotionEvent) {
     cancelInteraction()
     if (node == null) return
     val state = controller.objects.value
@@ -247,9 +264,10 @@ internal class ObjectRenderer(
 
   private fun sync(state: ObjectSceneState) {
     val model = node ?: return
+    val isActive=active();if(isActive && !wasActive) detecting=null;wasActive=isActive
     val obj = state.objectState
     val detect = obj == null || state.status == PlacementStatus.PLACING || state.status == PlacementStatus.INVALID_SURFACE
-    if (mode == ArMode.ARCORE && detecting != detect) {
+    if (active() && mode == ArMode.ARCORE && detecting != detect) {
       val ar = view as ARSceneView
       ar.session?.let { session ->
         val config = session.config
@@ -290,12 +308,12 @@ internal class ObjectRenderer(
     val selected=controller.objects.value.objectState?.selected==true
     val key=when { grabbed!=null -> 3; hovered -> 2; selected -> 1; else -> 0 }
     if(key==tintKey) return
-    for(materials in model.materialInstances) for(material in materials) {
+    for(materials in model.materialInstances) for(material in materials.take(1)) {
       when(key) {
-        3 -> material.setParameter("baseColorFactor",1f,.75f,.15f,.85f)
-        2 -> material.setParameter("baseColorFactor",.7f,1f,.95f,.75f)
-        1 -> material.setParameter("baseColorFactor",.2f,1f,.95f,.7f)
-        else -> material.setParameter("baseColorFactor",.35f,.85f,.95f,.48f)
+        3 -> material.setParameter("baseColorFactor",1f,.75f,.15f,.3f)
+        2 -> material.setParameter("baseColorFactor",.7f,1f,.95f,.2f)
+        1 -> material.setParameter("baseColorFactor",.2f,1f,.95f,.18f)
+        else -> material.setParameter("baseColorFactor",.35f,.85f,.95f,.12f)
       }
     }
     tintKey=key
@@ -307,7 +325,7 @@ internal class ObjectRenderer(
     view.removeCallbacks(ticker)
     cancelInteraction()
     scope.cancel()
-    view.setOnTouchListener(null)
+    if(ownTouch) view.setOnTouchListener(null)
     node?.parent = null
     anchorNode?.let { view.removeChildNode(it); it.destroy() }
     anchorNode = null

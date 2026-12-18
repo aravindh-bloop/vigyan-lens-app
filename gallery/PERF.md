@@ -30,3 +30,15 @@ Step 4 ranges are short Logcat samples, not sustained benchmark averages. Callba
 Compact-panel follow-up (2026-12-19): :app:assembleDebug passed; APK 464034987 bytes installed successfully on A32 and cold launched. No new inference/performance measurement or test rerun for this UI-only change. Final on-screen compact-panel inspection deferred because the phone switched to a different app during navigation; no visual verification claim.
 
 Grip-feedback follow-up 2026-12-19: app debug build and all 16 AR JVM tests passed; APK 464036991 bytes installed successfully on SM-A325F through ADB. New visual/haptic cues not physically verified; no new performance measurements.
+
+## Step 6 build results - 2026-12-19
+
+Final debug APK: 464044774 bytes. 38 JVM tests passed across domain/laboratory, platform/ar, ai/vision and core/testing. No new runtime FPS, latency, memory or thermal measurements: device system/lock screen blocked sandbox interaction at this point. No physical liquid/stream or gesture-pouring verification claim.
+
+Step 6 corrected build APK 464044774 bytes. SM-A325F native sandbox snapshot: TOTAL PSS 651700 KiB, TOTAL RSS 817200 KiB, thermal status 1. Single snapshot, not sustained compliance; hand-toggle state was not synchronized with collection. Earlier native liquid initialization caused SIGABRT; corrected route opened without that startup abort in the inspected sample. Renderer FPS and liquid/hand interaction timings remain unmeasured.
+
+Direct-target/aiming-cursor build passed and installed successfully on A32; APK 464044774 bytes. 31 AR/vision regression tests passed. No fresh interaction-latency or targeting-accuracy measurement; physical multi-vessel check requested.
+
+Liquid visibility fix: final build/install succeeded, 22 laboratory/AR tests passed, APK 464047698 bytes. Overlay 10 mL fill reading and visible blue liquid layer confirmed through device screenshot. Subsequent reaction probe was not controlled: selected slot and quantities changed during capture, so no milky/clear or bubble success claim from that probe. Requested untouched-phone interval before further testing. No new performance metrics.
+
+Controlled post-fix A32 overlay verification completed with phone untouched: placed one beaker, added exactly 10.0 mL; volume/spill stayed 10.0/0.0 through four 0.05 mmol CO2 test doses. Turbidity readings were 0.00 -> 0.50 -> 1.00 -> 0.50 -> 0.00. Screenshot inspection confirmed distinguishable blue liquid, white milky layer and small gas-bubble dots. Native AR appearance, larger fill/tilt, multi-vessel chemistry and sustained performance are not verified by this overlay probe. 22 laboratory/AR tests passed and final build installed. Left the filled beaker in overlay with controls collapsed for user inspection.

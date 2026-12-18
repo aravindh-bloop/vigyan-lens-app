@@ -54,7 +54,11 @@ fun ArStageScreen(
   val lifecycle = LocalLifecycleOwner.current.lifecycle
   val stage = remember { StageController() }
   var controlsExpanded by remember { mutableStateOf(false) }
-  val objects = remember { ObjectController() }
+  val lab = remember { `in`.synacle.vigyanlens.platform.ar.impl.LabScene() }
+  val selectedVessel by lab.selected.collectAsStateWithLifecycle()
+  SideEffect { lab.allowHoverSelection=!controlsExpanded }
+  val objects = lab.controllers[selectedVessel]
+  val simulation by lab.simulation.state.collectAsStateWithLifecycle()
   val sceneState by objects.objects.collectAsStateWithLifecycle()
   val manager = remember(context.applicationContext) { ArPlatform.capabilityManager(context) }
   var resumed by remember(lifecycle) { mutableStateOf(lifecycle.currentState == Lifecycle.State.RESUMED) }
@@ -130,7 +134,7 @@ fun ArStageScreen(
   val revision = state.revision
   Box(Modifier.fillMaxSize().background(Color(0xFF142025))) {
     AndroidView(
-      factory = { ArRenderHost(it, stage, lifecycle, objects, frameConsumer, interaction) },
+      factory = { ArRenderHost(it, stage, lifecycle, lab, frameConsumer, interaction) },
       modifier = Modifier.fillMaxSize(),
       onRelease = { it.dispose() },
       update = { it.render(state, revision) },
@@ -182,6 +186,29 @@ fun ArStageScreen(
           Text(stringResource(if(sceneState.objectState==null) state.statusText() else R.string.ar_object_placed), maxLines=2)
         }
         if(controlsExpanded) {
+        val selectedName=stringResource(when(selectedVessel) { 0 -> R.string.lab_beaker;1 -> R.string.lab_test_tube;2 -> R.string.lab_flask;else -> R.string.lab_gas_tube })
+        val selectedLiquid=simulation.vessels[selectedVessel.toString()]?.liquid
+        val canFill=selectedVessel<3 && sceneState.objectState!=null && sceneState.status==PlacementStatus.PLACED
+        Text(stringResource(R.string.lab_target,selectedName),style=MaterialTheme.typography.titleSmall)
+        if(!canFill) Text(stringResource(if(selectedVessel==3) R.string.lab_accessory else R.string.lab_place_first))
+        selectedLiquid?.let { v -> Text(stringResource(R.string.lab_readings,v.volumeMl.toFloat(),v.turbidity.toFloat(),simulation.spilled.volumeMl.toFloat())) }
+        Row {
+          lab.controllers.forEachIndexed { i, _ ->
+            TextButton(onClick={ interaction?.cancel();lab.select(i) }) { Text(stringResource(when(i) { 0 -> R.string.lab_beaker;1 -> R.string.lab_test_tube;2 -> R.string.lab_flask;else -> R.string.lab_gas_tube })) }
+          }
+        }
+        Row {
+          TextButton(enabled=canFill,onClick={ lab.sync(); lab.simulation.dispatch(`in`.synacle.vigyanlens.domain.laboratory.api.LabCommand.Fill(selectedVessel.toString(),10.0)) }) { Text(stringResource(R.string.lab_fill)) }
+          TextButton(enabled=canFill && (selectedLiquid?.volumeMl ?: 0.0)>0,onClick={ lab.sync(); lab.simulation.dispatch(`in`.synacle.vigyanlens.domain.laboratory.api.LabCommand.Gas(selectedVessel.toString(),.05)) }) { Text(stringResource(R.string.lab_gas)) }
+          TextButton(onClick={ objects.toggleTilt() }) { Text(stringResource(R.string.lab_tilt)) }
+        }
+        Row {
+          TextButton(onClick={objects.elevate(.1f)}) { Text(stringResource(R.string.lab_raise)) }
+          TextButton(onClick={objects.elevate(-.1f)}) { Text(stringResource(R.string.lab_lower)) }
+        }
+        Text(stringResource(R.string.lab_simulated))
+        if(canFill && (selectedLiquid?.volumeMl ?: 0.0)==0.0) Text(stringResource(R.string.lab_fill_first))
+        TextButton(onClick={interaction?.cancel();lab.reset()}) { Text(stringResource(R.string.lab_reset)) }
         Text(
           stringResource(when (state.mode) {
             ArMode.ARCORE -> R.string.ar_stage_native
