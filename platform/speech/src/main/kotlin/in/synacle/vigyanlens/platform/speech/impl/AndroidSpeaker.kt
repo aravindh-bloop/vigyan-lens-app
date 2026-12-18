@@ -57,9 +57,13 @@ internal class AndroidSpeaker @Inject constructor(@ApplicationContext private va
         object : UtteranceProgressListener() {
           override fun onStart(utteranceId: String) {
             _state.value = SpeakerState.SPEAKING
+            Log.i(TAG, "speaking $utteranceId")
           }
 
-          override fun onDone(utteranceId: String) = finished()
+          override fun onDone(utteranceId: String) {
+            Log.i(TAG, "spoken $utteranceId")
+            finished()
+          }
 
           @Deprecated("Deprecated in Java")
           override fun onError(utteranceId: String) = finished()
@@ -93,7 +97,9 @@ internal class AndroidSpeaker @Inject constructor(@ApplicationContext private va
     val t = tts ?: return
     if (_muted.value || text.isBlank()) return
     if (pending.getAndIncrement() == 0) idle = CompletableDeferred()
-    t.speak(text, TextToSpeech.QUEUE_ADD, null, "vl-${ids.incrementAndGet()}")
+    val id = "vl-${ids.incrementAndGet()}"
+    Log.i(TAG, "queue $id (${text.length} chars, offline voice)") // never the text itself
+    t.speak(text, TextToSpeech.QUEUE_ADD, null, id)
   }
 
   override fun skip() {

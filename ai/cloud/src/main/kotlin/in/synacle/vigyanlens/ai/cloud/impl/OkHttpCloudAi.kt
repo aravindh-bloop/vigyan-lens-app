@@ -3,6 +3,7 @@ package `in`.synacle.vigyanlens.ai.cloud.impl
 import android.content.Context
 import android.graphics.Bitmap
 import android.util.Base64
+import android.util.Log
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudAi
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudConfig
@@ -132,6 +133,8 @@ constructor(
         return@flow
       }
       val http = base.newBuilder().callTimeout(timeoutMs, TimeUnit.MILLISECONDS).readTimeout(timeoutMs, TimeUnit.MILLISECONDS).build()
+      // Evidence for the offline proof (tools/offline-test.md): every real network request, path only, never content.
+      Log.i("VL_Cloud", "network request $path")
       val call =
         http.newCall(
           Request.Builder()
