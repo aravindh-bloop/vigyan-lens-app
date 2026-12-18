@@ -6,6 +6,7 @@ import com.google.ai.edge.litertlm.Contents
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
 import `in`.synacle.vigyanlens.gallery.data.Accelerator
+import `in`.synacle.vigyanlens.gallery.data.ConfigKeys
 import `in`.synacle.vigyanlens.gallery.data.Model
 import `in`.synacle.vigyanlens.gallery.data.ModelDownloadInfo
 import `in`.synacle.vigyanlens.gallery.data.createLlmChatConfigs
@@ -44,6 +45,9 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
         supportImage = supportImage,
       )
     m.preProcess()
+    // The vision encoder follows the text backend: Gallery defaults it to GPU, which fails on
+    // phones where we chose CPU (measured: "Failed to invoke the compiled model" on Adreno 610).
+    m.configValues = m.configValues + (ConfigKeys.VISION_ACCELERATOR.label to accelerator.label)
     var error: String? = null
     LlmChatModelHelper.initialize(
       context = context,

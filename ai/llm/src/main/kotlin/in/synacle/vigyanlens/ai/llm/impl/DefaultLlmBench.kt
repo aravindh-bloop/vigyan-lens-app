@@ -139,8 +139,10 @@ constructor(
           val schema = asset("schemas/${p.jsonSchemaAsset}")
           val image = p.imageAsset?.let { loadImage(it) }
           engine.generateStructured(requireNotNull(p.rawPrompt), schema, image, p.maxTokens).collect { answer.append(it) }
-          val obj = JsonSchemaLite.extractJsonObject(answer.toString())
-          valid = obj != null && JsonSchemaLite(schema).validate(obj).isEmpty()
+          // Same deterministic clean-up the app applies before validating (enum case, fences).
+          val validator = JsonSchemaLite(schema)
+          val obj = JsonSchemaLite.extractJsonObject(answer.toString())?.let { validator.normalize(it) }
+          valid = obj != null && validator.validate(obj).isEmpty()
         }
       }
     } catch (e: Exception) {
