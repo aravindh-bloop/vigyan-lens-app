@@ -1,0 +1,238 @@
+package `in`.synacle.vigyanlens.feature.heroes.pendulum.measure
+
+import android.util.Log
+import `in`.synacle.vigyanlens.core.common.api.AppDispatchers
+import `in`.synacle.vigyanlens.core.common.api.AppError
+import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
+import `in`.synacle.vigyanlens.core.common.api.Outcome
+import `in`.synacle.vigyanlens.domain.experiments.api.GateStatus
+import `in`.synacle.vigyanlens.domain.experiments.api.Measurement
+import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementResult
+import `in`.synacle.vigyanlens.domain.experiments.api.Reading
+import `in`.synacle.vigyanlens.domain.experiments.api.SceneState
+import `in`.synacle.vigyanlens.domain.experiments.api.StudentAction
+import `in`.synacle.vigyanlens.platform.sensors.api.SensorService
+import `in`.synacle.vigyanlens.platform.sensors.api.SensorType
+import javax.inject.Inject
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.ln
+import kotlin.math.pow
+import kotlin.math.sqrt
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+
+/** One measured trial (string length from the student, period from the gyro). */
+data class PendulumTrial(val lengthM: Double?, val analysis: PendulumAnalysis, val gatesPassed: Boolean)
+
+/**
+ * Pendulum (phys-pendulum): the phone swings on a string; the gyro at ~50 Hz gives the period
+ * (see [PendulumAnalyzer]). Trial 1 = the long string (MEASURE), trial 2 = the short string
+ * (APPLY). Gates: amplitude <= maxAmplitudeDeg (small-angle rule), >= minSwings timed, the phone
+ * is swinging, little twist. Results: length, period, swings, shortLength, shortPeriod,
+ * periodRatio, gEstimate (fit T = k·sqrt(L) through the origin, g = 4π²/k²). Sensors are used
+ * only between [start] and [stop].
+ */
+class PendulumMeasurement
+@Inject
+constructor(private val sensors: SensorService, private val dispatchers: AppDispatchers, private val clock: MonotonicClock) : Measurement {
+  override val id = "PendulumMeasurement"
+  override val readings = MutableSharedFlow<Reading>(extraBufferCapacity = 8)
+  override val gates = MutableStateFlow<List<GateStatus>>(emptyList())
+  override val scene = MutableStateFlow(SceneState.EMPTY)
+
+  private var scope: CoroutineScope? = null
+  private var job: Job? = null
+  private var analyzer = PendulumAnalyzer()
+  private val trials = ArrayList<PendulumTrial>()
+  private var currentLength: Double? = null
+  private var params: Map<String, Double> = emptyMap()
+  private var choiceFactors: List<Double> = DEFAULT_FACTORS
+  private var lastAnalysis: PendulumAnalysis? = null
+
+  // Live angle for the scene: leaky integration of the swing-axis rate (display only).
+  private var angleRad = 0.0
+  private var lastTs = 0L
+
+  override suspend fun start(params: Map<String, Double>): Outcome<Unit> {
+    if (!sensors.isAvailable(SensorType.GYROSCOPE)) return Outcome.Err(AppError.Unavailable("this phone has no gyroscope"))
+    stop()
+    this.params = params
+    // Swing-time factor of each "length_x4" choice, from spec params factor_length_x4_0..n.
+    choiceFactors =
+      params.filterKeys { it.startsWith(FACTOR_PREFIX) }.entries.sortedBy { it.key.removePrefix(FACTOR_PREFIX).toIntOrNull() ?: 99 }.map { it.value }
+        .ifEmpty { DEFAULT_FACTORS }
+    params["length"]?.let { currentLength = it }
+    val rate = (params["sampleRateHz"] ?: 50.0).toInt()
+    analyzer = PendulumAnalyzer(capacity = rate * 60, sampleRateHz = rate.toFloat())
+    lastAnalysis = null
+    angleRad = 0.0
+    lastTs = 0L
+    val s = CoroutineScope(SupervisorJob() + dispatchers.default)
+    scope = s
+    publishScene(null)
+    var nextAnalysis = 0L
+    var nextReading = 0L
+    job =
+      s.launch {
+        sensors.stream(SensorType.GYROSCOPE, rate).collect { e ->
+          val x = e.values[0]; val y = e.values[1]; val z = e.values[2]
+          analyzer.add(x, y, z, e.timestampNs)
+          if (lastTs != 0L) {
+            val dt = (e.timestampNs - lastTs) / 1e9
+            val w = x * analyzer.axis(0) + y * analyzer.axis(1) + z * analyzer.axis(2)
+            angleRad = angleRad * LEAK + w * dt
+          }
+          lastTs = e.timestampNs
+          val now = clock.nowMillis()
+          if (now >= nextAnalysis) {
+            nextAnalysis = now + ANALYSIS_INTERVAL_MS
+            update(analyzer.analyze())
+          }
+          if (now >= nextReading) {
+            nextReading = now + READING_INTERVAL_MS
+            val a = lastAnalysis
+            readings.tryEmit(Reading(now, mapOf("angle_deg" to Math.toDegrees(angleRad), "swings" to (a?.swings ?: 0).toDouble(), "period_s" to (a?.periodS ?: Double.NaN))))
+            publishScene(a)
+          }
+        }
+      }
+    Log.i(TAG, "trial ${trials.size + 1} started at $rate Hz, length=$currentLength")
+    return Outcome.Unit
+  }
+
+  override fun stop() {
+    val s = scope ?: return
+    s.cancel()
+    scope = null
+    job = null
+    val a = analyzer.analyze()
+    update(a)
+    if (analyzer.size > 0) {
+      val passed = gates.value.all { it.passed }
+      trials += PendulumTrial(currentLength, a, passed)
+      Log.i(TAG, "trial ${trials.size}: T=${a.periodS} s over ${a.swings} swings, amp=${a.amplitudeDeg} deg, twist=${a.twistRatio}, gates=$passed")
+    }
+  }
+
+  override fun onAction(action: StudentAction) {
+    when (action) {
+      is StudentAction.SetInput ->
+        if (action.key == "length" && action.value > 0) {
+          currentLength = action.value
+          // A length typed after a trial ended belongs to that trial if it had none yet.
+          val last = trials.lastOrNull()
+          if (scope == null && last != null && last.lengthM == null) trials[trials.lastIndex] = last.copy(lengthM = action.value)
+        }
+      StudentAction.Retry -> analyzer.reset()
+      else -> Unit
+    }
+  }
+
+  private fun update(a: PendulumAnalysis) {
+    lastAnalysis = a
+    val maxAmp = params["maxAmplitudeDeg"] ?: 15.0
+    val minSwings = (params["minSwings"] ?: 4.0).toInt()
+    val swinging = a.rmsOmega >= PendulumAnalyzer.STILL_RMS
+    gates.value =
+      listOf(
+        GateStatus("swinging", swinging, if (swinging) "swinging" else "the phone is hanging still"),
+        GateStatus("minSwings:$minSwings", a.swings >= minSwings, "${a.swings} of $minSwings swings"),
+        GateStatus("maxAmplitude:${maxAmp.toInt()}deg", !swinging || a.amplitudeDeg <= maxAmp, "swing ${"%.0f".format(a.amplitudeDeg)}° (max ${maxAmp.toInt()}°)"),
+        GateStatus("twist", a.twistRatio <= MAX_TWIST, if (a.twistRatio <= MAX_TWIST) "steady" else "the phone is twisting"),
+      )
+  }
+
+  private fun publishScene(a: PendulumAnalysis?) {
+    val failing = gates.value.firstOrNull { !it.passed }?.id
+    scene.value =
+      SceneState.EMPTY
+        .with("angleDeg", Math.toDegrees(angleRad).toFloat())
+        .with("swingCount", a?.swings ?: 0)
+        .with("periodS", (a?.periodS?.takeIf { !it.isNaN() } ?: 0.0).toFloat())
+        .with("lengthM", (currentLength ?: 0.0).toFloat())
+        .with("trial", trials.size + 1)
+        .with(
+          "gate",
+          when {
+            failing == null -> ""
+            failing == "swinging" -> "notSwinging"
+            failing.startsWith("minSwings") -> "tooFewSwings"
+            failing.startsWith("maxAmplitude") -> "tooWide"
+            else -> "twisting"
+          },
+        )
+  }
+
+  override fun result(): MeasurementResult? {
+    val first = trials.firstOrNull { !it.analysis.periodS.isNaN() } ?: return null
+    val values = LinkedHashMap<String, Double>()
+    first.lengthM?.let { values["length"] = it }
+    values["period"] = first.analysis.periodS
+    values["swings"] = first.analysis.swings.toDouble()
+    val second = trials.drop(trials.indexOf(first) + 1).lastOrNull { !it.analysis.periodS.isNaN() }
+    if (second != null) {
+      second.lengthM?.let { values["shortLength"] = it }
+      values["shortPeriod"] = second.analysis.periodS
+      values["periodRatio"] = first.analysis.periodS / second.analysis.periodS
+    }
+    gEstimate(listOfNotNull(first, second))?.let { values["gEstimate"] = it }
+    val trusted = first.gatesPassed && (second?.gatesPassed ?: true)
+    val notes = trials.filter { it.analysis.estimatesDisagree }.map { "estimates_disagree" } + trials.filter { !it.gatesPassed }.map { "gates_failed" }
+    return MeasurementResult(values, UNITS, trusted, notes)
+  }
+
+  /** Least-squares k in T = k·sqrt(L) over trials with a length; g = 4π²/k². */
+  internal fun gEstimate(ts: List<PendulumTrial>): Double? {
+    val pts = ts.filter { it.lengthM != null && it.lengthM > 0 && !it.analysis.periodS.isNaN() }
+    if (pts.isEmpty()) return null
+    var num = 0.0
+    var den = 0.0
+    for (p in pts) {
+      num += p.analysis.periodS * sqrt(p.lengthM!!)
+      den += p.lengthM
+    }
+    val k = num / den
+    return 4 * PI * PI / (k * k)
+  }
+
+  /**
+   * "length_x4": which choice factor matches the swing-time factor for a 4x longer string. With
+   * two trials the exponent comes from the student's own data (T ∝ L^p); with one, from theory
+   * (p = 1/2).
+   */
+  override fun correctChoice(predictionId: String): Int? {
+    if (predictionId != "length_x4") return null
+    val r = result()
+    val l1 = r?.values?.get("length"); val l2 = r?.values?.get("shortLength")
+    val t1 = r?.values?.get("period"); val t2 = r?.values?.get("shortPeriod")
+    val p = if (l1 != null && l2 != null && t1 != null && t2 != null && l1 != l2) ln(t1 / t2) / ln(l1 / l2) else 0.5
+    val target = 4.0.pow(p)
+    return choiceFactors.indices.minByOrNull { abs(choiceFactors[it] - target) }
+  }
+
+  override fun reset() {
+    stop()
+    trials.clear()
+    currentLength = null
+    gates.value = emptyList()
+  }
+
+  internal fun trialsForTest(): List<PendulumTrial> = trials
+
+  companion object {
+    private const val TAG = "VL_Pendulum"
+    private const val ANALYSIS_INTERVAL_MS = 500L
+    private const val READING_INTERVAL_MS = 66L // ~15 Hz to the UI
+    private const val LEAK = 0.995 // display-only drift removal
+    const val MAX_TWIST = 0.35
+    private val DEFAULT_FACTORS = listOf(1.0, 2.0, 4.0, 0.5)
+    private const val FACTOR_PREFIX = "factor_length_x4_"
+    private val UNITS = mapOf("length" to "m", "period" to "s", "shortLength" to "m", "shortPeriod" to "s", "gEstimate" to "m/s²")
+  }
+}

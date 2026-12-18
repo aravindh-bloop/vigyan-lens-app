@@ -30,7 +30,11 @@
   "params": {
     "sampleRateHz": 50,
     "maxAmplitudeDeg": 15,
-    "minSwings": 4
+    "minSwings": 4,
+    "factor_length_x4_0": 1,
+    "factor_length_x4_1": 2,
+    "factor_length_x4_2": 4,
+    "factor_length_x4_3": 0.5
   },
   "phases": [
     {

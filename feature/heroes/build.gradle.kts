@@ -16,3 +16,12 @@ dependencies {
   implementation(project(":platform:camera"))
   implementation(project(":platform:ar"))
 }
+
+dependencies { testImplementation(project(":core:testing")) }
+
+dependencies {
+  implementation(project(":ai:llm"))
+  implementation(project(":ai:router"))
+  implementation(libs.hilt.navigation.compose)
+  implementation(libs.androidx.activity.compose)
+}
