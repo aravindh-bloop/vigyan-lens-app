@@ -71,7 +71,8 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     choiceFactors =
       params.filterKeys { it.startsWith(FACTOR_PREFIX) }.entries.sortedBy { it.key.removePrefix(FACTOR_PREFIX).toIntOrNull() ?: 99 }.map { it.value }
         .ifEmpty { DEFAULT_FACTORS }
-    params["length"]?.let { currentLength = it }
+    // A second trial with the same typed length means the student did not enter the new one yet.
+    params["length"]?.let { l -> currentLength = if (trials.isNotEmpty() && trials.last().lengthM?.let { abs(it - l) < 0.001 } == true) null else l }
     val rate = (params["sampleRateHz"] ?: 50.0).toInt()
     analyzer = PendulumAnalyzer(capacity = rate * 60, sampleRateHz = rate.toFloat())
     lastAnalysis = null
@@ -120,7 +121,7 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     if (analyzer.size > 0) {
       val passed = gates.value.all { it.passed }
       trials += PendulumTrial(currentLength, a, passed)
-      Log.i(TAG, "trial ${trials.size}: T=${a.periodS} s over ${a.swings} swings, amp=${a.amplitudeDeg} deg, twist=${a.twistRatio}, gates=$passed")
+      Log.i(TAG, "trial ${trials.size}: T=${a.periodS} s over ${a.swings} swings (total ${a.totalSwings}, missed ${a.missedCrossings}), amp=${a.amplitudeDeg} deg, twist=${a.twistRatio}, jitter=${a.periodJitter}, wobble=${a.wobbleRatio}, gates=$passed ${gates.value.filter { !it.passed }.map { it.id }}")
     }
   }
 
@@ -143,12 +144,32 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     val maxAmp = params["maxAmplitudeDeg"] ?: 15.0
     val minSwings = (params["minSwings"] ?: 4.0).toInt()
     val swinging = a.rmsOmega >= PendulumAnalyzer.STILL_RMS
+    val amp = a.amplitudeDeg
+    val twistOk = a.twistRatio <= MAX_TWIST
+    val steadyOk = a.periodJitter <= MAX_JITTER && a.wobbleRatio <= MAX_WOBBLE
     gates.value =
       listOf(
-        GateStatus("swinging", swinging, if (swinging) "swinging" else "the phone is hanging still"),
-        GateStatus("minSwings:$minSwings", a.swings >= minSwings, "${a.swings} of $minSwings swings"),
-        GateStatus("maxAmplitude:${maxAmp.toInt()}deg", !swinging || a.amplitudeDeg <= maxAmp, "swing ${"%.0f".format(a.amplitudeDeg)}° (max ${maxAmp.toInt()}°)"),
-        GateStatus("twist", a.twistRatio <= MAX_TWIST, if (a.twistRatio <= MAX_TWIST) "steady" else "the phone is twisting"),
+        GateStatus(
+          "swinging", swinging, if (swinging) "swinging" else "the phone is hanging still",
+          label = "Phone is swinging", fix = "Pull the phone a little to one side and let it go. Don't push it.", blocking = true,
+        ),
+        GateStatus(
+          "minSwings:$minSwings", a.swings >= minSwings, "${a.swings} of $minSwings swings",
+          label = "Enough swings", fix = "Keep it swinging a little longer.", blocking = true,
+        ),
+        GateStatus(
+          "maxAmplitude:${maxAmp.toInt()}deg", !swinging || amp <= maxAmp, "swing ${"%.0f".format(amp)}° (max ${maxAmp.toInt()}°)",
+          label = "Swing size",
+          fix = "The swing is too big. Press Retry and let go from about a hand's width to the side (under ${maxAmp.toInt()}°).", blocking = true,
+        ),
+        GateStatus(
+          "twist", twistOk, if (twistOk) "no twist" else "the phone is twisting",
+          label = "No twist", fix = "There is too much twist. Press Retry, let go without turning the phone, and use a firmer pouch or a thinner string.",
+        ),
+        GateStatus(
+          "steadyPivot", steadyOk, if (steadyOk) "steady" else "the swing is uneven",
+          label = "Steady hanging point", fix = "The hanging point is wobbling. Hang the string from something that does not move, like a door handle you are not touching.",
+        ),
       )
   }
 
@@ -168,6 +189,7 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
             failing == "swinging" -> "notSwinging"
             failing.startsWith("minSwings") -> "tooFewSwings"
             failing.startsWith("maxAmplitude") -> "tooWide"
+            failing == "steadyPivot" -> "wobbling"
             else -> "twisting"
           },
         )
@@ -234,7 +256,10 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     private const val ANALYSIS_INTERVAL_MS = 500L
     private const val READING_INTERVAL_MS = 66L // ~15 Hz to the UI
     private const val LEAK = 0.995 // display-only drift removal
-    const val MAX_TWIST = 0.35
+    /** Design thresholds, not yet tuned on a real swing (D-050). */
+    const val MAX_TWIST = 0.6
+    const val MAX_JITTER = 0.06
+    const val MAX_WOBBLE = 0.8
     private val DEFAULT_FACTORS = listOf(1.0, 2.0, 4.0, 0.5)
     private const val FACTOR_PREFIX = "factor_length_x4_"
     private val UNITS = mapOf("length" to "m", "period" to "s", "shortLength" to "m", "shortPeriod" to "s", "gEstimate" to "m/s²")
