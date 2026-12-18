@@ -90,7 +90,53 @@ import kotlin.math.roundToInt
 import kotlin.math.sin
 
 private const val PAN_DEG = 180f
-private const val WORLD_HALF_FACTOR = 1.95f
+private const val CYLINDER_FOV_SCALE = 0.86f
+
+/** Cylindrical projection of an azimuth angle around the POV onto screen space. */
+private data class ShelfProjection(
+  val x: Float,
+  val bottomY: Float,
+  val scaleY: Float,
+  val scaleX: Float,
+  val depth: Float,
+  val deltaDeg: Float,
+  val visible: Boolean,
+)
+
+private fun projectShelf(
+  yawDeg: Float,
+  lookDeg: Float,
+  w: Float,
+  baseY: Float,
+  camY: Float,
+  k: Float,
+): ShelfProjection {
+  val deltaDeg = wrapDeg(yawDeg - lookDeg)
+  val rad = Math.toRadians(deltaDeg.toDouble())
+  val s = sin(rad).toFloat()
+  val c = cos(rad).toFloat()
+  // Visible hemisphere (allow slightly past 90° so shelves glide smoothly off-screen)
+  val visible = c > -0.25f
+  // Concave inward room: center shelf is slightly farther back, side shelves wrap CLOSER around the POV
+  val centerness = ((c + 0.15f) / 1.15f).coerceIn(0f, 1f)
+  val wing = 1f - centerness
+  val x = w / 2f + s * w * CYLINDER_FOV_SCALE
+  // Side shelves sit LOWER (closer to your feet) and bow inward toward you
+  val concaveDrop = wing * wing * 48f * k
+  val bottomY = baseY + concaveDrop - camY * 0.22f
+  // Side shelves grow slightly larger as they wrap closer around you
+  val scaleY = 0.88f + wing * 0.24f
+  val scaleX = scaleY * (0.72f + 0.28f * centerness)
+  return ShelfProjection(
+    x = x,
+    bottomY = bottomY,
+    scaleY = scaleY,
+    scaleX = scaleX,
+    depth = centerness,
+    deltaDeg = deltaDeg,
+    visible = visible,
+  )
+}
 
 // Workshop room palette matching the reference style.
 private val SkyTop = Color(0xFFAADDFB)
@@ -188,11 +234,11 @@ internal fun HomeScreenContent(
     val shelfW = (w * 0.72f).coerceIn(220f * k, 320f * k)
     val shelfH = (h * 0.34f).coerceIn(210f * k, 300f * k)
 
-    val focusedByLook = nearestSubject(w, shelfBaseY, lookDeg, camY, focusRadiusPx)
+    val focusedByLook = nearestSubject(lookDeg)
     LaunchedEffect(focusedByLook) { onFocused(focusedByLook) }
     val active = ui.focused ?: focusedByLook ?: HomeSubject.PHYSICS
 
-    // Full-screen 360-degree room & wooden bookshelves
+    // Full-screen 360-degree curved room & wooden bookshelves
     Canvas(
       modifier = Modifier
         .matchParentSize()
@@ -204,7 +250,7 @@ internal fun HomeScreenContent(
         }
         .pointerInput(w, h, lookDeg, camY, shelfW, shelfH) {
           detectTapGestures { offset ->
-            val hit = shelfAt(offset, w, shelfBaseY, lookDeg, camY, shelfW, shelfH)
+            val hit = shelfAt(offset, w, shelfBaseY, lookDeg, camY, shelfW, shelfH, k)
             if (hit != null) {
               if (hit.readyLabCount > 0) {
                 onSubjectSelected(hit)
@@ -217,42 +263,43 @@ internal fun HomeScreenContent(
     ) {
       drawWorkshopRoom(w, h, lookDeg, camY, anim, animateObjects, k)
 
-      // Draw far shelves first, focused shelf last so it sits cleanly on top
-      val ordered = HomeSubject.entries.sortedByDescending { abs(wrapDeg(it.yawDeg - lookDeg)) }
+      // Draw center shelf first, closer side wings last so they wrap around you
+      val ordered = HomeSubject.entries.sortedBy { abs(wrapDeg(it.yawDeg - lookDeg)) }
       for (subject in ordered) {
-        val delta = wrapDeg(subject.yawDeg - lookDeg)
-        val x = w / 2f + (delta / 180f) * (w * WORLD_HALF_FACTOR)
-        if (x < -shelfW || x > w + shelfW) continue
-        val focusFactor = (1f - abs(delta) / 90f).coerceIn(0f, 1f)
-        val scale = 0.86f + 0.14f * focusFactor
-        val y = shelfBaseY - camY * 0.22f
+        val p = projectShelf(subject.yawDeg, lookDeg, w, shelfBaseY, camY, k)
+        if (!p.visible) continue
+        val drawW = shelfW * p.scaleX
+        val drawH = shelfH * p.scaleY
+        if (p.x + drawW < -40f * k || p.x - drawW > w + 40f * k) continue
         val isActive = subject == active
 
-        if (isActive && focusFactor > 0.35f) {
-          drawShelfSpotlight(x, y - shelfH * scale, shelfW * scale, shelfH * scale, focusFactor)
+        if (isActive && p.depth > 0.45f) {
+          drawShelfSpotlight(p.x, p.bottomY - drawH, drawW, drawH, p.depth)
         }
         drawBookshelf(
           subject = subject,
-          centerX = x,
-          bottomY = y,
-          width = shelfW * scale,
-          height = shelfH * scale,
+          centerX = p.x,
+          bottomY = p.bottomY,
+          width = drawW,
+          height = drawH,
           active = isActive,
-          k = k * scale,
+          deltaDeg = p.deltaDeg,
+          depth = p.depth,
+          k = k * p.scaleY,
         )
       }
     }
 
-    // Floating chapter spine label + play pill on the active shelf
-    val activeDelta = wrapDeg(active.yawDeg - lookDeg)
-    val activeCenterX = w / 2f + (activeDelta / 180f) * (w * WORLD_HALF_FACTOR)
-    val activeFocus = (1f - abs(activeDelta) / 90f).coerceIn(0f, 1f)
-    val activeScale = 0.86f + 0.14f * activeFocus
-    val activeTopY = (shelfBaseY - camY * 0.22f) - shelfH * activeScale
+    // Floating chapter spine label + play pill locked to the curved active shelf
+    val activeProj = projectShelf(active.yawDeg, lookDeg, w, shelfBaseY, camY, k)
+    val activeCenterX = activeProj.x
+    val activeFocus = activeProj.depth
+    val activeScale = activeProj.scaleY
+    val activeTopY = activeProj.bottomY - shelfH * activeScale
     val featured = active.featuredChapter
     val accent = subjectColor(active)
 
-    if (activeFocus > 0.3f && featured != null) {
+    if (activeProj.visible && activeFocus > 0.45f && featured != null) {
       // Top floating badge above shelf ("★ 1 lab ready ★" or chapter count)
       val topBadgeText = if (active.readyLabCount > 0) {
         stringResource(R.string.home_lab_ready_top, active.readyLabCount)
@@ -931,21 +978,13 @@ private fun wrapDeg(value: Float): Float {
   return v - 180f
 }
 
-private fun nearestSubject(
-  w: Float,
-  baseY: Float,
-  lookDeg: Float,
-  camY: Float,
-  radiusPx: Float,
-): HomeSubject? {
-  var best: HomeSubject? = null
-  var bestDx = radiusPx
+private fun nearestSubject(lookDeg: Float): HomeSubject {
+  var best = HomeSubject.PHYSICS
+  var bestAngle = Float.MAX_VALUE
   for (subject in HomeSubject.entries) {
-    val delta = wrapDeg(subject.yawDeg - lookDeg)
-    val x = w / 2f + (delta / 180f) * (w * WORLD_HALF_FACTOR)
-    val dx = abs(x - w / 2f)
-    if (dx < bestDx) {
-      bestDx = dx
+    val angle = abs(wrapDeg(subject.yawDeg - lookDeg))
+    if (angle < bestAngle) {
+      bestAngle = angle
       best = subject
     }
   }
@@ -960,16 +999,16 @@ private fun shelfAt(
   camY: Float,
   shelfW: Float,
   shelfH: Float,
+  k: Float,
 ): HomeSubject? {
-  val y = baseY - camY * 0.22f
-  for (subject in HomeSubject.entries) {
-    val delta = wrapDeg(subject.yawDeg - lookDeg)
-    val x = w / 2f + (delta / 180f) * (w * WORLD_HALF_FACTOR)
-    val focusFactor = (1f - abs(delta) / 90f).coerceIn(0f, 1f)
-    val scale = 0.86f + 0.14f * focusFactor
-    val halfW = shelfW * scale * 0.52f
-    val top = y - shelfH * scale
-    if (offset.x in (x - halfW)..(x + halfW) && offset.y in top..y) return subject
+  // Hit-test closest (frontmost) shelf first
+  val ordered = HomeSubject.entries.sortedBy { abs(wrapDeg(it.yawDeg - lookDeg)) }
+  for (subject in ordered) {
+    val p = projectShelf(subject.yawDeg, lookDeg, w, baseY, camY, k)
+    if (!p.visible) continue
+    val halfW = shelfW * p.scaleX * 0.54f
+    val top = p.bottomY - shelfH * p.scaleY
+    if (offset.x in (p.x - halfW)..(p.x + halfW) && offset.y in top..p.bottomY) return subject
   }
   return null
 }
@@ -995,25 +1034,28 @@ private fun DrawScope.drawWorkshopRoom(
     size = Size(w, h),
   )
 
-  // Wall windows panning smoothly around the 360-degree panorama
-  val windowAngles = floatArrayOf(-110f, -35f, 38f, 112f)
-  val winW = 148f * k
-  val winH = 190f * k
-  val winTop = h * 0.24f - camY * 0.18f
+  // Wall windows panning along the same curved cylinder as the shelves
+  val windowAngles = floatArrayOf(-108f, -36f, 36f, 108f)
+  val baseWinW = 148f * k
+  val baseWinH = 190f * k
   for (ang in windowAngles) {
-    val delta = wrapDeg(ang - lookDeg)
-    val wx = w / 2f + (delta / 180f) * (w * WORLD_HALF_FACTOR) - winW / 2f
+    val wp = projectShelf(ang, lookDeg, w, h * 0.50f, camY * 0.8f, k)
+    if (!wp.visible) continue
+    val winW = baseWinW * wp.scaleX
+    val winH = baseWinH * wp.scaleY
+    val wx = wp.x - winW / 2f
+    val winTop = wp.bottomY - winH
     if (wx > w + 20f * k || wx + winW < -20f * k) continue
-    drawRoundRect(WindowSky, Offset(wx, winTop), Size(winW, winH), CornerRadius(12f * k))
+    drawRoundRect(WindowSky, Offset(wx, winTop), Size(winW, winH), CornerRadius(12f * k * wp.scaleY))
     // Fluffy white clouds
-    val drift = if (animate) sin(t + ang) * 5f * k else 0f
-    drawCircle(VlColors.White, 22f * k, Offset(wx + winW * 0.30f + drift, winTop + winH * 0.34f))
-    drawCircle(VlColors.White, 28f * k, Offset(wx + winW * 0.56f + drift, winTop + winH * 0.30f))
-    drawCircle(VlColors.White, 20f * k, Offset(wx + winW * 0.78f + drift, winTop + winH * 0.36f))
+    val drift = if (animate) sin(t + ang) * 5f * k * wp.scaleX else 0f
+    drawCircle(VlColors.White, 22f * k * wp.scaleY, Offset(wx + winW * 0.30f + drift, winTop + winH * 0.34f))
+    drawCircle(VlColors.White, 28f * k * wp.scaleY, Offset(wx + winW * 0.56f + drift, winTop + winH * 0.30f))
+    drawCircle(VlColors.White, 20f * k * wp.scaleY, Offset(wx + winW * 0.78f + drift, winTop + winH * 0.36f))
     // Window frame & mullions
-    drawRoundRect(VlColors.Ink, Offset(wx, winTop), Size(winW, winH), CornerRadius(12f * k), style = Stroke(5f * k))
-    drawLine(VlColors.Ink, Offset(wx + winW / 2f, winTop), Offset(wx + winW / 2f, winTop + winH), strokeWidth = 4f * k)
-    drawLine(VlColors.Ink, Offset(wx, winTop + winH * 0.52f), Offset(wx + winW, winTop + winH * 0.52f), strokeWidth = 4f * k)
+    drawRoundRect(VlColors.Ink, Offset(wx, winTop), Size(winW, winH), CornerRadius(12f * k * wp.scaleY), style = Stroke(4.5f * k * wp.scaleY))
+    drawLine(VlColors.Ink, Offset(wx + winW / 2f, winTop), Offset(wx + winW / 2f, winTop + winH), strokeWidth = 3.5f * k * wp.scaleY)
+    drawLine(VlColors.Ink, Offset(wx, winTop + winH * 0.52f), Offset(wx + winW, winTop + winH * 0.52f), strokeWidth = 3.5f * k * wp.scaleY)
   }
 
   // Soft twinkling sparkles on upper wall
@@ -1026,23 +1068,53 @@ private fun DrawScope.drawWorkshopRoom(
     }
   }
 
-  // Baseboard
-  val floorTop = h * 0.695f - camY * 0.22f
-  drawRect(WoodBack, Offset(0f, floorTop - 16f * k), Size(w, 16f * k))
-  drawLine(VlColors.Ink, Offset(0f, floorTop - 16f * k), Offset(w, floorTop - 16f * k), strokeWidth = 2.5f * k)
+  // Concave inward room baseboard & wooden floor horizon (middle farthest, sides curve closer/down)
+  val floorCenterY = h * 0.695f - camY * 0.22f
+  val curveDrop = 48f * k
+  val floorPath = Path().apply {
+    moveTo(0f, floorCenterY + curveDrop)
+    quadraticTo(w / 2f, floorCenterY - curveDrop * 0.22f, w, floorCenterY + curveDrop)
+    lineTo(w, h)
+    lineTo(0f, h)
+    close()
+  }
+  drawPath(floorPath, FloorLight)
 
-  // Wooden plank floor
-  drawRect(FloorLight, Offset(0f, floorTop), Size(w, h - floorTop))
-  drawLine(VlColors.Ink, Offset(0f, floorTop), Offset(w, floorTop), strokeWidth = 3f * k)
+  val baseboardLine = Path().apply {
+    moveTo(0f, floorCenterY + curveDrop)
+    quadraticTo(w / 2f, floorCenterY - curveDrop * 0.22f, w, floorCenterY + curveDrop)
+  }
+  drawPath(baseboardLine, VlColors.Ink, style = Stroke(3f * k))
+  val baseboardTop = Path().apply {
+    moveTo(0f, floorCenterY + curveDrop - 15f * k)
+    quadraticTo(w / 2f, floorCenterY - curveDrop * 0.22f - 15f * k, w, floorCenterY + curveDrop - 15f * k)
+  }
+  drawPath(baseboardTop, WoodBack, style = Stroke(15f * k))
+  drawPath(baseboardTop, VlColors.Ink, style = Stroke(2.2f * k))
+
+  // Concave floor plank arcs wrapping around the POV
   for (i in 1..6) {
-    val y = floorTop + i * (h - floorTop) / 6f
-    drawLine(FloorStripe, Offset(0f, y), Offset(w, y), strokeWidth = 2.2f * k)
-    val offsetShift = ((i % 2) * 54f - (lookDeg * 1.6f)) % 120f
-    var x = offsetShift * k
-    while (x < w) {
-      drawLine(FloorStripe.copy(alpha = 0.65f), Offset(x, y - (h - floorTop) / 6f), Offset(x, y), strokeWidth = 2f * k)
-      x += 116f * k
+    val frac = i / 6f
+    val yEdge = (floorCenterY + curveDrop) + frac * (h - (floorCenterY + curveDrop))
+    val yMid = (floorCenterY - curveDrop * 0.22f) + frac * (h - (floorCenterY - curveDrop * 0.22f))
+    val plankCurve = Path().apply {
+      moveTo(0f, yEdge)
+      quadraticTo(w / 2f, yMid, w, yEdge)
     }
+    drawPath(plankCurve, FloorStripe, style = Stroke(2.2f * k))
+  }
+  // Subtle converging floor rays anchored to the look direction
+  for (a in -6..6) {
+    val deg = a * 22.5f - (lookDeg % 22.5f)
+    val rad = Math.toRadians(deg.toDouble())
+    val sx = w / 2f + sin(rad).toFloat() * w * 0.65f
+    val ex = w / 2f + sin(rad).toFloat() * w * 1.45f
+    drawLine(
+      FloorStripe.copy(alpha = 0.55f),
+      Offset(sx, floorCenterY - 8f * k),
+      Offset(ex, h),
+      strokeWidth = 2f * k,
+    )
   }
 
   // Curved coral + yellow foreground rug matching reference bottom accent
@@ -1087,17 +1159,38 @@ private fun DrawScope.drawBookshelf(
   width: Float,
   height: Float,
   active: Boolean,
+  deltaDeg: Float,
+  depth: Float,
   k: Float,
 ) {
   val left = centerX - width / 2f
   val top = bottomY - height
-  val frameThick = 11f * k
+  val frameThick = (11f * k).coerceAtLeast(4f)
   val corner = 6f * k
   val bookPalette = subjectBookPalette(subject)
 
+  // 3D inner side wall for concave wrap: right shelf shows its inner-right edge, left shelf its inner-left edge
+  val sideDepth = (abs(deltaDeg) / 72f).coerceIn(0f, 1f) * 20f * k
+  if (sideDepth > 2f * k) {
+    val sideLeft = if (deltaDeg > 0f) left + width else left - sideDepth
+    drawRoundRect(
+      WoodDark,
+      topLeft = Offset(sideLeft, top + 2f * k),
+      size = Size(sideDepth + 2f * k, height - 2f * k),
+      cornerRadius = CornerRadius(4f * k),
+    )
+    drawRoundRect(
+      VlColors.Ink,
+      topLeft = Offset(sideLeft, top + 2f * k),
+      size = Size(sideDepth + 2f * k, height - 2f * k),
+      cornerRadius = CornerRadius(4f * k),
+      style = Stroke(2.2f * k),
+    )
+  }
+
   // Soft floor contact shadow
   drawRoundRect(
-    VlColors.Ink.copy(alpha = 0.16f),
+    VlColors.Ink.copy(alpha = 0.14f + 0.08f * depth),
     topLeft = Offset(left + 6f * k, bottomY - 4f * k),
     size = Size(width, 10f * k),
     cornerRadius = CornerRadius(5f * k),
