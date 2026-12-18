@@ -1,0 +1,162 @@
+{
+  "template": "maths",
+  "journey": [
+    "Hook",
+    "Concept",
+    "Predict",
+    "Measure",
+    "Pattern discovery",
+    "Formula and idea of proof",
+    "Worked examples",
+    "Common mistakes",
+    "Real life",
+    "Practice",
+    "Quiz",
+    "Record"
+  ],
+  "sections": {
+    "concepts": {
+      "required": true,
+      "min": 3,
+      "max": 6,
+      "guidance": "One idea per card. simple_explanation in 2-3 short sentences; analogy from everyday life; diagram_hint says what a picture should show."
+    },
+    "misconceptions": {
+      "required": true,
+      "min": 2,
+      "max": 5,
+      "guidance": "State the wrong idea the way a student would say it; say why it feels true; say why it is wrong; give a quick test the student can do."
+    },
+    "real_life": {
+      "required": true,
+      "min": 2,
+      "max": 5,
+      "guidance": "Things a 6th-7th standard student has seen. Say how the idea connects."
+    },
+    "practice": {
+      "required": true,
+      "min": 6,
+      "max": 8,
+      "guidance": "6-8 questions: about 3 easy, 3 medium, 1-2 hard. Every question has an answer and an explanation; a hint for medium and hard."
+    },
+    "glossary": {
+      "required": true,
+      "min": 4,
+      "max": 16,
+      "guidance": "Every technical word used anywhere in the lesson, defined in one short sentence."
+    },
+    "takeaways": {
+      "required": true,
+      "min": 4,
+      "max": 6,
+      "guidance": "4-6 one-line things to remember. No new ideas."
+    },
+    "formulas": {
+      "required": true,
+      "min": 1,
+      "max": 4,
+      "guidance": "expression in plain ASCII (pi, sqrt, ^, *, /); every symbol listed with meaning and unit; origin told as a story, not a proof; say when it applies and where it stops working."
+    },
+    "worked_examples": {
+      "required": true,
+      "min": 2,
+      "max": 3,
+      "guidance": "Numbers in `calc` are recomputed by the validator: expression and the expected value must agree. Show every step; unit always shown. Use qualitative:true only for non-numeric reasoning."
+    },
+    "safety": {
+      "required": false,
+      "min": 2,
+      "max": 6,
+      "guidance": "What could go wrong and how to stay safe, as short imperative sentences."
+    }
+  },
+  "review": {
+    "required": true,
+    "status": "draft"
+  },
+  "skeleton": {
+    "concepts": [
+      {
+        "id": "idea_one",
+        "title": "",
+        "simple_explanation": "",
+        "analogy": "",
+        "diagram_hint": "",
+        "key_terms": []
+      }
+    ],
+    "formulas": [
+      {
+        "name": "",
+        "expression": "",
+        "display": "",
+        "symbols": [
+          {
+            "symbol": "",
+            "meaning": "",
+            "unit": ""
+          }
+        ],
+        "derivation_or_origin": "",
+        "when_it_applies": "",
+        "limits": ""
+      }
+    ],
+    "worked_examples": [
+      {
+        "problem": "",
+        "steps": [
+          "",
+          ""
+        ],
+        "answer": "",
+        "unit": "",
+        "calc": {
+          "expression": "",
+          "expect": 0,
+          "tolerancePct": 1
+        }
+      }
+    ],
+    "misconceptions": [
+      {
+        "wrong_idea": "",
+        "why_students_think_it": "",
+        "why_wrong": "",
+        "quick_test": ""
+      }
+    ],
+    "real_life": [
+      {
+        "where": "",
+        "how_it_connects": ""
+      }
+    ],
+    "practice": [
+      {
+        "difficulty": "easy",
+        "question": "",
+        "hint": "",
+        "answer": "",
+        "explanation": ""
+      }
+    ],
+    "glossary": [
+      {
+        "term": "",
+        "meaning": ""
+      }
+    ],
+    "takeaways": [
+      ""
+    ],
+    "safety": [
+      ""
+    ],
+    "review": {
+      "status": "draft",
+      "reviewer": "",
+      "date": ""
+    }
+  }
+}
