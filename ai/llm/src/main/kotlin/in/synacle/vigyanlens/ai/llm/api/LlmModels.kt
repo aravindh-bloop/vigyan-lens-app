@@ -31,7 +31,7 @@ object LlmModels {
       fileName = "gemma3-1b-it-int4.litertlm",
       downloadUrl = hf("litert-community/Gemma3-1B-IT", "a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0", "gemma3-1b-it-int4.litertlm"),
       sizeBytes = 584_417_280,
-      sha256 = null,
+      sha256 = "1325ae366d31950f137c9c357b9fa89448b176d76998180c08ceaca78bba98be",
       minRamGb = 4,
       supportsImage = false,
       preferredBackend = LlmBackend.GPU,

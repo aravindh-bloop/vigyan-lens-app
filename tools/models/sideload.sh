@@ -22,7 +22,7 @@ case "$ID" in
   qwen3.5-2b-int8)    REPO=litert-community/Qwen3.5-2B; COMMIT=35ec147741659e16b156be7b46c35b2a624cb80a; FILE=Qwen3.5-2B_int8.litertlm; SIZE=2119843840; SHA=c2438cb9c050220e667366b4beeca4daac56e693b226420674f53fc40f007c49 ;;
   qwen3.5-2b-vl-int8) REPO=litert-community/Qwen3.5-2B; COMMIT=35ec147741659e16b156be7b46c35b2a624cb80a; FILE=Qwen3.5-2B-VL_int8.litertlm; SIZE=3152429056; SHA=90ece8de37537b757ef21075a7d17c14bc11ac29793dada058a5be7c3fe03ccc ;;
   gemma-4-e2b-it)     REPO=litert-community/gemma-4-E2B-it-litert-lm; COMMIT=c6a1202a829ddd234650c1adaebfa7215c935c8b; FILE=gemma-4-E2B-it.litertlm; SIZE=2481831936; SHA=3bbd6af6e175fec302cf1a0ebbbf13a0dd15a446215e20abec980042d9f27415 ;;
-  gemma3-1b-it-int4)  REPO=litert-community/Gemma3-1B-IT; COMMIT=a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0; FILE=gemma3-1b-it-int4.litertlm; SIZE=584417280; SHA="" ;;
+  gemma3-1b-it-int4)  REPO=litert-community/Gemma3-1B-IT; COMMIT=a9bd85643f05cdb1e5cd5af7ba4e74b0e8210ca0; FILE=gemma3-1b-it-int4.litertlm; SIZE=584417280; SHA=1325ae366d31950f137c9c357b9fa89448b176d76998180c08ceaca78bba98be ;;
   qwen3.5-0.8b-int8)  REPO=litert-community/Qwen3.5-0.8B; COMMIT=3c9bcc8abb15bb26e89ed2b046b9cc800a606760; FILE=Qwen3.5-0.8B_int8.litertlm; SIZE=964657152; SHA=d6702088983b3a997db5299558a37d2fd924a94daf2b09bd42c4e618c6f694a4 ;;
   *) echo "unknown model id: $ID" >&2; exit 2 ;;
 esac
