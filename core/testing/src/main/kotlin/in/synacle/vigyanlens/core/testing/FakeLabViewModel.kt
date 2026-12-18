@@ -2,6 +2,15 @@ package `in`.synacle.vigyanlens.core.testing
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import `in`.synacle.vigyanlens.domain.experiments.api.ConceptCard
+import `in`.synacle.vigyanlens.domain.experiments.api.FormulaCard
+import `in`.synacle.vigyanlens.domain.experiments.api.FormulaSymbol
+import `in`.synacle.vigyanlens.domain.experiments.api.GlossaryTerm
+import `in`.synacle.vigyanlens.domain.experiments.api.LessonContent
+import `in`.synacle.vigyanlens.domain.experiments.api.Misconception
+import `in`.synacle.vigyanlens.domain.experiments.api.PracticeItem
+import `in`.synacle.vigyanlens.domain.experiments.api.RealLifeItem
+import `in`.synacle.vigyanlens.domain.experiments.api.WorkedExample
 import `in`.synacle.vigyanlens.domain.experiments.api.AiSource
 import `in`.synacle.vigyanlens.domain.experiments.api.CheckUi
 import `in`.synacle.vigyanlens.domain.experiments.api.GraphWindow
@@ -302,7 +311,7 @@ class FakeLabViewModel(
       results = if (hasResult && !measuring) results else emptyList(),
       resultTrusted = if (hasResult && !measuring) swing == FakeSwing.GOOD || attempt > 0 else null,
       resultNotes = if (hasResult && !measuring && swing != FakeSwing.GOOD && attempt == 0) listOf("Some checks did not pass, so treat these numbers with care.") else emptyList(),
-      quiz = quiz, finished = finished, labRecordPath = if (finished) "/data/user/0/app/files/records/phys-pendulum-fake.pdf" else null,
+      lesson = FAKE_LESSON, quiz = quiz, finished = finished, labRecordPath = if (finished) "/data/user/0/app/files/records/phys-pendulum-fake.pdf" else null,
       canGoBack = idx > 0 && !finished, nextEnabled = blocked == null && !finished, nextBlockedReason = blocked,
       isLastPhase = idx == phases.lastIndex, canRetry = measuring, speechMuted = muted, error = error,
     )
@@ -345,3 +354,30 @@ class FakeLabViewModel(
     )
   }
 }
+
+/** A short made-up Pendulum lesson so UI work needs no content file. Real content: content/experiments/phys-pendulum.json. */
+private val FAKE_LESSON =
+  LessonContent(
+    concepts = listOf(
+      ConceptCard("pendulum", "What is a pendulum?", "A pendulum is a weight hanging from a string. It swings back and forth again and again.", "A playground swing is a pendulum.", "A string, a bob and a dotted arc.", listOf("pendulum")),
+      ConceptCard("period", "Time for one swing", "One full swing goes out and back. The time it takes is called the period, T.", "Like one tick-tock of a clock.", "The arc marked as one swing.", listOf("period")),
+    ),
+    formulas = listOf(
+      FormulaCard(
+        "Time for one swing", "T = 2*pi*sqrt(L/g)", "T = 2π√(L/g)",
+        listOf(FormulaSymbol("T", "time for one swing", "s"), FormulaSymbol("L", "string length", "m"), FormulaSymbol("g", "pull of gravity", "m/s^2")),
+        "Galileo timed a swinging lamp with his pulse.", "Small swings of a weight on a light string.", "Wide swings take a little longer.",
+      ),
+    ),
+    workedExamples = listOf(WorkedExample("A pendulum has a 1.00 m string. Find T. Use g = 9.8 m/s^2.", listOf("T = 2π√(1.00 / 9.8).", "1.00 / 9.8 = 0.102; its square root is 0.319.", "2π × 0.319 = 2.01."), "T = 2.01 s", "s")),
+    misconceptions = listOf(Misconception("A heavier weight swings faster.", "Heavy things seem to fall faster.", "A heavier weight is pulled harder but is also harder to move, so the swing time stays the same.", "Time 10 swings with and without extra coins.")),
+    realLife = listOf(RealLifeItem("Pendulum clocks", "The pendulum is made to take exactly 2 seconds per swing.")),
+    practice = listOf(
+      PracticeItem("easy", "Does mass change the swing time for small swings?", "", "No.", "The formula for T has no mass in it."),
+      PracticeItem("medium", "By what factor must L grow to double T?", "T depends on the square root of L.", "4 times.", "√4 = 2."),
+    ),
+    glossary = listOf(GlossaryTerm("pendulum", "A weight hanging from a string that swings."), GlossaryTerm("period", "The time for one full swing."), GlossaryTerm("bob", "The weight at the end of a pendulum.")),
+    takeaways = listOf("T depends on L and g.", "A longer string swings slower.", "Mass does not matter.", "Keep swings small."),
+    safety = listOf("Tie the string firmly before you let go."),
+    reviewStatus = "draft",
+  )

@@ -4,6 +4,7 @@ import `in`.synacle.vigyanlens.ai.router.api.Target
 import `in`.synacle.vigyanlens.domain.experiments.api.AiSource
 import `in`.synacle.vigyanlens.domain.experiments.api.CheckUi
 import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentSpec
+import `in`.synacle.vigyanlens.domain.experiments.api.LessonContent
 import `in`.synacle.vigyanlens.domain.experiments.api.InputFieldUi
 import `in`.synacle.vigyanlens.domain.experiments.api.LabError
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
@@ -100,6 +101,7 @@ internal object LabUiMapper {
       results = spec.results.mapNotNull { r -> values[r.key]?.let { ResultUi(r.key, r.label, it, r.unit) } }.filter { rs.result != null && it.key in rs.result!!.values },
       resultTrusted = rs.result?.trusted,
       resultNotes = rs.result?.let { r -> (if (!r.trusted) listOf("Some checks did not pass, so treat these numbers with care.") else emptyList()) + r.notes.mapNotNull { NOTES[it] }.distinct() } ?: emptyList(),
+      lesson = lessonOf(spec),
       quiz = quiz,
       finished = rs.finished,
       labRecordPath = rs.labRecordPath,
@@ -138,4 +140,13 @@ internal object LabUiMapper {
     }
     return true to null
   }
+
+  /** The teaching sections, or null when the spec has none. Shares the spec's lists (no copying). */
+  internal fun lessonOf(spec: ExperimentSpec): LessonContent? =
+    if (spec.concepts.isEmpty() && spec.formulas.isEmpty() && spec.practice.isEmpty()) null
+    else
+      LessonContent(
+        spec.concepts, spec.formulas, spec.workedExamples, spec.misconceptions, spec.realLife, spec.practice, spec.glossary, spec.takeaways, spec.safety,
+        reviewStatus = spec.review?.status ?: "draft",
+      )
 }

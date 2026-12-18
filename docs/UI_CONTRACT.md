@@ -76,6 +76,29 @@ Collect with `collectAsStateWithLifecycle()` (never `collectAsState`), so sensor
 | `speechMuted` | Mute button state | |
 | `error` | A dismissible banner (`dismissError()`); `retryable` says if "Try again" makes sense | |
 
+## Lesson content: `LabUiState.lesson` (pre-written teaching pages)
+
+`state.lesson: LessonContent?` carries the full lesson for the experiment, the same in every phase (draw it once,
+it never changes while the lab runs). It is `null` for lessons without teaching sections. Every field is final English;
+**never rewrite, round or recompute any of it** (worked-example numbers were re-computed by the validator).
+
+| Field | Item fields | Draw it as |
+|---|---|---|
+| `concepts` (3-6) | `title`, `simpleExplanation`, `analogy`, `diagramHint`, `keyTerms` | One card per idea. Short text, then the analogy in a different style. Key terms tappable to the glossary. |
+| `formulas` | `name`, `display` (pretty, use it; falls back to `expression`), `symbols[{symbol, meaning, unit}]`, `origin`, `whenItApplies`, `limits` | A formula card: the big formula, a legend of symbols with units, then "where it comes from" and "when it works / where it stops". |
+| `workedExamples` (2-3) | `problem`, `steps[]`, `answer`, `unit` | Problem, then the steps one by one, then the answer highlighted. |
+| `misconceptions` | `wrongIdea`, `whyStudentsThinkIt`, `whyWrong`, `quickTest` | "Many students think..." card with a cross, then why it is wrong, then a "try it" box. |
+| `realLife` | `where`, `howItConnects` | Small cards with a title and one sentence. |
+| `practice` (6-8) | `difficulty` (easy/medium/hard), `question`, `hint`, `answer`, `explanation` | Practice list grouped by difficulty; hint behind a tap, answer and explanation behind a second tap. Practice is not scored. |
+| `glossary` | `term`, `meaning` | A searchable list, also opened from key terms. |
+| `takeaways` (4-6) | strings | "Remember" list at the end. |
+| `safety` | strings | A safety box before the setup phase, if not empty. |
+| `reviewStatus` | `"draft"` or `"reviewed"` | A small "draft" tag while it is `"draft"`. |
+
+Subject journeys (which pages, in which order) are in `content/templates/<subject>.json` (`journey`). The 9 phases and the
+quiz/record are unchanged. `FakeLabViewModel` fills `lesson` with a short made-up Pendulum lesson so you can build the pages
+without the content file; the real content is `content/experiments/phys-pendulum.json`.
+
 ## `LabController` actions
 
 `start(id, demo)`, `next()`, `back()`, `retry()`, `setLength(metres)`, `answerPrediction(choice)`,
