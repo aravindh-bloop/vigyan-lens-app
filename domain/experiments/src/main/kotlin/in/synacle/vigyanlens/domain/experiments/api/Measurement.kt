@@ -1,0 +1,58 @@
+package `in`.synacle.vigyanlens.domain.experiments.api
+
+import `in`.synacle.vigyanlens.core.common.api.Outcome
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * One live reading for the UI (throttled to <= 30 Hz) and the scene. [values] keys are documented
+ * per measurement, e.g. "angle_deg", "period_s".
+ */
+data class Reading(val timestampMs: Long, val values: Map<String, Double>)
+
+/** A quality gate's live status, e.g. id "minSwings:4", passed false, "2 of 4 swings". */
+data class GateStatus(val id: String, val passed: Boolean, val detail: String)
+
+/**
+ * The computed result of a measurement. All numbers come from plain tested code, never from an AI
+ * model. [values] feed the tutor prompt and the `{placeholders}` in pre-written text.
+ */
+data class MeasurementResult(
+  val values: Map<String, Double>,
+  val units: Map<String, String>,
+  /** True when every quality gate passed. */
+  val trusted: Boolean,
+  /** Machine-readable notes, e.g. "twist_rejected:3". */
+  val notes: List<String> = emptyList(),
+)
+
+/**
+ * Sensor data in, result out (MASTER.md domain/experiments). One implementation per experiment,
+ * e.g. PendulumMeasurement. Implemented by BRAIN.
+ *
+ * Lifecycle: [start] registers sensors (only during the MEASURE phase), [stop] releases them.
+ * Calling [start] again begins a new trial; results accumulate until [reset].
+ */
+interface Measurement {
+  /** Matches the spec's `measurement` field. */
+  val id: String
+
+  val readings: Flow<Reading>
+
+  val gates: StateFlow<List<GateStatus>>
+
+  /** Scene keys this measurement updates live (merged into the runtime's SceneState). */
+  val scene: StateFlow<SceneState>
+
+  suspend fun start(params: Map<String, Double> = emptyMap()): Outcome<Unit>
+
+  fun stop()
+
+  /** Student actions relevant to the measurement (e.g. Pour into a vessel, SetInput). */
+  fun onAction(action: StudentAction) {}
+
+  /** The result so far, or null before enough data. */
+  fun result(): MeasurementResult?
+
+  fun reset()
+}
