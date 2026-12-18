@@ -23,6 +23,7 @@ import `in`.synacle.vigyanlens.R
 import `in`.synacle.vigyanlens.debugtools.CloudCheckScreen
 import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
 import `in`.synacle.vigyanlens.feature.heroes.debug.DebugLabScreen
+import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 
 /**
  * App navigation. Destinations are added as feature modules land; the theme moves to
@@ -35,8 +36,7 @@ fun VigyanLensNavHost(
   autoCloudCheck: Boolean = false,
   autoLab: String? = null,
   labDemo: Boolean = false,
-  labAutoplay: Boolean = false,
-  labWaitAi: Boolean = false,
+  labAuto: LabAutoplayOptions? = null,
 ) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
@@ -58,7 +58,7 @@ fun VigyanLensNavHost(
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
-          composable(Routes.DEBUG_LAB) { DebugLabScreen(experimentId = autoLab ?: "phys-pendulum", demo = labDemo, autoplay = labAutoplay, waitForAi = labWaitAi) }
+          composable(Routes.DEBUG_LAB) { DebugLabScreen(experimentId = autoLab ?: "phys-pendulum", demo = labDemo, auto = labAuto) }
         }
       }
     }

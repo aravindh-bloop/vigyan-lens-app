@@ -49,14 +49,13 @@ import `in`.synacle.vigyanlens.domain.experiments.lab.LabViewModel
 fun DebugLabScreen(
   experimentId: String,
   demo: Boolean,
-  autoplay: Boolean = false,
-  waitForAi: Boolean = false,
+  auto: LabAutoplayOptions? = null,
   lab: LabController = hiltViewModel<LabViewModel>(),
   info: DebugInfoViewModel = hiltViewModel(),
 ) {
   LaunchedEffect(experimentId, demo) {
     lab.start(experimentId, demo)
-    if (autoplay) LabAutoplay(lab, waitForAi).run()
+    if (auto != null) LabAutoplay(lab, auto).run()
   }
   val activity = LocalActivity.current
   DisposableEffect(Unit) {

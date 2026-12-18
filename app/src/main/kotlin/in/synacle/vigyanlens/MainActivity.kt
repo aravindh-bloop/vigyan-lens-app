@@ -16,6 +16,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import dagger.hilt.android.AndroidEntryPoint
 import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptKind
+import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 import `in`.synacle.vigyanlens.navigation.VigyanLensNavHost
 
 /** Single activity; every screen is a Compose destination in [VigyanLensNavHost]. */
@@ -44,11 +45,18 @@ class MainActivity : ComponentActivity() {
     // Debug only: `--es lab_debug phys-pendulum [--ez lab_demo true]` opens the debug lab.
     val lab = if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_LAB_DEBUG) else null
     val labDemo = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_DEMO, false) == true
-    // `--ez lab_autoplay true` plays the experiment's demo script and logs every phase (VL_DebugLab).
-    val labAutoplay = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_AUTOPLAY, false) == true
-    // `--ez lab_wait_ai true` makes the autoplay wait for the on-device personalised lines.
-    val labWaitAi = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_WAIT_AI, false) == true
-    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null, autoLab = lab, labDemo = labDemo, labAutoplay = labAutoplay, labWaitAi = labWaitAi) }
+    // `--ez lab_autoplay true` plays the experiment through the public lab API and logs every phase (VL_DebugLab).
+    //   `--ez lab_wait_ai true` waits for the personalised lines, `--ez lab_ask true` asks the tutor a question,
+    //   `--ei lab_minutes N` repeats the run for N minutes (thermal run).
+    val labAuto =
+      if (BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_AUTOPLAY, false) == true)
+        LabAutoplayOptions(
+          waitForAi = intent.getBooleanExtra(EXTRA_LAB_WAIT_AI, false),
+          ask = intent.getBooleanExtra(EXTRA_LAB_ASK, false),
+          minutes = intent.getIntExtra(EXTRA_LAB_MINUTES, 0),
+        )
+      else null
+    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null, autoLab = lab, labDemo = labDemo, labAuto = labAuto) }
   }
 
   private fun speechCheck() {
@@ -71,6 +79,8 @@ class MainActivity : ComponentActivity() {
     const val EXTRA_LAB_DEMO = "lab_demo"
     const val EXTRA_LAB_AUTOPLAY = "lab_autoplay"
     const val EXTRA_LAB_WAIT_AI = "lab_wait_ai"
+    const val EXTRA_LAB_ASK = "lab_ask"
+    const val EXTRA_LAB_MINUTES = "lab_minutes"
     const val EXTRA_BENCH_MODELS = "bench_models"
     const val EXTRA_BENCH_KINDS = "bench_kinds"
     const val EXTRA_CLOUD_CHECK = "cloud_check"
