@@ -1,0 +1,62 @@
+// Entry point, navigation and DI wiring only. Owner: SHARED.
+plugins {
+  alias(libs.plugins.vigyan.android.application)
+  alias(libs.plugins.vigyan.android.compose)
+  alias(libs.plugins.vigyan.android.hilt)
+}
+
+android {
+  namespace = "in.synacle.vigyanlens"
+
+  defaultConfig {
+    applicationId = "in.synacle.vigyanlens"
+    versionCode = 1
+    versionName = "0.1.0"
+    // Our server. No API keys ever live in the app; the server holds them.
+    buildConfigField("String", "SERVER_BASE_URL", "\"http://10.0.2.2:8080\"")
+  }
+
+  buildFeatures { buildConfig = true }
+
+  buildTypes {
+    getByName("debug") { applicationIdSuffix = ".debug" }
+    // Release-like build for Macrobenchmark (non-debuggable, debug-signed).
+    create("benchmark") {
+      initWith(getByName("release"))
+      signingConfig = signingConfigs.getByName("debug")
+      matchingFallbacks += listOf("release")
+      isDebuggable = false
+      proguardFiles("benchmark-rules.pro")
+    }
+  }
+  packaging { jniLibs { pickFirsts.add("**/liblitertlm_jni.so") } }
+}
+
+dependencies {
+  implementation(project(":core:common"))
+  implementation(project(":core:designsystem"))
+  implementation(project(":core:perf"))
+  implementation(project(":platform:camera"))
+  implementation(project(":platform:sensors"))
+  implementation(project(":platform:ar"))
+  implementation(project(":platform:assets"))
+  implementation(project(":platform:speech"))
+  implementation(project(":ai:llm"))
+  implementation(project(":ai:vision"))
+  implementation(project(":ai:rag"))
+  implementation(project(":ai:cloud"))
+  implementation(project(":ai:router"))
+  implementation(project(":domain:experiments"))
+  implementation(project(":feature:home"))
+  implementation(project(":feature:lab"))
+  implementation(project(":feature:heroes"))
+  implementation(project(":feature:showlearn"))
+  implementation(project(":feature:scan"))
+
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.lifecycle.runtime.ktx)
+  implementation(libs.androidx.navigation.compose)
+  implementation(libs.hilt.navigation.compose)
+  implementation(libs.androidx.profileinstaller)
+}

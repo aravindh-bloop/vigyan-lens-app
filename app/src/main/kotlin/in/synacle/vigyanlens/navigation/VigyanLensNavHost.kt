@@ -1,0 +1,51 @@
+package `in`.synacle.vigyanlens.navigation
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.navigation.compose.NavHost
+import androidx.navigation.compose.composable
+import androidx.navigation.compose.rememberNavController
+import `in`.synacle.vigyanlens.R
+
+/**
+ * App navigation. Destinations are added as feature modules land; the theme moves to
+ * core/designsystem when the WORLD side ships it.
+ */
+@Composable
+fun VigyanLensNavHost() {
+  val navController = rememberNavController()
+  MaterialTheme(colorScheme = darkColorScheme()) {
+    Surface(modifier = Modifier.fillMaxSize()) {
+      NavHost(navController = navController, startDestination = Routes.HOME) {
+        composable(Routes.HOME) { ShellHome() }
+      }
+    }
+  }
+}
+
+object Routes {
+  const val HOME = "home"
+}
+
+@Composable
+private fun ShellHome() {
+  Column(
+    modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
+    verticalArrangement = Arrangement.spacedBy(16.dp),
+  ) {
+    Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineLarge)
+    Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.titleMedium)
+    Text(stringResource(R.string.shell_placeholder), style = MaterialTheme.typography.bodyMedium)
+  }
+}
