@@ -1,5 +1,9 @@
+@file:OptIn(ExperimentalSerializationApi::class)
+
 package `in`.synacle.vigyanlens.domain.experiments.api
 
+import kotlinx.serialization.EncodeDefault
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonElement
@@ -39,7 +43,75 @@ data class ExperimentSpec(
   val sceneKeys: List<SceneKeySpec> = emptyList(),
   /** Numbers the Measurement reads (thresholds, rates); code owns their meaning. */
   val params: Map<String, JsonElement> = emptyMap(),
+  // ---- teaching sections (content/templates; all optional so older specs still load) ----
+  val concepts: List<ConceptCard> = emptyList(),
+  val formulas: List<FormulaCard> = emptyList(),
+  @SerialName("worked_examples") val workedExamples: List<WorkedExample> = emptyList(),
+  val misconceptions: List<Misconception> = emptyList(),
+  @SerialName("real_life") val realLife: List<RealLifeItem> = emptyList(),
+  val practice: List<PracticeItem> = emptyList(),
+  val glossary: List<GlossaryTerm> = emptyList(),
+  val takeaways: List<String> = emptyList(),
+  val safety: List<String> = emptyList(),
+  val review: ReviewInfo? = null,
 )
+
+@Serializable
+data class ConceptCard(
+  val id: String,
+  val title: String,
+  @SerialName("simple_explanation") val simpleExplanation: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val analogy: String = "",
+  @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("diagram_hint") val diagramHint: String = "",
+  @SerialName("key_terms") val keyTerms: List<String> = emptyList(),
+)
+
+@Serializable data class FormulaSymbol(val symbol: String, val meaning: String, val unit: String)
+
+/** [expression] is plain ASCII for code; [display] is the pretty form to draw (falls back to [expression]). */
+@Serializable
+data class FormulaCard(
+  val name: String,
+  val expression: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val display: String = "",
+  val symbols: List<FormulaSymbol>,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("derivation_or_origin") val origin: String = "",
+  @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("when_it_applies") val whenItApplies: String = "",
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val limits: String = "",
+)
+
+/** The numbers were re-computed by the validator; draw [steps] and [answer] as written. */
+@Serializable
+data class WorkedExample(
+  val problem: String,
+  val steps: List<String>,
+  val answer: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val unit: String = "",
+  /** For the validator only (the UI ignores it). */
+  val calc: WorkedCalc? = null,
+  val qualitative: Boolean = false,
+)
+
+@Serializable data class WorkedCalc(val expression: String, val expect: Double, val tolerancePct: Double = 1.0)
+
+@Serializable
+data class Misconception(
+  @SerialName("wrong_idea") val wrongIdea: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("why_students_think_it") val whyStudentsThinkIt: String = "",
+  @SerialName("why_wrong") val whyWrong: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("quick_test") val quickTest: String = "",
+)
+
+@Serializable data class RealLifeItem(val where: String, @SerialName("how_it_connects") val howItConnects: String)
+
+/** [difficulty] is "easy", "medium" or "hard". */
+@Serializable
+data class PracticeItem(val difficulty: String, val question: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val hint: String = "", val answer: String, val explanation: String)
+
+@Serializable data class GlossaryTerm(val term: String, val meaning: String)
+
+/** `status` is "draft" until a human has reviewed the lesson; the UI may show a "draft" tag. */
+@Serializable data class ReviewInfo(val status: String, val reviewer: String = "", val date: String = "")
 
 /** One computed value: `{key}` in text, a row in the lab record, an exact number for the tutor. */
 @Serializable

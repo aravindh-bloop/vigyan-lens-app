@@ -136,6 +136,9 @@ data class LabUiState(
   /** Human-readable notes about the result (empty when all is well). */
   val resultNotes: List<String> = emptyList(),
 
+  // ---- teaching content (the same for every phase; null for lessons without it) ----
+  val lesson: LessonContent? = null,
+
   // ---- quiz and record ----
   val quiz: QuizUi? = null,
   val finished: Boolean = false,
@@ -223,3 +226,23 @@ interface LabController {
 
   fun dismissError()
 }
+
+/**
+ * The lesson pages of an experiment (concept cards, formulas, worked examples, misconceptions, real life,
+ * practice, glossary, takeaways, safety). Static: it does not change while the lab runs, so draw it
+ * once. All text is final English; worked-example numbers were re-computed by the validator, so show
+ * them as written (rule 3 in docs/UI_CONTRACT.md).
+ */
+data class LessonContent(
+  val concepts: List<ConceptCard> = emptyList(),
+  val formulas: List<FormulaCard> = emptyList(),
+  val workedExamples: List<WorkedExample> = emptyList(),
+  val misconceptions: List<Misconception> = emptyList(),
+  val realLife: List<RealLifeItem> = emptyList(),
+  val practice: List<PracticeItem> = emptyList(),
+  val glossary: List<GlossaryTerm> = emptyList(),
+  val takeaways: List<String> = emptyList(),
+  val safety: List<String> = emptyList(),
+  /** "draft" or "reviewed". */
+  val reviewStatus: String = "draft",
+)
