@@ -41,14 +41,17 @@ import java.util.Locale
  * while it runs so the phone does not sleep in the middle of a measurement.
  */
 @Composable
-fun LlmBenchScreen(vm: LlmBenchViewModel = hiltViewModel()) {
+fun LlmBenchScreen(autoRunModels: List<String>? = null, vm: LlmBenchViewModel = hiltViewModel()) {
   val s by vm.state.collectAsStateWithLifecycle()
   val activity = LocalContext.current as? Activity
   DisposableEffect(s.running) {
     if (s.running) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
   }
-  LaunchedEffect(Unit) { vm.onEvent(LlmBenchEvent.Refresh) }
+  LaunchedEffect(Unit) {
+    vm.onEvent(LlmBenchEvent.Refresh)
+    if (!autoRunModels.isNullOrEmpty()) vm.onEvent(LlmBenchEvent.AutoRun(autoRunModels))
+  }
 
   LazyColumn(
     modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp),

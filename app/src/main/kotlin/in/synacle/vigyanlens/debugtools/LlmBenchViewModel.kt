@@ -42,6 +42,9 @@ sealed interface LlmBenchEvent {
   data object Run : LlmBenchEvent
 
   data object Stop : LlmBenchEvent
+
+  /** Select [modelIds] and run once they are READY (debug launch extra). */
+  data class AutoRun(val modelIds: List<String>) : LlmBenchEvent
 }
 
 /** Debug-only LLM bench (Phase 1.1). Not reachable in release builds. */
@@ -66,6 +69,12 @@ class LlmBenchViewModel @Inject constructor(private val models: ModelManager, pr
       is LlmBenchEvent.Delete -> viewModelScope.launch { models.delete(e.modelId) }
       LlmBenchEvent.Refresh -> viewModelScope.launch { models.refresh() }
       LlmBenchEvent.Run -> run()
+      is LlmBenchEvent.AutoRun ->
+        viewModelScope.launch {
+          models.refresh()
+          local.update { it.copy(selected = e.modelIds.toSet()) }
+          run()
+        }
       LlmBenchEvent.Stop -> {
         job?.cancel()
         local.update { it.copy(running = false, progress = "stopped") }

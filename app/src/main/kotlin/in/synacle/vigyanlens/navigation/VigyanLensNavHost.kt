@@ -26,15 +26,15 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
  * core/designsystem when the WORLD side ships it.
  */
 @Composable
-fun VigyanLensNavHost() {
+fun VigyanLensNavHost(autoBenchModels: List<String>? = null) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
     Surface(modifier = Modifier.fillMaxSize()) {
-      NavHost(navController = navController, startDestination = Routes.HOME) {
+      NavHost(navController = navController, startDestination = if (autoBenchModels != null) Routes.LLM_BENCH else Routes.HOME) {
         composable(Routes.HOME) { ShellHome(onDebugTools = { navController.navigate(Routes.LLM_BENCH) }) }
         // Developer tools: compiled out of release by R8 (BuildConfig.DEBUG is a constant).
         if (BuildConfig.DEBUG) {
-          composable(Routes.LLM_BENCH) { LlmBenchScreen() }
+          composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels) }
         }
       }
     }
