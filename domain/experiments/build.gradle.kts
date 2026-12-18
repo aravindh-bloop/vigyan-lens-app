@@ -19,3 +19,8 @@ dependencies {
   implementation(project(":ai:rag"))
   implementation(libs.kotlinx.serialization.json)
 }
+
+dependencies { testImplementation(project(":core:testing")) }
+
+// Content is validated at build time too (CI also runs it as its own step).
+tasks.named("preBuild") { dependsOn(":tools:validate-content:run") }
