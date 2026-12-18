@@ -4,6 +4,7 @@ import android.util.Log
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudAi
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudPartial
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudRequest
+import `in`.synacle.vigyanlens.ai.llm.api.LlmLoadState
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
 import `in`.synacle.vigyanlens.ai.llm.api.TutorEngine
 import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
@@ -12,6 +13,7 @@ import `in`.synacle.vigyanlens.ai.router.api.AiTask
 import `in`.synacle.vigyanlens.ai.router.api.Target
 import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
@@ -46,7 +48,12 @@ internal class TutorLines(
           withTimeoutOrNull(if (target == Target.DEVICE) DEVICE_TIMEOUT_MS else CLOUD_TIMEOUT_MS) {
             when (target) {
               Target.DEVICE -> {
-                if (!engine.isLoaded) return@withTimeoutOrNull false
+                // The model may still be loading (preload starts with the lab); wait for it inside the
+                // timeout instead of skipping the device for good. A failed or unloaded model skips at once.
+                if (!engine.isLoaded) {
+                  val st = engine.state.first { it !is LlmLoadState.Loading }
+                  if (st !is LlmLoadState.Loaded) return@withTimeoutOrNull false
+                }
                 engine.generate(prompt.user, maxTokens).collect {
                   sb.append(it)
                   tokens++
