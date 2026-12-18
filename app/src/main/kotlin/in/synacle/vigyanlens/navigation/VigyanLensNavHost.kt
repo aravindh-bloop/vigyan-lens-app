@@ -27,18 +27,22 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
  * core/designsystem when the WORLD side ships it.
  */
 @Composable
-fun VigyanLensNavHost(autoBenchModels: List<String>? = null) {
+fun VigyanLensNavHost(autoBenchModels: List<String>? = null, autoCloudCheck: Boolean = false) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
     Surface(modifier = Modifier.fillMaxSize()) {
-      NavHost(navController = navController, startDestination = if (autoBenchModels != null) Routes.LLM_BENCH else Routes.HOME) {
+      NavHost(navController = navController, startDestination = when {
+          autoBenchModels != null -> Routes.LLM_BENCH
+          autoCloudCheck -> Routes.CLOUD_CHECK
+          else -> Routes.HOME
+        }) {
         composable(Routes.HOME) {
           ShellHome(onBench = { navController.navigate(Routes.LLM_BENCH) }, onCloud = { navController.navigate(Routes.CLOUD_CHECK) })
         }
         // Developer tools: compiled out of release by R8 (BuildConfig.DEBUG is a constant).
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels) }
-          composable(Routes.CLOUD_CHECK) { CloudCheckScreen() }
+          composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
         }
       }
     }

@@ -48,14 +48,42 @@ class CloudCheckViewModel @Inject constructor(private val cloud: CloudAi, @Appli
   val state: StateFlow<CloudCheckState> = _state
   private var job: Job? = null
 
-  private fun log(line: String) = _state.update { it.copy(log = it.log + line) }
+  private fun log(line: String) {
+    _state.update { it.copy(log = it.log + line) }
+    if (line.isNotBlank()) android.util.Log.i("VL_CLOUD", line.trimEnd())
+  }
 
-  fun health() = run("health") {
+  /** Health, then one tutor stream, then one vision call, one after another. */
+  fun all() {
+    if (job?.isActive == true) return
+    job =
+      viewModelScope.launch {
+        _state.update { it.copy(running = true) }
+        for ((name, step) in listOf<Pair<String, suspend () -> Unit>>("health" to ::doHealth, "tutor" to ::doTutor, "vision" to ::doVision)) {
+          log("\n== $name\n")
+          try {
+            step()
+          } catch (e: CloudException) {
+            log("error: ${e.error::class.simpleName}: ${e.error.message}\n")
+          }
+        }
+        log("== all done\n")
+        _state.update { it.copy(running = false) }
+      }
+  }
+
+  fun health() = run("health") { doHealth() }
+
+  fun tutor() = run("tutor") { doTutor() }
+
+  fun vision() = run("vision") { doVision() }
+
+  private suspend fun doHealth() {
     val t = cloud.health()
     log("health: ${t.getOrNull()?.let { "$it ms" } ?: t.errorOrNull()?.message}\n")
   }
 
-  fun tutor() = run("tutor") {
+  private suspend fun doTutor() {
     val t0 = System.nanoTime()
     var first = -1L
     cloud
@@ -75,7 +103,7 @@ class CloudCheckViewModel @Inject constructor(private val cloud: CloudAi, @Appli
       }
   }
 
-  fun vision() = run("vision") {
+  private suspend fun doVision() {
     val bmp = withContext(Dispatchers.IO) { context.assets.open("fan.jpg").use { BitmapFactory.decodeStream(it) } }
     val t0 = System.nanoTime()
     cloud.stream(CloudRequest.ShowLearn(bmp, ShowLearnStage.PARTS)).collect { p ->
@@ -105,8 +133,9 @@ class CloudCheckViewModel @Inject constructor(private val cloud: CloudAi, @Appli
 }
 
 @Composable
-fun CloudCheckScreen(vm: CloudCheckViewModel = hiltViewModel()) {
+fun CloudCheckScreen(autoRun: Boolean = false, vm: CloudCheckViewModel = hiltViewModel()) {
   val s by vm.state.collectAsStateWithLifecycle()
+  androidx.compose.runtime.LaunchedEffect(Unit) { if (autoRun) vm.all() }
   Column(Modifier.fillMaxSize().safeDrawingPadding().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
     Text("Cloud check", style = MaterialTheme.typography.headlineSmall)
     Text("Run the server on the PC, then: adb reverse tcp:8080 tcp:8080", style = MaterialTheme.typography.bodySmall)

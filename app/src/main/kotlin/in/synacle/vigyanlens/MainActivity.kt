@@ -18,10 +18,13 @@ class MainActivity : ComponentActivity() {
     val benchModels =
       if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_BENCH_MODELS)?.split(',')?.map { it.trim() }?.filter { it.isNotEmpty() }
       else null
-    setContent { VigyanLensNavHost(autoBenchModels = benchModels) }
+    // Debug only: `--es cloud_check all` opens Cloud check and runs health, tutor and vision.
+    val cloudCheck = if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_CLOUD_CHECK) else null
+    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoCloudCheck = cloudCheck != null) }
   }
 
   companion object {
     const val EXTRA_BENCH_MODELS = "bench_models"
+    const val EXTRA_CLOUD_CHECK = "cloud_check"
   }
 }
