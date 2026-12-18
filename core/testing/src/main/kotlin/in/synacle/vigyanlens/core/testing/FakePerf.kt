@@ -1,6 +1,8 @@
 package `in`.synacle.vigyanlens.core.testing
 
 import `in`.synacle.vigyanlens.core.perf.api.HintSession
+import `in`.synacle.vigyanlens.core.perf.api.HudSnapshot
+import `in`.synacle.vigyanlens.core.perf.api.PerfHud
 import `in`.synacle.vigyanlens.core.perf.api.PerformanceHints
 import `in`.synacle.vigyanlens.core.common.api.DeviceProfile
 import `in`.synacle.vigyanlens.core.common.api.DeviceProfileProvider
@@ -67,5 +69,15 @@ class FakeHintSession(val name: String, var targetNs: Long) : HintSession {
 
   override fun close() {
     closed = true
+  }
+}
+
+/** A HUD that replays [snapshot] every interval. */
+class FakePerfHud(var snapshot: HudSnapshot = HudSnapshot(0, 400, 2_000, 31.5f, ThermalStatus.NONE, null, QualityTier.HIGH)) : PerfHud {
+  override fun snapshots(intervalMs: Long) = kotlinx.coroutines.flow.flow {
+    while (true) {
+      emit(snapshot)
+      kotlinx.coroutines.delay(intervalMs)
+    }
   }
 }
