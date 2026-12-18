@@ -17,6 +17,8 @@ dependencies {
   implementation(project(":core:perf"))
   implementation(project(":ai:cloud"))
   implementation(project(":ai:rag"))
+  implementation(project(":platform:speech"))
+  api(libs.androidx.lifecycle.viewmodel.ktx)
   implementation(libs.kotlinx.serialization.json)
 }
 

@@ -26,6 +26,7 @@ import `in`.synacle.vigyanlens.domain.experiments.api.LabRecordWriter
 import `in`.synacle.vigyanlens.domain.experiments.api.Measurement
 import `in`.synacle.vigyanlens.domain.experiments.api.Phase
 import `in`.synacle.vigyanlens.domain.experiments.api.PhaseKind
+import `in`.synacle.vigyanlens.domain.experiments.api.Reading
 import `in`.synacle.vigyanlens.domain.experiments.api.RuntimeState
 import `in`.synacle.vigyanlens.domain.experiments.api.SceneKeys
 import `in`.synacle.vigyanlens.domain.experiments.api.SceneState
@@ -38,6 +39,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -81,6 +85,8 @@ constructor(
   override val state: StateFlow<RuntimeState> = _state
   private val _scene = MutableStateFlow(SceneState.EMPTY)
   override val scene: StateFlow<SceneState> = _scene
+  private val _readings = MutableSharedFlow<Reading>(extraBufferCapacity = 64, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+  override val readings: Flow<Reading> = _readings
 
   private var scope: CoroutineScope? = null
   private lateinit var spec: ExperimentSpec
@@ -186,12 +192,17 @@ constructor(
       .with(SceneKeys.PHASE, phase.kind.jsonName())
       .with(SceneKeys.SHOW_PREDICTION, phase.kind == PhaseKind.PREDICT || phase.kind == PhaseKind.COMPARE)
       .with(SceneKeys.MEASURING, false)
-    val ready = personalised[i]
+    val ready = personalised[i]?.let { (t, src) -> TutorLine(t, src, streaming = false) }
+    val pre = prewritten(i)
     _state.update {
       it.copy(
         phaseIndex = i,
         phase = phase.kind,
-        tutor = ready?.let { (t, src) -> TutorLine(t, src, streaming = false) } ?: TutorLine(prewritten(i), Target.PREWRITTEN, streaming = false),
+        prompt = promptText(i),
+        prewrittenLine = pre,
+        aiLine = ready,
+        question = null,
+        tutor = ready ?: TutorLine(pre, Target.PREWRITTEN, streaming = false),
         choices = phase.choices,
         gates = if (phase.sensor != null) emptyList() else it.gates,
         quizScore = if (phase.kind == PhaseKind.QUIZ_RECORD) (it.quizScore ?: 0) else it.quizScore,
@@ -203,22 +214,31 @@ constructor(
   }
 
   /** The spec's line for phase [i] plus its explanation for the current outcome, numbers filled. */
-  internal fun prewritten(i: Int): String {
+  internal fun prewritten(i: Int): String = listOf(promptText(i), explanationText(i)).filter { it.isNotBlank() }.joinToString(" ")
+
+  /** The phase's own question or instruction. */
+  internal fun promptText(i: Int): String = fillKnown(listOf(spec.phases[i].tutor)).ifBlank { spec.phases[i].tutor.substringBefore('{').trim() }
+
+  /** The pre-written explanation for the current outcome, or "". */
+  internal fun explanationText(i: Int): String {
     val phase = spec.phases[i]
-    val values = text.values(_state.value.result, _state.value.inputs)
-    val parts = mutableListOf(phase.tutor)
+    val parts = mutableListOf<String>()
     if (phase.explanations.isNotEmpty()) {
       val key =
         measurement?.outcome(phase.kind)
           ?: if (phase.kind == PhaseKind.COMPARE) _state.value.predictionCorrect?.let { if (it) "correct" else "incorrect" } else null
       (phase.explanations[key ?: "default"] ?: phase.explanations["default"])?.let { parts += it }
     }
-    // A sentence whose number is not measured yet is left out, never shown with a made-up value.
+    return fillKnown(parts)
+  }
+
+  /** Fills `{placeholders}`; a sentence whose number is not measured yet is left out, never shown with a made-up value. */
+  private fun fillKnown(parts: List<String>): String {
+    val values = text.values(_state.value.result, _state.value.inputs)
     return parts
       .flatMap { SENTENCE.split(it.trim()) }
       .filter { s -> ResultText.PLACEHOLDER.findAll(s).all { it.groupValues[1] in values } }
       .joinToString(" ") { text.fill(it, values) }
-      .ifBlank { phase.tutor.substringBefore('{').trim() }
   }
 
   private fun publishScene() {
@@ -238,13 +258,17 @@ constructor(
       listOf(
         s.launch {
           val r = m.start(params)
-          if (r is Outcome.Err) Log.w(TAG, "measurement ${m.id} did not start: ${r.error.message}")
+          if (r is Outcome.Err) {
+            Log.w(TAG, "measurement ${m.id} did not start: ${r.error.message}")
+            _state.update { it.copy(error = r.error.message) }
+          }
         },
         s.launch {
           m.readings.collect { reading ->
             val now = clock.nowMillis()
             if (now - lastReadingMs >= READING_INTERVAL_MS) {
               lastReadingMs = now
+              _readings.tryEmit(reading)
               _state.update { it.copy(latestReading = reading) }
             }
           }
@@ -281,7 +305,7 @@ constructor(
     val choice = st.prediction ?: return
     if (st.result == null) return
     val correct = measurement?.correctChoice(id) ?: return
-    _state.update { it.copy(predictionCorrect = correct == choice) }
+    _state.update { it.copy(predictionCorrect = correct == choice, correctChoice = correct) }
   }
 
   // ---- personalised lines (background, never awaited) ----
@@ -297,7 +321,10 @@ constructor(
           val line = personalise(j)
           personalised[j] = line
           if (line != null && _state.value.phaseIndex == j && askJob?.isActive != true) {
-            _state.update { it.copy(tutor = TutorLine(line.first, line.second, streaming = false)) }
+            _state.update {
+              val l = TutorLine(line.first, line.second, streaming = false)
+              it.copy(tutor = l, aiLine = l)
+            }
           }
         }
       }
@@ -348,19 +375,15 @@ constructor(
         val st = _state.value
         val phase = spec.phases[st.phaseIndex]
         val values = text.values(st.result, st.inputs)
-        _state.update { it.copy(tutor = TutorLine("", Target.PREWRITTEN, streaming = true)) }
+        _state.update { it.copy(question = q, aiLine = TutorLine("", Target.PREWRITTEN, streaming = true), tutor = TutorLine("", Target.PREWRITTEN, streaming = true)) }
         val request = TutorRequest(spec.title, spec.subject.jsonName(), phase.kind.jsonName(), text.measured(values), snippets("${spec.title} $q"), question = q)
         val answer =
           lines.generate(AiTask.FollowUpQuestion(spec.id, q), request, TutorEngine.DEFAULT_MAX_TOKENS, guard ?: NumberGuard(spec, values.values)) { partial, src ->
-            _state.update { it.copy(tutor = TutorLine(partial, src, streaming = true)) }
+            _state.update { val l = TutorLine(partial, src, streaming = true); it.copy(tutor = l, aiLine = l) }
           }
-        _state.update {
-          it.copy(
-            tutor = answer?.let { (t, src) -> TutorLine(t, src, streaming = false) }
-              // No AI available (offline, no model): the UI shows its own "can't answer now" text.
-              ?: TutorLine("", Target.PREWRITTEN, streaming = false)
-          )
-        }
+        // No AI available (offline, no model): an empty, finished line; the UI shows its own "can't answer now" text.
+        val final = answer?.let { (t, src) -> TutorLine(t, src, streaming = false) } ?: TutorLine("", Target.PREWRITTEN, streaming = false)
+        _state.update { it.copy(tutor = final, aiLine = final) }
         askJob = null
         schedulePrefetch()
       }
@@ -404,7 +427,10 @@ constructor(
     s.launch {
       val path = records.write(record)
       _state.update { it.copy(finished = true, labRecordPath = (path as? Outcome.Ok)?.value) }
-      if (path is Outcome.Err) Log.w(TAG, "lab record not saved: ${path.error.message}")
+      if (path is Outcome.Err) {
+        Log.w(TAG, "lab record not saved: ${path.error.message}")
+        _state.update { it.copy(error = "Could not save the lab record: ${path.error.message}") }
+      }
     }
   }
 
