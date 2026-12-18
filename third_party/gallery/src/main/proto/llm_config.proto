@@ -1,0 +1,37 @@
+/* Copyright 2025 Google LLC
+ * Modified 2026 by the VIGYAN LENS authors: reduced to LlmConfig.
+
+Licensed under the Apache License, Version 2.0 (the "License");
+you may not use this file except in compliance with the License.
+You may obtain a copy of the License at
+
+    http://www.apache.org/licenses/LICENSE-2.0
+
+Unless required by applicable law or agreed to in writing, software
+distributed under the License is distributed on an "AS IS" BASIS,
+WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+See the License for the specific language governing permissions and
+limitations under the License.
+==============================================================================*/
+
+syntax = "proto3";
+
+package com.google.ai.edge.gallery.proto;
+
+
+option java_package = "com.google.ai.edge.gallery.proto";
+option java_multiple_files = true;
+
+message LlmConfig {
+  repeated string compatible_accelerators = 1;
+  int32 default_max_tokens = 2;
+  int32 default_topk = 3;
+  float default_topp = 4;
+  float default_temperature = 5;
+  bool support_image = 6;
+  bool support_audio = 7;
+  bool support_tiny_garden = 8;
+  bool support_mobile_actions = 9;
+  bool support_thinking = 10;
+  bool support_speculative_decoding = 11;
+}

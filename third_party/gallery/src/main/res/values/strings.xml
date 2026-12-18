@@ -1,0 +1,79 @@
+<!--
+ Copyright 2025 Google LLC
+
+ Licensed under the Apache License, Version 2.0 (the "License");
+ you may not use this file except in compliance with the License.
+ You may obtain a copy of the License at
+
+     http://www.apache.org/licenses/LICENSE-2.0
+
+ Unless required by applicable law or agreed to in writing, software
+ distributed under the License is distributed on an "AS IS" BASIS,
+ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ See the License for the specific language governing permissions and
+ limitations under the License.
+-->
+
+<!-- Trimmed by VIGYAN LENS to the strings the reused Gallery code needs. -->
+<resources>
+  <string name="model_download_error_no_internet" translatable="true" description="Status label shown under a model's name, or message of an error dialog, when a model download failed or couldn't start because the device couldn't reach the download server, e.g. it has no internet connection. [CHAR_LIMIT=40]">No internet connection</string>
+  <string name="model_download_error_connection_lost" translatable="true" description="Status label shown under a model's name when its download stopped because the network connection broke partway through. [CHAR_LIMIT=30]">Connection lost</string>
+  <string name="model_download_error_timed_out" translatable="true" description="Status label shown under a model's name when its download failed because the server stopped responding. [CHAR_LIMIT=30]">Connection timed out</string>
+  <string name="model_download_error_not_enough_storage" translatable="true" description="Status label shown under a model's name when its download failed because the device ran out of storage. [CHAR_LIMIT=30]">Not enough storage</string>
+  <string name="model_download_error_server_unavailable" translatable="true" description="Status label shown under a model's name when its download stopped because the download server had a temporary problem. [CHAR_LIMIT=26]">Server unavailable</string>
+  <string name="category_llm" translatable="true" description="Category label for Large Language Models. [CHAR_LIMIT=18]">LLM</string>
+  <string name="category_experimental" translatable="true" description="Category label for experimental features or models. [CHAR_LIMIT=20]">Experimental</string>
+  <string name="chat_textinput_placeholder" translatable="true" description="Placeholder text in the chat input text field. [CHAR_LIMIT=30]">Type message…</string>
+  <string name="chat_generic_agent_name" translatable="true" description="Display name for the model in chat. [CHAR_LIMIT=18]">Model</string>
+  <string name="name" translatable="true" description="General label for a name field (e.g., config setting name or custom skill name). [CHAR_LIMIT=18]">Name</string>
+  <string name="notification_content_fail" translatable="true" description="Notification body text containing the model name when a model download fails. [CHAR_LIMIT=110]">Failed to download model "%s"</string>
+  <string name="notification_content_paused" translatable="true" description="Body of the system notification shown when a model download pauses while the app is in the background. Tapping it opens the app, where the user can resume the download. %1$s is the model name, e.g. 'Gemma-4-E2B-it'. [CHAR_LIMIT=110]">Open the app to resume downloading %1$s.</string>
+  <string name="notification_content_success" translatable="true" description="Notification body text containing the model name when a model download succeeds. [CHAR_LIMIT=110]">Model "%s" has been downloaded</string>
+  <string name="notification_title_fail" translatable="true" description="Notification title for a failed model download. [CHAR_LIMIT=35]">Model download failed</string>
+  <string name="notification_title_paused" translatable="true" description="Title of the system notification shown when a model download pauses while the app is in the background, e.g. because the network connection was lost. The download can be resumed from the app. [CHAR_LIMIT=35]">Model download paused</string>
+  <string name="notification_title_success" translatable="true" description="Notification title for a successful model download. [CHAR_LIMIT=40]">Model download succeeded</string>
+  <string name="theme_title" translatable="true" description="Label for the settings section or configuration key where users can choose the visual theme of the app (e.g., Light, Dark). [CHAR_LIMIT=26]">Theme</string>
+  <string name="config_label_max_tokens" translatable="false">Max tokens</string>
+  <string name="config_label_max_output_tokens" translatable="false">Max output tokens</string>
+  <string name="config_label_topk" translatable="false">TopK</string>
+  <string name="config_label_topp" translatable="false">TopP</string>
+  <string name="config_label_temperature" translatable="false">Temperature</string>
+  <string name="config_label_default_max_tokens" translatable="false">Default max tokens</string>
+  <string name="config_label_default_topk" translatable="false">Default TopK</string>
+  <string name="config_label_default_topp" translatable="false">Default TopP</string>
+  <string name="config_label_default_temperature" translatable="false">Default temperature</string>
+  <string name="config_label_support_image" translatable="false">Support image</string>
+  <string name="config_label_support_audio" translatable="false">Support audio</string>
+  <string name="config_label_support_tiny_garden" translatable="false">Support tiny garden</string>
+  <string name="config_label_support_mobile_actions" translatable="false">Support mobile actions</string>
+  <string name="config_label_support_thinking" translatable="false">Support thinking</string>
+  <string name="config_label_support_speculative_decoding" translatable="false">Support speculative decoding</string>
+  <string name="config_label_enable_thinking" translatable="false">Enable thinking</string>
+  <string name="config_label_enable_speculative_decoding" translatable="false">Enable speculative decoding</string>
+  <string name="config_label_enable_context_compression" translatable="true" description="This string appears as a switch label in the model configuration dialog, allowing the user to toggle automatic conversation context compression when approaching the token limit. [CHAR_LIMIT=45]">Automatically compress context</string>
+  <string name="config_desc_enable_context_compression" translatable="true" description="This string appears as helper text below the 'Automatically compress context' switch in the model configuration dialog, explaining that the chat context will be automatically compressed when approaching the token limit. [CHAR_LIMIT=160]">When a chat approaches the token limit, automatically compress the chat context so I can keep chatting.</string>
+  <string name="config_label_max_result_count" translatable="false">Max result count</string>
+  <string name="config_label_use_gpu" translatable="false">Use GPU</string>
+  <string name="config_label_accelerator" translatable="false">Accelerator</string>
+  <string name="config_label_vision_accelerator" translatable="false">Vision accelerator</string>
+  <string name="config_label_visual_token_budget" translatable="false">Visual token budget</string>
+  <string name="config_label_compatible_accelerators" translatable="false">Compatible accelerators</string>
+  <string name="config_label_warm_up_iterations" translatable="false">Warm up iterations</string>
+  <string name="config_label_benchmark_iterations" translatable="false">Benchmark iterations</string>
+  <string name="config_label_iterations" translatable="false">Iterations</string>
+  <string name="config_label_model_type" translatable="false">Model type</string>
+  <string name="config_label_model" translatable="false">Model</string>
+  <string name="config_label_reset_conversation_turn_count" translatable="false">Number of turns before the conversation resets</string>
+  <string name="config_label_prefill_tokens" translatable="false">Prefill tokens</string>
+  <string name="config_label_decode_tokens" translatable="false">Decode tokens</string>
+  <string name="config_label_number_of_runs" translatable="false">Number of runs</string>
+  <string name="download_sample_images_optional" translatable="true" description="Checkbox label to download sample images with model in Instant Media Search. [CHAR_LIMIT=50]">Download sample images (optional)</string>
+  <string name="sample_images" translatable="true" description="Label for sample images optional component in Instant Media Search. [CHAR_LIMIT=30]">Sample images</string>
+  <string name="download_optional_component_format" translatable="true" description="Checkbox label format to download an optional component with a model, where %1$s is the component name. [CHAR_LIMIT=50]">Download %1$s (optional)</string>
+  <string name="download_extra_data_notification_title_success" translatable="true" description="Title of system notification when an extra data file download succeeds. [CHAR_LIMIT=45]">Extra data file download succeeded</string>
+  <string name="download_extra_data_notification_content_success" translatable="true" description="Content of system notification when an extra data file download succeeds, where %1$s is the component label. [CHAR_LIMIT=60]">Extra data file \'%1$s\' has been downloaded</string>
+  <string name="download_extra_data_notification_title_fail" translatable="true" description="Title of system notification when an extra data file download fails. [CHAR_LIMIT=35]">Extra data file download failed</string>
+  <string name="download_extra_data_notification_content_fail" translatable="true" description="Content of system notification when an extra data file download fails, where %1$s is the component label. [CHAR_LIMIT=60]">Failed to download extra data file \'%1$s\'</string>
+  <string name="download_extra_data_notification_title_paused" translatable="true" description="Title of the system notification shown when the download of a model's extra data file pauses while the app is in the background, e.g. because the network connection was lost. The download can be resumed from the app. [CHAR_LIMIT=45]">Extra data file download paused</string>
+  <string name="download_extra_data_notification_content_paused" translatable="true" description="Body of the system notification shown when the download of a model's extra data file pauses while the app is in the background. Tapping it opens the app, where the user can resume the download. %1$s is the extra data file's label, e.g. 'Magic touch'. [CHAR_LIMIT=100]">Open the app to resume downloading extra data file \'%1$s\'.</string>
+</resources>

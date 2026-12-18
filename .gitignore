@@ -1,1 +1,39 @@
+# Build outputs
+build/
+.gradle/
+.kotlin/
+captures/
+*.apk
+*.aab
+*.ap_
+*.dex
+*.hprof
+
+# Local machine config
+local.properties
+.idea/
+*.iml
 .DS_Store
+.externalNativeBuild/
+.cxx/
+
+# Secrets: keys live only on our server, never in the repo
+.env
+.env.*
+!.env.example
+*.keystore
+*.jks
+google-services.json
+secrets.properties
+server/data/
+server/logs/
+
+# Models and large assets are downloaded at runtime, never committed
+*.litertlm
+*.task
+*.tflite
+*.bin
+*.gguf
+*.onnx
+*.glb
+*.ktx2
