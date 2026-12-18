@@ -9,11 +9,13 @@ import java.io.File
 data class Config(
   val port: Int = 8080,
   val groqApiKey: String? = null,
-  val groqTextModel: String = "llama-3.1-8b-instant",
-  val groqVisionModel: String? = "meta-llama/llama-4-scout-17b-16e-instruct",
+  // Provider model lists change; these were checked against each key's /models list on
+  // 2026-12-18 (D-034). Groq then offered no vision model, so Groq vision is off by default.
+  val groqTextModel: String = "qwen/qwen3.8-27b",
+  val groqVisionModel: String? = null,
   val geminiApiKey: String? = null,
-  val geminiTextModel: String = "gemini-2.5-flash",
-  val geminiVisionModel: String = "gemini-2.5-flash",
+  val geminiTextModel: String = "gemini-3.1-flash-lite",
+  val geminiVisionModel: String = "gemini-3.1-flash-lite",
   /** The hackathon credits provider stays wired but off until we choose to spend credits. */
   val creditsEnabled: Boolean = false,
   val creditsBaseUrl: String? = null,
