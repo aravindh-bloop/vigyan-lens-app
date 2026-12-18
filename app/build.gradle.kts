@@ -12,14 +12,19 @@ android {
     applicationId = "in.synacle.vigyanlens"
     versionCode = 1
     versionName = "0.1.0"
-    // Our server. No API keys ever live in the app; the server holds them.
-    buildConfigField("String", "SERVER_BASE_URL", "\"http://10.0.2.2:8080\"")
+    // Our server. No API keys ever live in the app; the server holds them. Empty = cloud off
+    // (release until a deploy target is chosen).
+    buildConfigField("String", "SERVER_BASE_URL", "\"\"")
   }
 
   buildFeatures { buildConfig = true }
 
   buildTypes {
-    getByName("debug") { applicationIdSuffix = ".debug" }
+    getByName("debug") {
+      applicationIdSuffix = ".debug"
+      // Local server through `adb reverse tcp:8080 tcp:8080` (cleartext allowed for localhost only).
+      buildConfigField("String", "SERVER_BASE_URL", "\"http://127.0.0.1:8080\"")
+    }
     // Release-like build for Macrobenchmark (non-debuggable, debug-signed).
     create("benchmark") {
       initWith(getByName("release"))

@@ -19,6 +19,7 @@ import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
 import `in`.synacle.vigyanlens.BuildConfig
 import `in`.synacle.vigyanlens.R
+import `in`.synacle.vigyanlens.debugtools.CloudCheckScreen
 import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
 
 /**
@@ -26,15 +27,22 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
  * core/designsystem when the WORLD side ships it.
  */
 @Composable
-fun VigyanLensNavHost(autoBenchModels: List<String>? = null) {
+fun VigyanLensNavHost(autoBenchModels: List<String>? = null, autoCloudCheck: Boolean = false) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
     Surface(modifier = Modifier.fillMaxSize()) {
-      NavHost(navController = navController, startDestination = if (autoBenchModels != null) Routes.LLM_BENCH else Routes.HOME) {
-        composable(Routes.HOME) { ShellHome(onDebugTools = { navController.navigate(Routes.LLM_BENCH) }) }
+      NavHost(navController = navController, startDestination = when {
+          autoBenchModels != null -> Routes.LLM_BENCH
+          autoCloudCheck -> Routes.CLOUD_CHECK
+          else -> Routes.HOME
+        }) {
+        composable(Routes.HOME) {
+          ShellHome(onBench = { navController.navigate(Routes.LLM_BENCH) }, onCloud = { navController.navigate(Routes.CLOUD_CHECK) })
+        }
         // Developer tools: compiled out of release by R8 (BuildConfig.DEBUG is a constant).
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels) }
+          composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
         }
       }
     }
@@ -44,10 +52,11 @@ fun VigyanLensNavHost(autoBenchModels: List<String>? = null) {
 object Routes {
   const val HOME = "home"
   const val LLM_BENCH = "debug/llm-bench"
+  const val CLOUD_CHECK = "debug/cloud-check"
 }
 
 @Composable
-private fun ShellHome(onDebugTools: () -> Unit) {
+private fun ShellHome(onBench: () -> Unit, onCloud: () -> Unit) {
   Column(
     modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -56,7 +65,8 @@ private fun ShellHome(onDebugTools: () -> Unit) {
     Text(stringResource(R.string.app_tagline), style = MaterialTheme.typography.titleMedium)
     Text(stringResource(R.string.shell_placeholder), style = MaterialTheme.typography.bodyMedium)
     if (BuildConfig.DEBUG) {
-      OutlinedButton(onClick = onDebugTools) { Text(stringResource(R.string.debug_tools) + ": LLM Bench") }
+      OutlinedButton(onClick = onBench) { Text(stringResource(R.string.debug_tools) + ": LLM Bench") }
+      OutlinedButton(onClick = onCloud) { Text(stringResource(R.string.debug_tools) + ": Cloud check") }
     }
   }
 }
