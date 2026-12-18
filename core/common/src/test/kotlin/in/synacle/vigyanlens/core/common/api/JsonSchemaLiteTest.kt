@@ -63,4 +63,15 @@ class JsonSchemaLiteTest {
     assertEquals("{\"a\": \"x}\", \"b\": {\"c\": 1}}", JsonSchemaLite.extractJsonObject(reply))
     assertEquals(null, JsonSchemaLite.extractJsonObject("no json here"))
   }
+
+  @Test
+  fun normalizeFixesEnumCaseOnly() {
+    val s = schema("concepts.schema.json")
+    val raw = JsonSchemaLite.extractJsonObject("```json\n{\"topic\":\"Light\",\"subject\":\"Physics\",\"tags\":[\"Lens\"]}\n```")!!
+    assertTrue(s.validate(raw).isNotEmpty())
+    val fixed = s.normalize(raw)
+    assertEquals(emptyList<SchemaViolation>(), s.validate(fixed))
+    assertTrue(fixed.contains("\"Lens\"")) // non-enum strings untouched
+    assertEquals("not json", s.normalize("not json"))
+  }
 }

@@ -37,6 +37,38 @@ class JsonSchemaLite(schemaJson: String) {
     return validate(element)
   }
 
+  /**
+   * Deterministic clean-up before validation, so trivial model slips do not cost a repair round:
+   * enum strings matched case-insensitively ("Physics" -> "physics"). Nothing else is changed.
+   */
+  fun normalize(json: String): String =
+    try {
+      normalize(root, Json.parseToJsonElement(json)).toString()
+    } catch (e: Exception) {
+      json
+    }
+
+  private fun normalize(rawSchema: JsonObject, value: JsonElement): JsonElement {
+    val schema = resolve(rawSchema)
+    schema["enum"]?.jsonArray?.let { allowed ->
+      if (value is JsonPrimitive && value.isString && allowed.none { it == value }) {
+        allowed.firstOrNull { it is JsonPrimitive && it.isString && it.content.equals(value.content, ignoreCase = true) }?.let { return it }
+      }
+      return value
+    }
+    return when (value) {
+      is JsonObject -> {
+        val props = schema["properties"]?.jsonObject ?: return value
+        JsonObject(value.mapValues { (k, v) -> props[k]?.jsonObject?.let { normalize(it, v) } ?: v })
+      }
+      is JsonArray -> {
+        val items = schema["items"]?.jsonObject ?: return value
+        JsonArray(value.map { normalize(items, it) })
+      }
+      else -> value
+    }
+  }
+
   fun validate(element: JsonElement): List<SchemaViolation> {
     val out = ArrayList<SchemaViolation>()
     check(root, element, "$", out)
