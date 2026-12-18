@@ -37,6 +37,8 @@ import androidx.lifecycle.Observer
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequest
+import androidx.work.Constraints
+import androidx.work.NetworkType
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.OutOfQuotaPolicy
 import androidx.work.WorkInfo
@@ -143,6 +145,9 @@ class DefaultDownloadRepository(
   private val logAnalyticsEvent: (name: String, params: Bundle) -> Unit = ::logGalleryEvent,
   private val clock: Clock = Clock.systemUTC(),
   private val timeSource: TimeSource = TimeSource.Monotonic,
+  // Modified by VIGYAN LENS: network constraint per download (Wi-Fi only by default), so
+  // WorkManager pauses on mobile data and resumes on Wi-Fi (PERFORMANCE_RULES.md section 2).
+  private val requiredNetworkType: (Model) -> NetworkType = { NetworkType.CONNECTED },
 ) : DownloadRepository {
   private val workManager = WorkManager.getInstance(context)
   /**
@@ -262,6 +267,7 @@ class DefaultDownloadRepository(
     val downloadWorkRequest =
       OneTimeWorkRequestBuilder<DownloadWorker>()
         .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+        .setConstraints(Constraints(requiredNetworkType = requiredNetworkType(model)))
         .setInputData(inputData)
         .addTag(modelNameTag(workName(model.name, isExtraDataOnly = false)))
         .addTag("$TASK_ID_TAG:${task?.id ?: ""}")
