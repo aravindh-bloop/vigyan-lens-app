@@ -1,0 +1,60 @@
+{
+  "id": "ceiling-fan",
+  "version": 1,
+  "object": "Ceiling fan",
+  "aliases": ["ceiling fan", "electric fan", "fan"],
+  "classLevel": [6, 7, 8],
+  "summary": "An electric motor turns angled blades that push air down, so you feel a breeze that helps sweat dry and cools you.",
+  "parts": [
+    { "name": "Blades", "role": "Tilted wings that push air downwards as they turn.", "box": [0.02, 0.45, 0.98, 0.7] },
+    { "name": "Motor housing", "role": "Round body holding the motor; its outer part spins.", "box": [0.38, 0.4, 0.62, 0.6] },
+    { "name": "Blade holders", "role": "Metal arms that join each blade to the motor.", "box": [0.25, 0.48, 0.75, 0.58] },
+    { "name": "Downrod", "role": "Pipe that hangs the fan from the ceiling and carries the wires.", "box": [0.47, 0.12, 0.53, 0.4] },
+    { "name": "Canopy", "role": "Cover at the ceiling that hides the hook and wire joints.", "box": [0.4, 0.02, 0.6, 0.12] }
+  ],
+  "xray": [
+    { "id": "stator", "label": "Coils (stay still)", "shape": "cylinder", "pos": [0, 0, 0], "size": [0.32, 0.14, 0.32], "color": "#C77D2B", "motion": "none" },
+    { "id": "rotor", "label": "Outer rotor (spins)", "shape": "torus", "pos": [0, 0, 0], "size": [0.5, 0.18, 0.5], "color": "#6B7A8F", "motion": "spin", "axis": "y" },
+    { "id": "shaft", "label": "Fixed shaft", "shape": "cylinder", "pos": [0, 0.3, 0], "size": [0.05, 0.6, 0.05], "color": "#9AA5B1", "motion": "none" },
+    { "id": "bearing_top", "label": "Bearing", "shape": "torus", "pos": [0, 0.1, 0], "size": [0.12, 0.04, 0.12], "color": "#D9D9D9", "motion": "spin", "axis": "y" },
+    { "id": "bearing_bottom", "label": "Bearing", "shape": "torus", "pos": [0, -0.1, 0], "size": [0.12, 0.04, 0.12], "color": "#D9D9D9", "motion": "spin", "axis": "y" },
+    { "id": "capacitor", "label": "Capacitor (starts it)", "shape": "box", "pos": [0, 0.75, 0], "size": [0.08, 0.12, 0.05], "color": "#2F6FB0", "motion": "none" },
+    { "id": "blade_a", "label": "Blade", "shape": "box", "pos": [0.6, 0, 0], "size": [0.7, 0.02, 0.16], "color": "#8B5E3C", "motion": "spin", "axis": "y" },
+    { "id": "blade_b", "label": "Blade", "shape": "box", "pos": [-0.3, 0, 0.52], "size": [0.7, 0.02, 0.16], "color": "#8B5E3C", "motion": "spin", "axis": "y" },
+    { "id": "blade_c", "label": "Blade", "shape": "box", "pos": [-0.3, 0, -0.52], "size": [0.7, 0.02, 0.16], "color": "#8B5E3C", "motion": "spin", "axis": "y" },
+    { "id": "air", "label": "Air pushed down", "shape": "cone", "pos": [0, -0.6, 0], "size": [1.2, 0.6, 1.2], "color": "#9FD3F5", "motion": "pulse", "axis": "y" }
+  ],
+  "steps": [
+    "When you switch it on, electric current flows through copper coils inside the motor.",
+    "The current makes the coils magnetic, and the capacitor helps the turning start in one direction.",
+    "The magnetism pulls the outer rotor round, so the motor body and the blades spin.",
+    "The blades are tilted, so as they turn they push air downwards.",
+    "Moving air helps sweat evaporate from your skin faster, and that makes you feel cooler."
+  ],
+  "links": [
+    { "subject": "physics", "idea": "Electric current in a coil makes a magnet (electromagnet)." },
+    { "subject": "physics", "idea": "Pushing air down pushes the fan up: forces come in pairs." },
+    { "subject": "biology", "idea": "Sweat cools the body when it evaporates." },
+    { "subject": "maths", "idea": "Three blades are spread equally, 120 degrees apart." }
+  ],
+  "quiz": [
+    {
+      "q": "Why are the fan blades tilted?",
+      "options": ["To look nice", "So they push air downwards", "To make the fan lighter"],
+      "answer": 1,
+      "explain": "A tilted blade pushes air as it turns, like a paddle pushing water."
+    },
+    {
+      "q": "What turns electricity into spinning in a fan?",
+      "options": ["The motor", "The canopy", "The downrod"],
+      "answer": 0,
+      "explain": "Inside the motor, current makes coils magnetic, and magnetism turns the rotor."
+    },
+    {
+      "q": "A fan does not make the air colder. Why do you feel cooler?",
+      "options": ["The fan adds cold air", "Moving air helps sweat evaporate", "The fan removes heat from the room"],
+      "answer": 1,
+      "explain": "Evaporating sweat takes heat from your skin, and moving air speeds up evaporation."
+    }
+  ]
+}

@@ -1,0 +1,137 @@
+{
+  "id": "phys-pendulum",
+  "version": 1,
+  "subject": "physics",
+  "classLevel": [7, 8],
+  "title": "Pendulum",
+  "summary": "Swing your phone on a string and find out what decides how long one swing takes.",
+  "conceptTags": ["pendulum", "time period", "oscillation", "length", "gravity", "motion and time"],
+  "measurement": "PendulumMeasurement",
+  "arScene": "PendulumScene",
+  "inputs": ["gyro", "touch"],
+  "offlineReady": true,
+  "results": [
+    { "key": "length", "label": "String length", "unit": "m", "decimals": 2 },
+    { "key": "period", "label": "Time for one swing", "unit": "s", "decimals": 2 },
+    { "key": "swings", "label": "Swings measured", "unit": "", "decimals": 0 },
+    { "key": "shortLength", "label": "Short string length", "unit": "m", "decimals": 2 },
+    { "key": "shortPeriod", "label": "Time for one swing (short string)", "unit": "s", "decimals": 2 },
+    { "key": "periodRatio", "label": "Long swing time ÷ short swing time", "unit": "", "decimals": 2 },
+    { "key": "gEstimate", "label": "Gravity worked out from your swings", "unit": "m/s²", "decimals": 1 }
+  ],
+  "sceneKeys": [
+    { "key": "angleDeg", "type": "float", "description": "Current swing angle from the gyro, degrees, positive to the right." },
+    { "key": "swingCount", "type": "int", "description": "Full swings counted so far in this trial." },
+    { "key": "periodS", "type": "float", "description": "Latest measured time for one swing, seconds (0 until measured)." },
+    { "key": "lengthM", "type": "float", "description": "String length the student entered for this trial, metres." },
+    { "key": "trial", "type": "int", "description": "1 for the long string, 2 for the short string." },
+    { "key": "gate", "type": "string", "description": "Empty when the reading is good, else one of: tooWide, tooFewSwings, notSwinging, twisting." }
+  ],
+  "params": {
+    "sampleRateHz": 50,
+    "maxAmplitudeDeg": 15,
+    "minSwings": 4
+  },
+  "phases": [
+    {
+      "kind": "hook",
+      "tutor": "A swing in the park goes back and forth again and again. Does a big push make each swing take longer? Let's find out with your phone.",
+      "arState": { "bench": "intro" }
+    },
+    {
+      "kind": "predict",
+      "tutor": "Imagine the string is made 4 times as long. What happens to the time for one swing?",
+      "choices": ["It stays the same", "It becomes about 2 times as long", "It becomes about 4 times as long", "It becomes half as long"],
+      "predictionId": "length_x4",
+      "arState": { "bench": "predict" }
+    },
+    {
+      "kind": "setup",
+      "tutor": "Let's build a pendulum. Your phone is the weight at the bottom.",
+      "steps": [
+        "Put the phone in a cloth bag or pouch and tie a string to it firmly.",
+        "Tie the other end to a door handle or a hook, so the phone hangs freely without touching anything.",
+        "Measure the string from the knot at the top to the middle of the phone.",
+        "Type that length into the app."
+      ],
+      "arState": { "bench": "setup" }
+    },
+    {
+      "kind": "measure",
+      "tutor": "Pull the phone a little to one side, no more than a hand's width, and let go. Don't push it. Keep still while it swings.",
+      "sensor": "gyro",
+      "qualityGates": ["maxAmplitude:15deg", "minSwings:4", "swinging"],
+      "arState": { "bench": "measuring" }
+    },
+    {
+      "kind": "visualize",
+      "tutor": "The wave on the screen is your phone swinging. Each hill and valley pair is one full swing there and back.",
+      "arState": { "bench": "graph" }
+    },
+    {
+      "kind": "analyze",
+      "tutor": "With a {length} m string, one full swing took {period} s.",
+      "personalize": true,
+      "explanations": {
+        "default": "The app timed {swings} swings and took the average, so one slow or quick swing does not spoil the answer. A pendulum's swing time depends on the length of the string, not on how hard you let it go."
+      },
+      "arState": { "bench": "result" }
+    },
+    {
+      "kind": "compare",
+      "tutor": "Now look at your guess again.",
+      "personalize": true,
+      "explanations": {
+        "correct": "Well done! You guessed that a string 4 times as long makes each swing about 2 times as long. The swing time grows more slowly than the length.",
+        "incorrect": "Good try. A string 4 times as long makes each swing only about 2 times as long, not 4 times. The swing time grows more slowly than the length.",
+        "default": "A longer string makes a slower swing, but the swing time grows more slowly than the length: 4 times the length gives about 2 times the swing time."
+      },
+      "arState": { "bench": "compare" }
+    },
+    {
+      "kind": "apply",
+      "tutor": "Let's test it! Shorten the string and swing again. Your long string's swing took {periodRatio} times as long as the short string's.",
+      "steps": [
+        "Make the string about a quarter as long as before.",
+        "Measure the new length and type it in.",
+        "Let the phone swing again, gently, the same way as before."
+      ],
+      "personalize": true,
+      "explanations": {
+        "default": "Clocks with pendulums use this idea. To make a pendulum clock run slower, you make its pendulum longer."
+      },
+      "arState": { "bench": "apply" }
+    },
+    {
+      "kind": "quiz_record",
+      "tutor": "Great experimenting! Answer a few questions, then save your lab record.",
+      "arState": { "bench": "record" }
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What changes the time for one swing of a pendulum the most?",
+      "options": ["How hard you push it", "The length of the string", "The colour of the weight"],
+      "answer": 1,
+      "explain": "For small swings, only the length of the string (and gravity) decides the swing time."
+    },
+    {
+      "q": "You make a pendulum's string longer. What happens to each swing?",
+      "options": ["It takes longer", "It takes less time", "It takes the same time"],
+      "answer": 0,
+      "explain": "A longer pendulum swings more slowly, so each swing takes longer."
+    },
+    {
+      "q": "Why did the app time several swings instead of just one?",
+      "options": ["To make the phone warm", "To get a more reliable average", "Because one swing is too fast to see"],
+      "answer": 1,
+      "explain": "Averaging many swings means one uneven swing does not spoil the result."
+    },
+    {
+      "q": "A pendulum clock is running too fast. What should you do to its pendulum?",
+      "options": ["Make it shorter", "Make it longer", "Make it heavier"],
+      "answer": 1,
+      "explain": "A longer pendulum swings more slowly, so the clock ticks more slowly."
+    }
+  ]
+}
