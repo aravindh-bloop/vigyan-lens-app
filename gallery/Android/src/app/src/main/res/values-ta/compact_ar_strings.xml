@@ -1,0 +1,7 @@
+<resources>
+  <string name="hands_compact">கைகள்: %1$s</string>
+  <string name="hands_gestures_compact">சைகைகள்: %1$s</string>
+  <string name="hands_hide_details">விவரங்களை மறை</string>
+  <string name="hands_show_details">விவரங்கள்</string>
+  <string name="hands_cooling">கைப்பேசி குளிரும் வரை கண்காணிப்பு இடைநிறுத்தம்.</string>
+</resources>

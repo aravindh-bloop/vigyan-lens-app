@@ -1,0 +1,5 @@
+<resources>
+  <string name="hands_grip_move">உங்கள் கட்டுப்பாட்டில் — இப்போது நகர்த்தலாம்</string>
+  <string name="hands_grip_rotate">உங்கள் கட்டுப்பாட்டில் — இப்போது சுழற்றலாம்</string>
+  <string name="hands_grip_released">விடப்பட்டது</string>
+</resources>

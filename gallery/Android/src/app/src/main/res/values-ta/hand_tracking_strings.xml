@@ -1,0 +1,11 @@
+<resources>
+  <string name="hands_enable">கை கண்காணிப்பை இயக்கு</string>
+  <string name="hands_disable">கை கண்காணிப்பை நிறுத்து</string>
+  <string name="hands_skeleton">கை வரைபடம்: %1$b</string>
+  <string name="hands_delegate_option">%1$s கோரு</string>
+  <string name="hands_maximum">அதிகபட்ச கைகள்: %1$d</string>
+  <string name="hands_status">%1$s · கைகள் %2$d · %3$s</string>
+  <string name="hands_metrics">%1$s · கணிப்பு %2$.1f ms · மாற்றம் %3$.1f ms · %4$.1f Hz · தவிர்த்தவை %5$d</string>
+  <string name="hands_vsync">UI அழைப்புகள்: %1$.1f Hz (வரைவி FPS அல்ல)</string>
+  <string name="hands_error">கண்காணிப்பு கிடைக்கவில்லை: %1$s. தொடு கட்டுப்பாடுகள் உள்ளன.</string>
+</resources>

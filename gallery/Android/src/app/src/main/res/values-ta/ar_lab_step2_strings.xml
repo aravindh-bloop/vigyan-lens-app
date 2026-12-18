@@ -1,0 +1,6 @@
+<resources>
+    <string name="ar_lab_start_session">AR அமர்வைத் தொடங்கு</string>
+    <string name="ar_lab_ar_ready">ARCore தயாராக உள்ளது. மேற்பரப்புகளை வருட AR அமர்வைத் தொடங்கவும்.</string>
+    <string name="ar_lab_overlay_planned">இந்தச் சாதனத்தில் ARCore ஆதரவு இல்லை. மேலடுக்கைப் பயன்படுத்த அமர்வைத் தொடங்கவும்.</string>
+    <string name="ar_lab_modes_unavailable">AR நிலை இன்னும் உறுதியாகவில்லை. மேலடுக்கு பயன்முறை கிடைக்கும்.</string>
+</resources>

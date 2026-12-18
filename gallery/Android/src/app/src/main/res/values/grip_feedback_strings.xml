@@ -1,0 +1,5 @@
+<resources>
+  <string name="hands_grip_move">In your control — move now</string>
+  <string name="hands_grip_rotate">In your control — rotate now</string>
+  <string name="hands_grip_released">Released</string>
+</resources>

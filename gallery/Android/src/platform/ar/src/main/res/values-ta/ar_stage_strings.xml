@@ -1,0 +1,35 @@
+<resources>
+    <string name="ar_stage_title">AR ஆய்வக கேமரா</string>
+    <string name="ar_stage_native">ARCore பயன்முறை</string>
+    <string name="ar_stage_overlay">திரை மேலடுக்கு பயன்முறை</string>
+    <string name="ar_stage_close">மூடு</string>
+    <string name="ar_stage_force_overlay">மேலடுக்கைச் சோதி</string>
+    <string name="ar_stage_try_ar">ARCore பயன்படுத்து</string>
+    <string name="ar_stage_checking">AR இணக்கத்தன்மையைச் சரிபார்க்கிறது…</string>
+    <string name="ar_stage_permission">கேமரா அனுமதி கோரப்படுகிறது…</string>
+    <string name="ar_stage_initializing">AR அமர்வைத் தயாரிக்கிறது…</string>
+    <string name="ar_stage_searching">மேற்பரப்பைக் கண்டறிய, மேசை அல்லது தரையை நோக்கித் தொலைபேசியை மெதுவாக நகர்த்தவும்.</string>
+    <string name="ar_stage_detected">மேற்பரப்பு கண்டறியப்பட்டது. அதைக் கேமரா பார்வையில் வைத்திருங்கள்.</string>
+    <string name="ar_stage_lost">கண்காணிப்பு குறைந்துள்ளது அல்லது தற்காலிகமாகத் தொலைந்துவிட்டது.</string>
+    <string name="ar_stage_motion">தொலைபேசியை மெதுவாக நகர்த்தி மீண்டும் மேற்பரப்பை நோக்கவும்.</string>
+    <string name="ar_stage_light">விளக்கை ஏற்றவும் அல்லது வெளிச்சமான பகுதியை நோக்கவும்.</string>
+    <string name="ar_stage_texture">தெளிவான வடிவங்கள் அல்லது விளிம்புகள் உள்ள மேற்பரப்பை நோக்கவும்.</string>
+    <string name="ar_stage_camera_busy">AR கேமரா தற்காலிகமாகக் கிடைக்கவில்லை. மீண்டும் வருடவும்.</string>
+    <string name="ar_stage_planes">கண்காணிக்கப்படும் மேல் நோக்கிய தளங்கள்: %1$d</string>
+    <string name="ar_stage_depth_pending">ஆழத் திறன்: அமர்வு சரிபார்க்கப்படுகிறது</string>
+    <string name="ar_stage_depth_supported">ஆழத் திறன்: ஆதரவு உள்ளது (செயலாக்கம் முடக்கப்பட்டுள்ளது)</string>
+    <string name="ar_stage_depth_unsupported">ஆழத் திறன்: ஆதரவு இல்லை</string>
+    <string name="ar_stage_rescan">மீண்டும் வருடு</string>
+    <string name="ar_stage_retry">கேமரா அமைப்பை மீண்டும் முயற்சி செய்</string>
+    <string name="ar_stage_unsupported">இந்தச் சாதனத்தில் ARCore ஆதரவு இல்லை.</string>
+    <string name="ar_stage_error">ARCore அமர்வைத் தொடங்கவோ தொடரவோ முடியவில்லை.</string>
+    <string name="ar_stage_paused">கேமரா இடைநிறுத்தப்பட்டது.</string>
+    <string name="ar_stage_overlay_active">திரை மேலடுக்கு செயலில் உள்ளது.</string>
+    <string name="ar_stage_denied">கேமரா அணுகல் முடக்கப்பட்டுள்ளது. கட்டத்தைத் தொடர்ந்து பயன்படுத்தலாம்.</string>
+    <string name="ar_stage_service">Google Play Services for AR சேவையை நிறுவவோ புதுப்பிக்கவோ வேண்டும்.</string>
+    <string name="ar_stage_screen_space">இந்தக் கட்டம் திரையிலேயே இருக்கும். நிஜ உலகக் கண்காணிப்பு முடக்கப்பட்டுள்ளது.</string>
+    <string name="ar_stage_preview_start">கேமரா முன்னோட்டத்தைத் தொடங்குகிறது…</string>
+    <string name="ar_stage_preview_error">கேமரா முன்னோட்டம் கிடைக்கவில்லை. பிற கேமரா செயலிகளை மூடிவிட்டு மீண்டும் முயலவும்.</string>
+    <string name="ar_stage_settings">அனுமதி அமைப்புகளைத் திற</string>
+    <string name="ar_stage_install">AR சேவையை நிறுவு அல்லது புதுப்பி</string>
+</resources>

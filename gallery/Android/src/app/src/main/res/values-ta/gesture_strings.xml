@@ -1,0 +1,7 @@
+<resources>
+  <string name="hands_interaction">கை தொடர்பு: %1$b</string>
+  <string name="hands_rotate_mode">சுழற்றும் முறை</string>
+  <string name="hands_move_mode">நகர்த்தும் முறை</string>
+  <string name="hands_interaction_state">சைகை %1$s | %2$s | பொருள் %3$s</string>
+  <string name="hands_interaction_lost">மீண்டும் தொடங்க பொருளுக்கு மேலே கையைத் திறக்கவும்.</string>
+</resources>

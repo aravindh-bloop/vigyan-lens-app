@@ -1,0 +1,7 @@
+<resources>
+  <string name="hands_interaction">Hand interaction: %1$b</string>
+  <string name="hands_rotate_mode">Rotate mode</string>
+  <string name="hands_move_mode">Move mode</string>
+  <string name="hands_interaction_state">Gesture %1$s | %2$s | Object %3$s</string>
+  <string name="hands_interaction_lost">Open your hand over the object to begin again.</string>
+</resources>

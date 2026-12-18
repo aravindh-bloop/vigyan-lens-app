@@ -1,0 +1,11 @@
+<resources>
+  <string name="hands_enable">Enable Hand Tracking</string>
+  <string name="hands_disable">Disable Hand Tracking</string>
+  <string name="hands_skeleton">Skeleton: %1$b</string>
+  <string name="hands_delegate_option">Request %1$s</string>
+  <string name="hands_maximum">Max hands: %1$d</string>
+  <string name="hands_status">%1$s · hands %2$d · %3$s</string>
+  <string name="hands_metrics">%1$s · inference %2$.1f ms · conversion %3$.1f ms · %4$.1f Hz · skipped %5$d</string>
+  <string name="hands_vsync">UI frame callbacks: %1$.1f Hz (not renderer FPS)</string>
+  <string name="hands_error">Tracking unavailable: %1$s. Touch controls remain available.</string>
+</resources>

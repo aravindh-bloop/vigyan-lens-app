@@ -1,0 +1,23 @@
+<resources>
+    <string name="ar_lab_title">AR Lab</string>
+    <string name="ar_lab_start_session">Start AR Session</string>
+    <string name="ar_lab_back">Back</string>
+    <string name="ar_lab_device">Device: %1$s</string>
+    <string name="ar_lab_android">Android: %1$s (API %2$d)</string>
+    <string name="ar_lab_support">ARCore availability: %1$s</string>
+    <string name="ar_lab_service">Google Play Services for AR: %1$s</string>
+    <string name="ar_lab_mode">Mode: %1$s</string>
+    <string name="ar_lab_supported">Supported</string>
+    <string name="ar_lab_unsupported">Unsupported</string>
+    <string name="ar_lab_unknown">Unknown</string>
+    <string name="ar_lab_checking">Checking capability?</string>
+    <string name="ar_lab_installed">Installed</string>
+    <string name="ar_lab_install_required">Installation required</string>
+    <string name="ar_lab_update_required">Update required</string>
+    <string name="ar_lab_ar_ready">ARCore is ready. Start an AR session to scan for surfaces.</string>
+    <string name="ar_lab_overlay_planned">ARCore is unsupported on this device. Start a session to use Overlay Mode.</string>
+    <string name="ar_lab_modes_unavailable">AR readiness is pending. Overlay Mode is available.</string>
+    <string name="ar_lab_timeout">The capability check timed out. Try again.</string>
+    <string name="ar_lab_failed">ARCore could not complete the capability check. Try again.</string>
+    <string name="ar_lab_retry">Retry capability check</string>
+</resources>

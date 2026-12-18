@@ -1,0 +1,7 @@
+<resources>
+  <string name="hands_compact">Hands: %1$s</string>
+  <string name="hands_gestures_compact">Gestures: %1$s</string>
+  <string name="hands_hide_details">Hide details</string>
+  <string name="hands_show_details">Details</string>
+  <string name="hands_cooling">Tracking paused while phone cools.</string>
+</resources>

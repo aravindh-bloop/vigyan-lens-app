@@ -1,0 +1,15 @@
+<resources>
+<string name="ar_object_loading">ஆய்வக மாதிரி ஏற்றப்படுகிறது…</string>
+<string name="ar_object_load_failed">மாதிரியை ஏற்ற முடியவில்லை. மூடிவிட்டு மீண்டும் முயலவும்.</string>
+<string name="ar_object_tap">குவளையை வைக்கக் கண்டறிந்த மேற்பரப்பைத் தொடவும். மேலடுக்கு பயன்முறையில் திரையைத் தொடவும்.</string>
+<string name="ar_object_invalid">இங்கு சரியான மேற்பரப்பு இல்லை. வேறு இடத்தைத் தொடவும்.</string>
+<string name="ar_object_failed">வைக்க முடியவில்லை. மீண்டும் வைக்க முயலவும்.</string>
+<string name="ar_object_placed">பொருள் வைக்கப்பட்டது. தேர்ந்தெடுக்க அதைத் தொடவும்.</string>
+<string name="ar_object_selected">பொருள் தேர்ந்தெடுக்கப்பட்டது</string>
+<string name="ar_object_select">தேர்ந்தெடுக்கப் பொருளைத் தொடவும்.</string>
+<string name="ar_object_place">வை</string>
+<string name="ar_object_move">இடமாற்று</string>
+<string name="ar_object_rotate">30° சுழற்று</string>
+<string name="ar_object_remove">அகற்று</string>
+<string name="ar_object_reset">காட்சியை மீட்டமை</string>
+</resources>
