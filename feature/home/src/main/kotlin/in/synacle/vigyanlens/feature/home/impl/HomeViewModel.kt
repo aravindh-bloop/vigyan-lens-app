@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 data class HomeUiState(
-  val focused: HomeSubject? = HomeSubject.BIOLOGY,
+  val focused: HomeSubject? = HomeSubject.PHYSICS,
   val showSubjectPicker: Boolean = false,
   val motionEnabled: Boolean = true,
 )

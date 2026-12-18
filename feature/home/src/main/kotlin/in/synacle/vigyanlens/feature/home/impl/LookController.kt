@@ -102,7 +102,7 @@ internal class SensorLookController(context: Context) : LookController, SensorEv
   }
 
   override fun setLook(yaw: Float, pitch: Float) {
-    val targetYaw = yaw.coerceIn(-1f, 1f)
+    val targetYaw = wrapUnit(yaw)
     val targetPitch = pitch.coerceIn(-1f, 1f)
     this.yaw = targetYaw
     this.pitch = targetPitch
@@ -118,11 +118,11 @@ internal class SensorLookController(context: Context) : LookController, SensorEv
   }
 
   override fun nudge(dx: Float, dy: Float) {
-    // Drag nudges the visual center; works in both modes.
+    // Drag nudges the visual center; wraps seamlessly around 360 degrees.
     centerYaw -= dx * YAW_RANGE_RAD
-    centerPitch -= dy * PITCH_RANGE_RAD
+    centerPitch = (centerPitch - dy * PITCH_RANGE_RAD).coerceIn(-PITCH_LIMIT_RAD, PITCH_LIMIT_RAD)
     if (!motionEnabled) {
-      yaw = (yaw + dx).coerceIn(-1f, 1f)
+      yaw = wrapUnit(yaw + dx)
       pitch = (pitch + dy).coerceIn(-1f, 1f)
     }
   }
@@ -176,16 +176,16 @@ internal class SensorLookController(context: Context) : LookController, SensorEv
     val dyaw = wrapRad(rawYaw - centerYaw)
     val dpitch = (rawPitch - centerPitch).coerceIn(-PITCH_LIMIT_RAD, PITCH_LIMIT_RAD)
 
-    filteredYaw += ALPHA * (dyaw - filteredYaw)
+    filteredYaw = wrapRad(filteredYaw + ALPHA * wrapRad(dyaw - filteredYaw))
     filteredPitch += ALPHA * (dpitch - filteredPitch)
 
-    val ny = (filteredYaw / YAW_RANGE_RAD).coerceIn(-1f, 1f)
+    val ny = wrapUnit(filteredYaw / YAW_RANGE_RAD)
     val np = (-filteredPitch / PITCH_RANGE_RAD).coerceIn(-1f, 1f)
 
     // UI state publishes at most 30 Hz; filtering still runs at sensor rate.
     if (event.timestamp - lastPublishNs >= PUBLISH_INTERVAL_NS) {
       lastPublishNs = event.timestamp
-      if (abs(ny - yaw) > 0.0015f) yaw = ny
+      if (abs(wrapUnit(ny - yaw)) > 0.0015f) yaw = ny
       if (abs(np - pitch) > 0.0015f) pitch = np
     }
   }
@@ -193,8 +193,8 @@ internal class SensorLookController(context: Context) : LookController, SensorEv
   override fun onAccuracyChanged(sensor: Sensor?, accuracy: Int) = Unit
 
   private companion object {
-    const val ALPHA = 0.12f
-    const val YAW_RANGE_RAD = 0.75f // ~43 degrees each side
+    const val ALPHA = 0.14f
+    const val YAW_RANGE_RAD = Math.PI.toFloat() // full 360 degrees mapped to [-1, 1]
     const val PITCH_RANGE_RAD = 0.45f
     const val PITCH_LIMIT_RAD = 0.7f
     const val PUBLISH_INTERVAL_NS = 33_000_000L
@@ -206,6 +206,12 @@ private fun wrapRad(value: Float): Float {
   while (v > Math.PI) v -= (2.0 * Math.PI).toFloat()
   while (v < -Math.PI) v += (2.0 * Math.PI).toFloat()
   return v
+}
+
+private fun wrapUnit(value: Float): Float {
+  var v = (value + 1f) % 2f
+  if (v < 0f) v += 2f
+  return v - 1f
 }
 
 @Composable

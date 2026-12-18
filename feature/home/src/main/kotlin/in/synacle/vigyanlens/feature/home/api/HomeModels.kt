@@ -3,18 +3,97 @@ package `in`.synacle.vigyanlens.feature.home.api
 import androidx.annotation.StringRes
 import `in`.synacle.vigyanlens.feature.home.R
 
-/** The five shelves in the science workshop. */
+/** A chapter rendered as a book spine on a subject bookshelf. */
+data class HomeChapter(
+  val title: String,
+  val spineLabel: String,
+  val ready: Boolean = false,
+  val progress: Float = 0f,
+)
+
+/** The five bookshelves arranged 360 degrees around the science workshop. */
 enum class HomeSubject(
   @param:StringRes val labelRes: Int,
   @param:StringRes val hintRes: Int,
   /** Horizontal position around the 360-degree panorama, in degrees. */
   val yawDeg: Float,
-  /** How many books stand on this shelf (decorative until chapter data exists). */
+  /** How many books stand on this shelf. */
   val bookCount: Int = 6,
+  /** Chapters shown as books inside the shelf. */
+  val chapters: List<HomeChapter> = emptyList(),
 ) {
-  PHYSICS(R.string.subject_physics, R.string.subject_physics_hint, -144f, 7),
-  CHEMISTRY(R.string.subject_chemistry, R.string.subject_chemistry_hint, -72f, 6),
-  BIOLOGY(R.string.subject_biology, R.string.subject_biology_hint, 0f, 8),
-  MATHS(R.string.subject_maths, R.string.subject_maths_hint, 72f, 6),
-  SHOW_LEARN(R.string.subject_show_learn, R.string.subject_show_learn_hint, 144f, 5),
+  PHYSICS(
+    labelRes = R.string.subject_physics,
+    hintRes = R.string.subject_physics_hint,
+    yawDeg = 0f,
+    bookCount = 12,
+    chapters = listOf(
+      HomeChapter("Simple Pendulum", "PENDULUM", ready = true, progress = 0.8f),
+      HomeChapter("Motion & Speed", "MOTION"),
+      HomeChapter("Force & Laws", "FORCES"),
+      HomeChapter("Light & Optics", "LIGHT"),
+      HomeChapter("Sound Waves", "SOUND"),
+      HomeChapter("Electricity", "CIRCUITS"),
+      HomeChapter("Magnetism", "MAGNETS"),
+      HomeChapter("Work & Energy", "ENERGY"),
+    ),
+  ),
+  CHEMISTRY(
+    labelRes = R.string.subject_chemistry,
+    hintRes = R.string.subject_chemistry_hint,
+    yawDeg = 72f,
+    bookCount = 10,
+    chapters = listOf(
+      HomeChapter("Acids & Bases", "ACIDS"),
+      HomeChapter("Atoms & Molecules", "ATOMS"),
+      HomeChapter("Chemical Reactions", "REACTIONS"),
+      HomeChapter("Metals & Non-Metals", "METALS"),
+      HomeChapter("Periodic Table", "ELEMENTS"),
+      HomeChapter("States of Matter", "MATTER"),
+    ),
+  ),
+  BIOLOGY(
+    labelRes = R.string.subject_biology,
+    hintRes = R.string.subject_biology_hint,
+    yawDeg = 144f,
+    bookCount = 11,
+    chapters = listOf(
+      HomeChapter("Pulse & Heart", "PULSE"),
+      HomeChapter("The Cell", "CELLS"),
+      HomeChapter("Photosynthesis", "PLANTS"),
+      HomeChapter("Human Body", "BODY"),
+      HomeChapter("Microorganisms", "MICROBES"),
+      HomeChapter("Ecosystems", "ECOLOGY"),
+    ),
+  ),
+  MATHS(
+    labelRes = R.string.subject_maths,
+    hintRes = R.string.subject_maths_hint,
+    yawDeg = -144f,
+    bookCount = 10,
+    chapters = listOf(
+      HomeChapter("Triangles", "ANGLES"),
+      HomeChapter("Algebra", "ALGEBRA"),
+      HomeChapter("Mensuration", "AREA"),
+      HomeChapter("Probability", "CHANCE"),
+      HomeChapter("Fractions", "RATIOS"),
+      HomeChapter("Graphs", "GRAPHS"),
+    ),
+  ),
+  SHOW_LEARN(
+    labelRes = R.string.subject_show_learn,
+    hintRes = R.string.subject_show_learn_hint,
+    yawDeg = -72f,
+    bookCount = 9,
+    chapters = listOf(
+      HomeChapter("Ceiling Fan", "FAN"),
+      HomeChapter("Light Bulb", "BULB"),
+      HomeChapter("Textbook Page", "SCAN"),
+      HomeChapter("Everyday Objects", "EXPLORE"),
+    ),
+  ),
+  ;
+
+  val readyLabCount: Int get() = chapters.count { it.ready }
+  val featuredChapter: HomeChapter? get() = chapters.firstOrNull { it.ready } ?: chapters.firstOrNull()
 }
