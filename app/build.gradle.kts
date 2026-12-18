@@ -30,6 +30,14 @@ android {
     }
   }
   packaging { jniLibs { pickFirsts.add("**/liblitertlm_jni.so") } }
+
+  // content/ (specs, schemas, bench prompts) ships as assets; our synthetic test images only in
+  // debug builds (LLM bench).
+  sourceSets {
+    getByName("main") { assets.srcDir(rootProject.file("content")) }
+    getByName("debug") { assets.srcDir(rootProject.file("tools/test-images")) }
+  }
+  androidResources { ignoreAssetsPatterns += listOf("!*.py", "!README.md") }
 }
 
 dependencies {
