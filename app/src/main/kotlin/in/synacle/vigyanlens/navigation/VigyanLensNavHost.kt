@@ -35,7 +35,9 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
 import `in`.synacle.vigyanlens.feature.heroes.debug.DebugLabScreen
 import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
+import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
+import `in`.synacle.vigyanlens.feature.home.impl.SubjectLessonsScreen
 import `in`.synacle.vigyanlens.feature.lab.impl.LabRoute
 
 @Composable
@@ -60,23 +62,32 @@ fun VigyanLensNavHost(
         },
       ) {
         composable(Routes.HOME) {
-          Box(Modifier.fillMaxSize()) {
-            HomeScreen(
-              onSubjectSelected = { subject ->
-                Log.i("VL_Nav", "home subject ${subject.name}")
-                if (subject == HomeSubject.PHYSICS) navController.navigate(Routes.LAB)
-              },
-            )
-            if (BuildConfig.DEBUG) {
-              DebugToolsMenu(
-                onBench = { navController.navigate(Routes.LLM_BENCH) },
-                onCloud = { navController.navigate(Routes.CLOUD_CHECK) },
-                onLab = { navController.navigate(Routes.DEBUG_LAB) },
+          // Developer tools live in the Home settings sheet (top right), debug builds only.
+          val tools =
+            if (BuildConfig.DEBUG)
+              listOf(
+                HomeToolAction("LLM bench", "Measure the on-device models") { navController.navigate(Routes.LLM_BENCH) },
+                HomeToolAction("Cloud check", "Test the server connection") { navController.navigate(Routes.CLOUD_CHECK) },
+                HomeToolAction("Pendulum lab (debug)", "Plain lab screen with a simulated swing option") { navController.navigate(Routes.DEBUG_LAB) },
               )
-            }
-          }
+            else emptyList()
+          HomeScreen(
+            onSubjectSelected = { subject ->
+              Log.i("VL_Nav", "open lessons ${subject.name}")
+              navController.navigate(Routes.subject(subject.name))
+            },
+            toolActions = tools,
+          )
         }
-        composable(Routes.LAB) { LabRoute(experimentId = "phys-pendulum") }
+        composable(Routes.SUBJECT) { entry ->
+          val subject = HomeSubject.entries.firstOrNull { it.name == entry.arguments?.getString("id") } ?: HomeSubject.PHYSICS
+          SubjectLessonsScreen(
+            subject = subject,
+            onBack = { navController.popBackStack() },
+            onOpenChapter = { chapter -> chapter.experimentId?.let { navController.navigate(Routes.lab(it)) } },
+          )
+        }
+        composable(Routes.LAB) { entry -> LabRoute(experimentId = entry.arguments?.getString("id") ?: "phys-pendulum") }
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
@@ -89,32 +100,13 @@ fun VigyanLensNavHost(
 
 object Routes {
   const val HOME = "home"
-  const val LAB = "lab"
+  const val SUBJECT = "subject/{id}"
+  const val LAB = "lab/{id}"
   const val LLM_BENCH = "debug/llm-bench"
   const val CLOUD_CHECK = "debug/cloud-check"
   const val DEBUG_LAB = "debug/lab"
-}
 
-@Composable
-private fun BoxScope.DebugToolsMenu(onBench: () -> Unit, onCloud: () -> Unit, onLab: () -> Unit) {
-  var expanded by remember { mutableStateOf(false) }
-  Box(
-    modifier = Modifier
-      .align(Alignment.BottomStart)
-      .navigationBarsPadding()
-      .padding(start = VlSpacing.screen, bottom = 130.dp),
-  ) {
-    VlIconButton(
-      label = stringResource(R.string.debug_tools),
-      onClick = { expanded = true },
-      containerColor = VlColors.Cream,
-    ) {
-      Text("⋯", style = MaterialTheme.typography.titleLarge, color = VlColors.Ink)
-    }
-    DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
-      DropdownMenuItem(text = { Text("LLM Bench") }, onClick = { expanded = false; onBench() })
-      DropdownMenuItem(text = { Text("Cloud check") }, onClick = { expanded = false; onCloud() })
-      DropdownMenuItem(text = { Text("Pendulum lab") }, onClick = { expanded = false; onLab() })
-    }
-  }
+  fun subject(name: String) = "subject/$name"
+
+  fun lab(experimentId: String) = "lab/$experimentId"
 }

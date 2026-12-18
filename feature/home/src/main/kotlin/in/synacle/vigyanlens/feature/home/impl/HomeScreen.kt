@@ -83,6 +83,7 @@ import `in`.synacle.vigyanlens.core.perf.api.QualityTier
 import `in`.synacle.vigyanlens.feature.home.R
 import `in`.synacle.vigyanlens.feature.home.api.HomeChapter
 import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
+import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.cos
@@ -156,6 +157,8 @@ private val WindowSky = Color(0xFF8ED6FF)
 fun HomeScreen(
   onSubjectSelected: (HomeSubject) -> Unit,
   modifier: Modifier = Modifier,
+  /** Extra actions in the settings sheet (the app passes its developer tools in debug builds). */
+  toolActions: List<HomeToolAction> = emptyList(),
   vm: HomeViewModel = hiltViewModel(),
 ) {
   val tier by vm.qualityTier.collectAsStateWithLifecycle()
@@ -183,6 +186,7 @@ fun HomeScreen(
     },
     onOpenPicker = vm::openPicker,
     onClosePicker = vm::closePicker,
+    toolActions = toolActions,
     onFocused = vm::onFocused,
     onNavigate = { delta ->
       val current = ui.focused ?: HomeSubject.PHYSICS
@@ -207,6 +211,7 @@ internal fun HomeScreenContent(
   onFocused: (HomeSubject?) -> Unit,
   onNavigate: (Int) -> Unit,
   modifier: Modifier = Modifier,
+  toolActions: List<HomeToolAction> = emptyList(),
 ) {
   val density = LocalDensity.current
   val k = with(density) { 1.dp.toPx() }
@@ -252,11 +257,7 @@ internal fun HomeScreenContent(
           detectTapGestures { offset ->
             val hit = shelfAt(offset, w, shelfBaseY, lookDeg, camY, shelfW, shelfH, k)
             if (hit != null) {
-              if (hit.readyLabCount > 0) {
-                onSubjectSelected(hit)
-              } else {
-                chaptersSheetSubject = hit
-              }
+              onSubjectSelected(hit)
             }
           }
         },
@@ -351,7 +352,7 @@ internal fun HomeScreenContent(
           .background(VlColors.Sun)
           .border(2.5.dp, VlColors.Ink, RoundedCornerShape(4.dp))
           .clickable {
-            if (active.readyLabCount > 0) onSubjectSelected(active) else chaptersSheetSubject = active
+            onSubjectSelected(active)
           },
         contentAlignment = Alignment.Center,
       ) {
@@ -396,7 +397,7 @@ internal fun HomeScreenContent(
               indication = null,
               role = Role.Button,
               onClick = {
-                if (active.readyLabCount > 0) onSubjectSelected(active) else chaptersSheetSubject = active
+                onSubjectSelected(active)
               },
             )
             .padding(horizontal = 14.dp, vertical = 7.dp),
@@ -492,7 +493,7 @@ internal fun HomeScreenContent(
         onPrevious = { onNavigate(-1) },
         onNext = { onNavigate(1) },
         onOpen = {
-          if (active.readyLabCount > 0) onSubjectSelected(active) else chaptersSheetSubject = active
+          onSubjectSelected(active)
         },
       )
       HintPill(
@@ -517,10 +518,10 @@ internal fun HomeScreenContent(
       )
     }
 
-    // Workshop settings & subject picker sheet
+    // Settings sheet: motion toggle and developer tools. Subjects are not listed here.
     if (ui.showSubjectPicker) {
       VlBottomSheet(
-        title = stringResource(R.string.home_choose_subject),
+        title = stringResource(R.string.home_settings),
         closeLabel = stringResource(R.string.home_close),
         onDismiss = onClosePicker,
       ) {
@@ -532,19 +533,14 @@ internal fun HomeScreenContent(
             onClick = onToggleMotion,
           )
         }
-        Text(
-          text = stringResource(R.string.home_tap_hint),
-          style = MaterialTheme.typography.bodyMedium,
-          color = VlColors.Muted,
-        )
-        for (subject in HomeSubject.entries) {
+        for (action in toolActions) {
           VlChoiceRow(
-            title = stringResource(subject.labelRes),
-            subtitle = stringResource(subject.hintRes),
-            color = subjectColor(subject),
+            title = action.title,
+            subtitle = action.subtitle,
+            color = VlColors.Cream,
             onClick = {
               onClosePicker()
-              if (subject.readyLabCount > 0) onSubjectSelected(subject) else chaptersSheetSubject = subject
+              action.onClick()
             },
           )
         }
@@ -845,7 +841,7 @@ private fun SubjectSwitcherRow(
 }
 
 @Composable
-private fun SquareIconTile(
+internal fun SquareIconTile(
   label: String,
   onClick: () -> Unit,
   size: Dp,
@@ -1265,7 +1261,7 @@ private fun DrawScope.drawBookshelf(
   }
 }
 
-private fun subjectColor(subject: HomeSubject): Color = when (subject) {
+internal fun subjectColor(subject: HomeSubject): Color = when (subject) {
   HomeSubject.PHYSICS -> VlColors.Grass
   HomeSubject.CHEMISTRY -> VlColors.SkyDeep
   HomeSubject.BIOLOGY -> VlColors.Berry

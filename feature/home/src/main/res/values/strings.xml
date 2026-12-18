@@ -20,7 +20,13 @@
     <string name="home_chapters_count">%1$d chapters on shelf</string>
     <string name="home_featured_play">▶ %1$s</string>
     <string name="home_choose_subject">Choose a subject</string>
-    <string name="home_settings">Workshop settings</string>
+    <string name="home_settings">Settings</string>
+    <string name="lessons_back">Back</string>
+    <string name="lessons_start">Start lab</string>
+    <string name="lessons_soon">Coming soon</string>
+    <string name="lessons_ready_sub">Hands-on lab with your phone</string>
+    <string name="lessons_soon_sub">Chapter book</string>
+    <string name="lessons_progress">%1$d%% done</string>
     <string name="home_close">Close</string>
     <string name="home_motion_on">Gyroscope look: On</string>
     <string name="home_motion_off">Gyroscope look: Off</string>

@@ -9,7 +9,12 @@ data class HomeChapter(
   val spineLabel: String,
   val ready: Boolean = false,
   val progress: Float = 0f,
+  /** The experiment this book opens (content/experiments/<id>.json); null while the chapter is coming soon. */
+  val experimentId: String? = null,
 )
+
+/** A developer or settings action shown in the Home settings sheet (the app decides which exist). */
+data class HomeToolAction(val title: String, val subtitle: String, val onClick: () -> Unit)
 
 /** The five bookshelves arranged 360 degrees around the science workshop. */
 enum class HomeSubject(
@@ -28,7 +33,7 @@ enum class HomeSubject(
     yawDeg = 0f,
     bookCount = 12,
     chapters = listOf(
-      HomeChapter("Simple Pendulum", "PENDULUM", ready = true, progress = 0.8f),
+      HomeChapter("Simple Pendulum", "PENDULUM", ready = true, progress = 0.8f, experimentId = "phys-pendulum"),
       HomeChapter("Motion & Speed", "MOTION"),
       HomeChapter("Force & Laws", "FORCES"),
       HomeChapter("Light & Optics", "LIGHT"),
