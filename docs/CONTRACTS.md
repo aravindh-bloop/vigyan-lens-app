@@ -22,6 +22,7 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `TutorEngine`, `LlmModel`, `LlmLoadState`, `GenerationStats` | ai/llm | On-device LLM: `load`, `unload`, `generate(prompt, maxTokens): Flow<String>` (60/120 tokens), `generateStructured(prompt, jsonSchema, image?)` (JSON, ≤768 tokens), `cancel`; single-flight | BRAIN | `FakeTutorEngine` |
 | `ModelManager`, `ModelStatus`, `LlmModels` | ai/llm | Opt-in, Wi-Fi-only, resumable, verified model downloads; the model catalogue | BRAIN | `FakeModelManager` |
 | `PromptBuilder`, `TutorRequest`, `TutorPrompt` | ai/llm | Budgeted tutor prompts; numbers passed verbatim | BRAIN | — |
+| `LessonIndex`, `LessonChunk`, `LessonHit` | ai/rag | Offline BM25 retrieval over our content for tutor grounding; interface ready for embeddings | BRAIN | `FakeLessonIndex` |
 | `AiRouter`, `AiTask`, `Target`, `RouteDecision` | ai/router | On-device first: DEVICE / CLOUD / PREWRITTEN per task, with fallbacks, a log and `lastDecision` for the HUD | BRAIN | `FakeAiRouter` |
 | `AiSettings` | ai/router | "Use cloud for better answers" (default off) | BRAIN (store); WORLD Settings toggle | `FakeAiSettings` |
 | `CloudAi`, `CloudRequest`, `CloudPartial`, `CloudConfig` | ai/cloud | The only link to our server: `stream(request): Flow<CloudPartial>` (Text deltas, validated Json, Done), 8 s / 12 s timeouts, images downscaled, on-device cache | BRAIN | `FakeCloudAi` |
