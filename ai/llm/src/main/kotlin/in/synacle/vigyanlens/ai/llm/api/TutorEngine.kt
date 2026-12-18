@@ -55,8 +55,13 @@ data class GenerationStats(
  * The on-device tutor (MASTER.md ai/llm). Implemented by BRAIN over LiteRT-LM.
  *
  * Rules (PERFORMANCE_RULES.md §9): one generation at a time (a new [generate] cancels the
- * previous one); replies are short (default 60 tokens, hard cap 120); always streamed; the model
- * is unloaded when unused for 30 s, on memory pressure, or at thermal status SEVERE+.
+ * previous one); replies are short (default 60 tokens, hard cap 120); always streamed.
+ *
+ * Lifecycle (PERFORMANCE_RULES §8, D-033): lab and tutor screens call [hold] while they are open
+ * (preloading with [load] on the experiment intro screen), so the model stays loaded between
+ * questions. When the last hold closes the model unloads after a short grace period; with no hold
+ * at all it unloads after 30 s idle. It always unloads on `onTrimMemory(RUNNING_LOW+)` or at
+ * thermal status SEVERE+, holds or not.
  */
 interface TutorEngine {
   val state: StateFlow<LlmLoadState>
@@ -93,6 +98,12 @@ interface TutorEngine {
 
   /** Stops the current generation, if any. */
   fun cancel()
+
+  /**
+   * Keeps the loaded model in memory until the returned handle is closed (bind it to a screen's
+   * lifecycle). Does not load anything by itself. Closing twice is a no-op.
+   */
+  fun hold(owner: String): AutoCloseable
 
   companion object {
     const val DEFAULT_MAX_TOKENS = 60

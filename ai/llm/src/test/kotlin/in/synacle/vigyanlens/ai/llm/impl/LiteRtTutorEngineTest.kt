@@ -250,6 +250,41 @@ class LiteRtTutorEngineTest {
   }
 
   @Test
+  fun holdKeepsModelLoadedAndLastReleaseUnloadsAfterGrace() = runTest {
+    val r = Rig(this)
+    r.engine.load(model)
+    val intro = r.engine.hold("intro")
+    val lab = r.engine.hold("lab")
+    advanceTimeBy(120_000)
+    runCurrent()
+    assertTrue(r.engine.isLoaded)
+    intro.close()
+    intro.close() // double close is a no-op
+    advanceTimeBy(60_000)
+    runCurrent()
+    assertTrue(r.engine.isLoaded)
+    lab.close()
+    advanceTimeBy(2_000)
+    runCurrent()
+    assertTrue(r.engine.isLoaded)
+    advanceTimeBy(1_500)
+    runCurrent()
+    assertFalse(r.engine.isLoaded)
+  }
+
+  @Test
+  fun thermalSevereUnloadsEvenWhileHeld() = runTest {
+    val r = Rig(this)
+    r.engine.load(model)
+    val h = r.engine.hold("lab")
+    r.thermal.set(ThermalStatus.SEVERE)
+    advanceTimeBy(10)
+    runCurrent()
+    assertFalse(r.engine.isLoaded)
+    h.close()
+  }
+
+  @Test
   fun unloadsAtThermalSevere() = runTest {
     val r = Rig(this)
     r.engine.load(model)

@@ -17,6 +17,8 @@ import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import `in`.synacle.vigyanlens.core.perf.api.ThermalMonitor
 import `in`.synacle.vigyanlens.core.perf.api.ThermalStatus
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.concurrent.atomic.AtomicLong
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +44,8 @@ internal data class LoadTimings(val loadMs: Long, val warmupMs: Long, val backen
 
 internal data class EngineConfig(
   val idleUnloadMs: Long = 30_000,
+  /** After the last [TutorEngine.hold] closes: long enough to move between lab screens. */
+  val releaseGraceMs: Long = 3_000,
   val maxContextTokens: Int = 2048,
   val maxContextTokensWithImage: Int = 3072,
   val stopDrainTimeoutMs: Long = 3_000,
@@ -53,8 +57,9 @@ internal data class EngineConfig(
  *   completes normally; native calls never overlap (mutex + one dedicated model thread);
  * - warm-up inference after load; GPU first, CPU fallback;
  * - tutor replies capped at 120 tokens, structured at 768, plus stop sequences;
- * - unload after [EngineConfig.idleUnloadMs] without use, on `onTrimMemory(RUNNING_LOW+)`, and
- *   when thermal status reaches SEVERE.
+ * - stays loaded while any [hold] is open; unloads [EngineConfig.releaseGraceMs] after the last
+ *   hold closes, after [EngineConfig.idleUnloadMs] idle when never held, on
+ *   `onTrimMemory(RUNNING_LOW+)`, and when thermal status reaches SEVERE (D-033).
  *
  * Callers pass the user part of a [PromptBuilder] prompt; the engine applies the fixed system
  * prefix itself. LiteRT-LM keeps history per conversation, so each turn starts a fresh
@@ -93,6 +98,7 @@ constructor(
   @Volatile private var running = false
   private var modelThread: DedicatedDispatcher? = null
   private var idleJob: Job? = null
+  private val holders = AtomicInteger(0)
 
   init {
     scope.launch {
@@ -221,6 +227,20 @@ constructor(
       StopSequenceFilter.STRUCTURED,
     )
 
+  override fun hold(owner: String): AutoCloseable {
+    val n = holders.incrementAndGet()
+    Log.i(TAG, "hold by $owner ($n open)")
+    touch()
+    val closed = AtomicBoolean(false)
+    return AutoCloseable {
+      if (closed.compareAndSet(false, true)) {
+        val left = holders.decrementAndGet()
+        Log.i(TAG, "release by $owner ($left open)")
+        if (left == 0) touch(config.releaseGraceMs)
+      }
+    }
+  }
+
   override fun cancel() {
     generationIds.incrementAndGet()
     if (running) runtime.stop()
@@ -342,20 +362,24 @@ constructor(
     }
   }
 
-  private fun touch() {
-    scope.launch { lifecycle.withLock { touchLocked() } }
+  private fun touch(afterMs: Long = config.idleUnloadMs) {
+    scope.launch { lifecycle.withLock { touchLocked(afterMs) } }
   }
 
-  /** Restarts the idle-unload timer. Caller holds [lifecycle]. */
-  private fun touchLocked() {
+  /** Restarts the unload timer, or stops it while a hold is open. Caller holds [lifecycle]. */
+  private fun touchLocked(afterMs: Long = config.idleUnloadMs) {
     idleJob?.cancel()
+    idleJob = null
+    if (holders.get() > 0 || !isLoaded) return
     idleJob =
       scope.launch {
-        delay(config.idleUnloadMs)
-        Log.i(TAG, "idle ${config.idleUnloadMs} ms: unloading")
+        delay(afterMs)
         lifecycle.withLock {
           idleJob = null // unloadLocked() cancels idleJob; that must not be this coroutine
-          if (!running) unloadLocked()
+          if (!running && holders.get() == 0) {
+            Log.i(TAG, "unused for $afterMs ms: unloading")
+            unloadLocked()
+          }
         }
       }
   }

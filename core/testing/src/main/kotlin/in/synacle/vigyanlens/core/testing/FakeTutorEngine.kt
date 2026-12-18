@@ -84,6 +84,20 @@ class FakeTutorEngine(
     }
   }
 
+  /** Open holds (owner names), for assertions. */
+  val holds = mutableListOf<String>()
+
+  override fun hold(owner: String): AutoCloseable {
+    holds += owner
+    var closed = false
+    return AutoCloseable {
+      if (!closed) {
+        closed = true
+        holds.remove(owner)
+      }
+    }
+  }
+
   override fun cancel() {
     generation++
   }
