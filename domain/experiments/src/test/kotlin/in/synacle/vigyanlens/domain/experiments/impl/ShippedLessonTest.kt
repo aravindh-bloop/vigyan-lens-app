@@ -24,4 +24,15 @@ class ShippedLessonTest {
     assertEquals(spec.concepts, lesson.concepts)
     assertEquals("draft", lesson.reviewStatus)
   }
+
+  @Test
+  fun everyShippedExperimentDecodesInTheApp() {
+    val validator = DefaultSpecValidator { File("../../content/schemas/experiment.schema.json").readText() }
+    val files = File("../../content/experiments").listFiles { f -> f.extension == "json" }!!
+    assertTrue(files.size >= 4)
+    for (f in files) {
+      val spec = (validator.validate(f.readText()) as? SpecValidation.Valid)?.spec ?: error("${f.name} does not load in the app")
+      assertTrue("${f.name}: lesson sections", spec.concepts.size in 3..6 && spec.practice.size in 6..8 && spec.takeaways.isNotEmpty())
+    }
+  }
 }

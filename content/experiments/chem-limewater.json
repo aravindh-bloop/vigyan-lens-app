@@ -1,0 +1,457 @@
+{
+  "id": "chem-limewater",
+  "version": 1,
+  "subject": "chemistry",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Lime Water Lab: Catching Carbon Dioxide",
+  "summary": "A virtual lab: blow into lime water and watch it turn milky, which shows carbon dioxide.",
+  "conceptTags": [
+    "carbon dioxide",
+    "lime water",
+    "chemical reaction",
+    "gas test",
+    "limestone"
+  ],
+  "arScene": "kit-particles",
+  "inputs": [
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "breathsCount",
+      "label": "Breaths blown into the water",
+      "unit": "",
+      "decimals": 0
+    },
+    {
+      "key": "milkyAfter",
+      "label": "Breaths before it turned milky",
+      "unit": "",
+      "decimals": 0
+    }
+  ],
+  "phases": [
+    {
+      "kind": "hook",
+      "tutor": "Have you ever wondered what gas we breathe out? Today we will use lime water to find out."
+    },
+    {
+      "kind": "predict",
+      "tutor": "What will happen to the clear lime water when we blow air into it?",
+      "choices": [
+        "It will turn bright blue.",
+        "It will turn milky white.",
+        "It will start to bubble and disappear."
+      ],
+      "predictionId": "milky_prediction"
+    },
+    {
+      "kind": "setup",
+      "tutor": "Prepare your virtual test tube. Do not touch real chemicals as they can irritate skin.",
+      "steps": [
+        "Open the virtual lab.",
+        "Place the straw into the clear lime water.",
+        "Get ready to blow air."
+      ]
+    },
+    {
+      "kind": "measure",
+      "tutor": "Tap the screen to blow breaths into the tube. Count how many breaths it takes to turn milky.",
+      "sensor": "touch"
+    },
+    {
+      "kind": "visualize",
+      "tutor": "Look closely at the particles. Tiny white solid specks of calcium carbonate are forming."
+    },
+    {
+      "kind": "analyze",
+      "tutor": "The lime water turned milky after {milkyAfter} breaths. This proves your breath contains carbon dioxide."
+    },
+    {
+      "kind": "compare",
+      "tutor": "Compare your result of {milkyAfter} breaths with others. The reaction is calcium hydroxide plus carbon dioxide equals calcium carbonate plus water."
+    },
+    {
+      "kind": "apply",
+      "tutor": "This test is used by scientists to detect carbon dioxide gas. Follow these steps to finish.",
+      "steps": [
+        "Record your final breath count.",
+        "Clear the virtual tube.",
+        "Close the lab."
+      ]
+    },
+    {
+      "kind": "quiz_record",
+      "tutor": "Great job. Now answer these questions to test your knowledge."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What gas turns lime water milky?",
+      "options": [
+        "Oxygen",
+        "Carbon dioxide",
+        "Nitrogen"
+      ],
+      "answer": 1,
+      "explain": "Carbon dioxide reacts with lime water to form solid calcium carbonate."
+    },
+    {
+      "q": "What forms the white solid in the water?",
+      "options": [
+        "Calcium carbonate",
+        "Calcium hydroxide",
+        "Water vapor"
+      ],
+      "answer": 0,
+      "explain": "The white solid is calcium carbonate, which makes the liquid look milky."
+    },
+    {
+      "q": "Is it safe to taste lime water?",
+      "options": [
+        "Yes, it is healthy.",
+        "Yes, if it is clear.",
+        "No, it is a mild irritant."
+      ],
+      "answer": 2,
+      "explain": "Lime water is a chemical that can irritate your skin and mouth."
+    },
+    {
+      "q": "What does the milky color show?",
+      "options": [
+        "The water is boiling.",
+        "A chemical reaction occurred.",
+        "The water is now pure."
+      ],
+      "answer": 1,
+      "explain": "The change in color shows that a chemical reaction has taken place."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "carbon_dioxide_test",
+      "title": "Testing for Carbon Dioxide",
+      "simple_explanation": "Lime water is a clear liquid. It turns milky when carbon dioxide passes through it.",
+      "analogy": "Like adding a drop of ink to clear water to see it change.",
+      "diagram_hint": "A clear liquid in a tube turning cloudy white after gas bubbles through.",
+      "key_terms": [
+        "Lime water",
+        "Carbon dioxide"
+      ]
+    },
+    {
+      "id": "chemical_reaction",
+      "title": "The Chemical Change",
+      "simple_explanation": "Carbon dioxide reacts with lime water. This creates tiny white solid specks.",
+      "analogy": "Like mixing flour into water to make it look thick and cloudy.",
+      "diagram_hint": "Tiny particles floating in the liquid to show the new solid forming.",
+      "key_terms": [
+        "Chemical reaction",
+        "Calcium carbonate"
+      ]
+    },
+    {
+      "id": "breath_composition",
+      "title": "Gas in Our Breath",
+      "simple_explanation": "Our bodies use oxygen to make energy. We breathe out carbon dioxide as waste.",
+      "analogy": "Like a car engine releasing exhaust gas after burning fuel.",
+      "diagram_hint": "An arrow showing air leaving a person's mouth and entering the tube.",
+      "key_terms": [
+        "Respiration",
+        "Waste gas"
+      ]
+    },
+    {
+      "id": "chemical_equation",
+      "title": "Writing the Reaction",
+      "simple_explanation": "Calcium hydroxide plus carbon dioxide makes calcium carbonate and water. This shows the change.",
+      "analogy": "Like a recipe where ingredients combine to make a new dish.",
+      "diagram_hint": "A simple equation showing reactants on the left and products on the right.",
+      "key_terms": [
+        "Calcium hydroxide",
+        "Reactants",
+        "Products"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Carbon Dioxide Test Reaction",
+      "expression": "Ca(OH)2 + CO2 = CaCO3 + H2O",
+      "display": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O",
+      "kind": "chemical",
+      "symbols": [
+        {
+          "symbol": "Ca",
+          "meaning": "Calcium",
+          "unit": ""
+        },
+        {
+          "symbol": "OH",
+          "meaning": "Hydroxide group",
+          "unit": ""
+        },
+        {
+          "symbol": "CO2",
+          "meaning": "Carbon dioxide gas",
+          "unit": ""
+        },
+        {
+          "symbol": "CaCO3",
+          "meaning": "Calcium carbonate solid",
+          "unit": ""
+        },
+        {
+          "symbol": "H2O",
+          "meaning": "Water",
+          "unit": ""
+        }
+      ],
+      "derivation_or_origin": "We mix calcium hydroxide liquid with carbon dioxide gas. They react to form a white solid called calcium carbonate. This solid makes the water look milky. It is a standard test for this gas.",
+      "when_it_applies": "Use this when testing if a gas is carbon dioxide. Blow the gas into clear lime water. Watch for the liquid to turn milky white.",
+      "limits": "This test only works for carbon dioxide. Other gases do not make lime water turn milky. The water must be clear at the start."
+    }
+  ],
+  "worked_examples": [
+    {
+      "problem": "If 5 breaths turn the water milky, how many total breaths are 12?",
+      "steps": [
+        "Identify the total breaths blown as 12.",
+        "The water turned milky after 5 breaths."
+      ],
+      "answer": "The water turned milky after 5 breaths out of 12 total.",
+      "unit": "breaths",
+      "calc": {
+        "expression": "5+0",
+        "expect": 5,
+        "tolerancePct": 0
+      }
+    },
+    {
+      "problem": "Calculate the total number of breaths if 3 breaths turn it milky.",
+      "steps": [
+        "Start with the count of 3 breaths.",
+        "Add 0 to show the total count."
+      ],
+      "answer": "The total count of breaths is 3.",
+      "unit": "breaths",
+      "calc": {
+        "expression": "3+0",
+        "expect": 3,
+        "tolerancePct": 0
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "wrong_idea": "Lime water is just water with lime juice in it.",
+      "why_students_think_it": "The name sounds like it contains citrus fruit.",
+      "why_wrong": "It is actually a solution of calcium hydroxide.",
+      "quick_test": "Check the label on the bottle for calcium hydroxide."
+    },
+    {
+      "wrong_idea": "The water turns milky because of the air bubbles.",
+      "why_students_think_it": "Bubbles appear when we blow into the liquid.",
+      "why_wrong": "Bubbles are just gas; the milkiness is a new solid forming.",
+      "quick_test": "Blow air through a straw into plain water; it stays clear."
+    },
+    {
+      "wrong_idea": "Carbon dioxide makes the water turn into milk.",
+      "why_students_think_it": "The white color looks like dairy milk.",
+      "why_wrong": "It is a solid powder called calcium carbonate, not milk.",
+      "quick_test": "Let the liquid sit; the white powder will sink to the bottom."
+    }
+  ],
+  "real_life": [
+    {
+      "where": "Fire extinguishers",
+      "how_it_connects": "They use carbon dioxide to put out fires by removing oxygen."
+    },
+    {
+      "where": "Fizzy soda drinks",
+      "how_it_connects": "Carbon dioxide gas is dissolved in the liquid to make bubbles."
+    },
+    {
+      "where": "Baking bread",
+      "how_it_connects": "Yeast produces carbon dioxide gas to make the dough rise."
+    },
+    {
+      "where": "Building construction",
+      "how_it_connects": "Limestone is used to make cement and mortar for strong walls."
+    }
+  ],
+  "practice": [
+    {
+      "difficulty": "easy",
+      "question": "What gas makes lime water turn milky?",
+      "hint": "It is the gas we breathe out.",
+      "answer": "Carbon dioxide.",
+      "explanation": "Carbon dioxide reacts with lime water to form solid particles."
+    },
+    {
+      "difficulty": "easy",
+      "question": "What color is the liquid after the reaction?",
+      "hint": "Think of the color of milk.",
+      "answer": "Milky white.",
+      "explanation": "The liquid turns milky due to the formation of calcium carbonate."
+    },
+    {
+      "difficulty": "easy",
+      "question": "What is the starting liquid called in this test?",
+      "hint": "It sounds like a fruit but is a chemical.",
+      "answer": "Lime water.",
+      "explanation": "Lime water is a clear solution of calcium hydroxide."
+    },
+    {
+      "difficulty": "medium",
+      "question": "What white solid forms during this reaction?",
+      "hint": "It is a type of carbonate.",
+      "answer": "Calcium carbonate.",
+      "explanation": "Calcium carbonate is the solid that makes the water look milky."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Why does the water turn milky after several breaths?",
+      "hint": "Think about what is inside your breath.",
+      "answer": "Carbon dioxide reacts with lime water.",
+      "explanation": "The reaction produces tiny solid particles that cloud the water."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Is lime water the same as water with lime juice?",
+      "hint": "No, they are very different substances.",
+      "answer": "No, it is calcium hydroxide solution.",
+      "explanation": "Lime water is a chemical solution, not a fruit drink."
+    },
+    {
+      "difficulty": "hard",
+      "question": "How many oxygen atoms are in one carbon dioxide molecule?",
+      "hint": "Look at the formula CO2.",
+      "answer": "Two oxygen atoms.",
+      "explanation": "The subscript 2 in CO2 means there are two oxygen atoms."
+    },
+    {
+      "difficulty": "hard",
+      "question": "Write the chemical formula for calcium hydroxide.",
+      "hint": "It contains one calcium atom and two hydroxide groups.",
+      "answer": "Ca(OH)2.",
+      "explanation": "Calcium hydroxide is written as Ca(OH)2 in chemical equations."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "carbon_dioxide",
+      "meaning": "A colorless gas that we breathe out."
+    },
+    {
+      "term": "lime_water",
+      "meaning": "A clear liquid used to test for carbon dioxide."
+    },
+    {
+      "term": "chemical_reaction",
+      "meaning": "A process where substances change into new substances."
+    },
+    {
+      "term": "calcium_carbonate",
+      "meaning": "A white solid formed when carbon dioxide meets lime water."
+    },
+    {
+      "term": "calcium_hydroxide",
+      "meaning": "The chemical name for the substance dissolved in lime water."
+    },
+    {
+      "term": "milky",
+      "meaning": "Looking cloudy or white like milk."
+    },
+    {
+      "term": "molecule",
+      "meaning": "A tiny group of atoms bonded together."
+    },
+    {
+      "term": "atom",
+      "meaning": "The smallest unit of matter that makes up everything."
+    },
+    {
+      "term": "gas",
+      "meaning": "A state of matter that spreads out to fill its container."
+    },
+    {
+      "term": "solid",
+      "meaning": "A state of matter that keeps its own shape."
+    },
+    {
+      "term": "liquid",
+      "meaning": "A state of matter that flows and takes the shape of containers."
+    },
+    {
+      "term": "chemical_equation",
+      "meaning": "A way to show a chemical reaction using symbols and formulas."
+    },
+    {
+      "term": "formula",
+      "meaning": "A set of symbols showing the atoms in a molecule."
+    },
+    {
+      "term": "irritant",
+      "meaning": "A substance that can cause pain or swelling on the skin."
+    },
+    {
+      "term": "Lime water",
+      "meaning": "A clear liquid used to test for carbon dioxide gas."
+    },
+    {
+      "term": "Carbon dioxide",
+      "meaning": "An invisible gas that we breathe out as waste."
+    },
+    {
+      "term": "Chemical reaction",
+      "meaning": "A process where substances change into new substances."
+    },
+    {
+      "term": "Calcium carbonate",
+      "meaning": "A white solid that makes lime water look milky."
+    },
+    {
+      "term": "Respiration",
+      "meaning": "The process where living things use oxygen to create energy."
+    },
+    {
+      "term": "Waste gas",
+      "meaning": "A gas produced by the body that must be removed."
+    },
+    {
+      "term": "Calcium hydroxide",
+      "meaning": "The chemical compound dissolved in water to make lime water."
+    },
+    {
+      "term": "Reactants",
+      "meaning": "The starting materials that take part in a chemical reaction."
+    },
+    {
+      "term": "Products",
+      "meaning": "The new substances formed at the end of a reaction."
+    }
+  ],
+  "takeaways": [
+    "Lime water turns milky when carbon dioxide passes through it.",
+    "Our breath contains carbon dioxide gas.",
+    "The milky color comes from solid calcium carbonate particles.",
+    "Calcium hydroxide plus carbon dioxide makes calcium carbonate and water.",
+    "Never taste lime water as it is a mild irritant."
+  ],
+  "safety": [
+    "Never taste the lime water as it is a mild irritant.",
+    "Handle all lab equipment gently to avoid breaking glass.",
+    "Wash your hands thoroughly after completing the experiment.",
+    "Wipe up any liquid spills immediately to prevent slipping."
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": ""
+  }
+}

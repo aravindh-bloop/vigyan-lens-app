@@ -22,7 +22,7 @@ journey pages are drawn from these sections plus the phases.
 | `misconceptions` (2-5) | `wrong_idea`, `why_students_think_it`, `why_wrong`, `quick_test` |
 | `real_life` (2-5) | `where`, `how_it_connects` |
 | `practice` (6-8) | `difficulty` (easy / medium / hard), `question`, `hint`, `answer`, `explanation` |
-| `glossary` | `term`, `meaning` |
+| `glossary` (4-24) | `term`, `meaning` |
 | `takeaways` (4-6) | one-line strings |
 | `safety` | short imperative strings |
 | `review` | `status` (`draft` / `reviewed`), `reviewer`, `date` |

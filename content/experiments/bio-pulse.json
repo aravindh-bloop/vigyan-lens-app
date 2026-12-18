@@ -1,0 +1,389 @@
+{
+  "id": "bio-pulse",
+  "version": 1,
+  "subject": "biology",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Pulse Lab: Your Heartbeat",
+  "summary": "Find your resting pulse with the phone camera and see how exercise changes it.",
+  "conceptTags": [
+    "heart",
+    "pulse",
+    "heartbeat",
+    "circulation",
+    "exercise"
+  ],
+  "measurement": "PulseMeasurement",
+  "arScene": "kit-diagram",
+  "inputs": [
+    "camera",
+    "torch",
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "restingBpm",
+      "label": "Resting pulse",
+      "unit": "beats/min",
+      "decimals": 0
+    },
+    {
+      "key": "afterBpm",
+      "label": "Pulse after exercise",
+      "unit": "beats/min",
+      "decimals": 0
+    },
+    {
+      "key": "changeBpm",
+      "label": "Change in pulse",
+      "unit": "beats/min",
+      "decimals": 0
+    }
+  ],
+  "phases": [
+    {
+      "kind": "hook",
+      "tutor": "Place two fingers on your wrist. Can you feel a steady beat? That is your pulse."
+    },
+    {
+      "kind": "predict",
+      "tutor": "What happens to your pulse after you jump for one minute?",
+      "choices": [
+        "It stays the same",
+        "It gets faster",
+        "It gets slower"
+      ],
+      "predictionId": "pulse_change_prediction"
+    },
+    {
+      "kind": "setup",
+      "tutor": "Sit quietly for two minutes. Open the app to prepare your camera.",
+      "steps": [
+        "Sit in a chair",
+        "Open the camera",
+        "Turn on the torch"
+      ]
+    },
+    {
+      "kind": "measure",
+      "tutor": "Place your fingertip gently on the camera lens. Hold it steady for 30 seconds.",
+      "sensor": "camera"
+    },
+    {
+      "kind": "visualize",
+      "tutor": "The app counts your beats. It multiplies your count by 2 to get {restingBpm}."
+    },
+    {
+      "kind": "analyze",
+      "tutor": "Now jump on the spot for 60 seconds. Measure your pulse again immediately."
+    },
+    {
+      "kind": "compare",
+      "tutor": "Your pulse is now {afterBpm}. The difference is {changeBpm} beats/min."
+    },
+    {
+      "kind": "apply",
+      "tutor": "Why does your heart beat faster during exercise?",
+      "steps": [
+        "Your muscles need more oxygen",
+        "The heart pumps blood faster",
+        "Oxygen reaches muscles quickly"
+      ]
+    },
+    {
+      "kind": "quiz_record",
+      "tutor": "Great job. Let us check what you learned today."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What is the normal resting pulse range for a child?",
+      "options": [
+        "40 to 60 beats/min",
+        "70 to 100 beats/min",
+        "120 to 150 beats/min"
+      ],
+      "answer": 1,
+      "explain": "A normal resting pulse for a child is about 70 to 100 beats per minute."
+    },
+    {
+      "q": "How do you convert 30-second beats to beats per minute?",
+      "options": [
+        "Add 30",
+        "Multiply by 2",
+        "Divide by 2"
+      ],
+      "answer": 1,
+      "explain": "There are two 30-second periods in one minute, so you multiply by 2."
+    },
+    {
+      "q": "What happens to your pulse after exercise?",
+      "options": [
+        "It decreases",
+        "It stays the same",
+        "It increases"
+      ],
+      "answer": 2,
+      "explain": "Exercise makes your heart pump faster to send more blood to your muscles."
+    },
+    {
+      "q": "Which body part do you place on the camera to measure pulse?",
+      "options": [
+        "Elbow",
+        "Fingertip",
+        "Knee"
+      ],
+      "answer": 1,
+      "explain": "The camera reads the color change in the fingertip to count heartbeats."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "what_is_a_pulse",
+      "title": "What is a Pulse?",
+      "simple_explanation": "A pulse is the rhythmic throb of your blood. It happens as your heart pumps blood through your body.",
+      "analogy": "Like water flowing through a garden hose.",
+      "diagram_hint": "A hand showing fingers on a wrist.",
+      "key_terms": [
+        "pulse",
+        "heartbeat"
+      ]
+    },
+    {
+      "id": "measuring_heartbeat",
+      "title": "Measuring Your Heartbeat",
+      "simple_explanation": "We count beats in 30 seconds. Multiply this by 2 to get your heart rate.",
+      "analogy": "Like counting cars passing a point on a road.",
+      "diagram_hint": "A phone camera lens with a finger on it.",
+      "key_terms": [
+        "heart rate",
+        "beats per minute"
+      ]
+    },
+    {
+      "id": "exercise_and_heart",
+      "title": "Exercise and Your Heart",
+      "simple_explanation": "Muscles need more oxygen during exercise. Your heart beats faster to deliver it.",
+      "analogy": "Like a car engine working harder to go faster.",
+      "diagram_hint": "A person jumping to increase their heart rate.",
+      "key_terms": [
+        "exercise",
+        "circulation"
+      ]
+    },
+    {
+      "id": "healthy_resting_pulse",
+      "title": "A Healthy Resting Pulse",
+      "simple_explanation": "A normal resting pulse is 70 to 100 beats/min. This is your rate while sitting still.",
+      "analogy": "Like a car idling in a parking spot.",
+      "diagram_hint": "A child sitting quietly in a chair.",
+      "key_terms": [
+        "resting pulse",
+        "arteries"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Heart Rate Calculation",
+      "expression": "HR = B * 2",
+      "display": "Heart Rate = Beats in 30 seconds * 2",
+      "symbols": [
+        {
+          "symbol": "HR",
+          "meaning": "Heart rate",
+          "unit": "beats/min"
+        },
+        {
+          "symbol": "B",
+          "meaning": "Beats counted",
+          "unit": "beats"
+        }
+      ],
+      "derivation_or_origin": "Scientists needed a way to measure beats per minute using a short time.",
+      "when_it_applies": "Use this when you count your pulse for exactly 30 seconds.",
+      "limits": "This is an estimate and assumes your heart rate is steady."
+    }
+  ],
+  "worked_examples": [
+    {
+      "problem": "You counted 35 beats in 30 seconds. What is your pulse?",
+      "steps": [
+        "Multiply the beats counted by 2 to get the full minute.",
+        "35 beats multiplied by 2 equals 70 beats per minute."
+      ],
+      "answer": "Your pulse is 70 beats per minute.",
+      "unit": "beats/min",
+      "calc": {
+        "expression": "35 * 2",
+        "expect": 70,
+        "tolerancePct": 1
+      }
+    },
+    {
+      "problem": "Your resting pulse is 75 beats/min. After jumping, it is 120 beats/min.",
+      "steps": [
+        "Subtract the resting pulse from the pulse after exercise.",
+        "120 minus 75 equals 45 beats per minute."
+      ],
+      "answer": "The change in your pulse is 45 beats per minute.",
+      "unit": "beats/min",
+      "calc": {
+        "expression": "120 - 75",
+        "expect": 45,
+        "tolerancePct": 1
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "wrong_idea": "My pulse is the same as my heartbeat.",
+      "why_students_think_it": "They happen at the same time.",
+      "why_wrong": "The pulse is the pressure wave felt in arteries after the heart beats.",
+      "quick_test": "Feel your wrist pulse while listening to your heart."
+    },
+    {
+      "wrong_idea": "A fast pulse always means I am sick.",
+      "why_students_think_it": "People often check their pulse when they feel unwell.",
+      "why_wrong": "Exercise and excitement make the heart beat faster naturally.",
+      "quick_test": "Check your pulse after running and then after sitting for 5 minutes."
+    },
+    {
+      "wrong_idea": "My heart stops beating when I am resting.",
+      "why_students_think_it": "The body feels very still during sleep.",
+      "why_wrong": "The heart must pump blood to keep organs alive even at rest.",
+      "quick_test": "Check your pulse quietly while sitting still."
+    }
+  ],
+  "real_life": [
+    {
+      "where": "Running for the school bus",
+      "how_it_connects": "Your muscles need more oxygen so your heart beats faster."
+    },
+    {
+      "where": "Watching a scary movie scene",
+      "how_it_connects": "Excitement or fear triggers your heart to pump blood more quickly."
+    },
+    {
+      "where": "Checking a fitness tracker",
+      "how_it_connects": "It uses sensors to count your pulse just like this experiment."
+    },
+    {
+      "where": "Feeling your neck after gym class",
+      "how_it_connects": "You can feel the blood pushing through your arteries after activity."
+    }
+  ],
+  "practice": [
+    {
+      "difficulty": "easy",
+      "question": "What is a pulse?",
+      "hint": "Think about the rhythmic movement in your arteries.",
+      "answer": "A pulse is the rhythmic expansion of arteries caused by the heart.",
+      "explanation": "The heart pumps blood, creating a wave felt in your arteries."
+    },
+    {
+      "difficulty": "easy",
+      "question": "What unit do we use for heart rate?",
+      "hint": "It measures how many beats happen in one minute.",
+      "answer": "Beats per minute (beats/min).",
+      "explanation": "This unit tells us how many times the heart beats each minute."
+    },
+    {
+      "difficulty": "easy",
+      "question": "What is the normal resting pulse range for your age?",
+      "hint": "The range is between 70 and 100.",
+      "answer": "70 to 100 beats/min.",
+      "explanation": "This is the typical range for children of your age at rest."
+    },
+    {
+      "difficulty": "medium",
+      "question": "If you count 40 beats in 30 seconds, what is your heart rate?",
+      "hint": "Multiply the count by 2 to get the rate for 60 seconds.",
+      "answer": "80 beats/min.",
+      "explanation": "40 beats times 2 equals 80 beats per minute."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Does your pulse stay the same when you exercise?",
+      "hint": "Think about if your body needs more oxygen during activity.",
+      "answer": "No, it increases.",
+      "explanation": "Exercise requires more oxygen, so the heart pumps faster."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Why does your pulse return to normal after you stop exercising?",
+      "hint": "Your body no longer needs extra oxygen for movement.",
+      "answer": "The body needs less oxygen once activity stops.",
+      "explanation": "The heart slows down to its resting rate as demand decreases."
+    },
+    {
+      "difficulty": "hard",
+      "question": "If your resting pulse is 75 beats/min and it rises to 120 beats/min after jumping, what is the change?",
+      "hint": "Subtract the resting pulse from the active pulse.",
+      "answer": "45 beats/min.",
+      "explanation": "120 minus 75 equals a change of 45 beats per minute."
+    },
+    {
+      "difficulty": "hard",
+      "question": "Can your pulse change if you are scared?",
+      "hint": "Strong emotions can trigger the body's fight or flight response.",
+      "answer": "Yes, it can.",
+      "explanation": "Fear causes the body to release hormones that speed up the heart."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "pulse",
+      "meaning": "The rhythmic throb felt in your arteries as the heart pumps blood."
+    },
+    {
+      "term": "heartbeat",
+      "meaning": "A single complete contraction and relaxation of the heart muscle."
+    },
+    {
+      "term": "circulation",
+      "meaning": "The continuous movement of blood through the heart and blood vessels."
+    },
+    {
+      "term": "beats per minute",
+      "meaning": "The standard unit used to measure how fast the heart beats."
+    },
+    {
+      "term": "resting pulse",
+      "meaning": "The heart rate of a person when they are sitting still and calm."
+    },
+    {
+      "term": "arteries",
+      "meaning": "The blood vessels that carry oxygen-rich blood away from the heart."
+    },
+    {
+      "term": "exercise",
+      "meaning": "Physical activity that makes the heart work harder and pump faster."
+    },
+    {
+      "term": "heart rate",
+      "meaning": "The number of times the heart beats in one minute."
+    }
+  ],
+  "takeaways": [
+    "A pulse is the rhythmic expansion of arteries caused by your heartbeat.",
+    "A normal resting pulse for your age is 70 to 100 beats/min.",
+    "Physical activity makes your heart beat faster to supply more oxygen.",
+    "Multiply your 30-second count by 2 to find your beats per minute.",
+    "Your pulse returns to its resting rate after you stop exercising."
+  ],
+  "safety": [
+    "Stop jumping immediately if you feel dizzy or unwell.",
+    "Clear your exercise area of any objects to prevent tripping.",
+    "Do not treat this activity as a medical test or diagnosis.",
+    "Perform gentle movements and do not overexert your body."
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": ""
+  }
+}

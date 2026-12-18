@@ -17,7 +17,7 @@ import kotlinx.serialization.json.doubleOrNull
  */
 object TeachingRules {
   /** section -> (min, max). */
-  private val COMMON = mapOf("concepts" to (3 to 6), "misconceptions" to (2 to 5), "real_life" to (2 to 5), "practice" to (6 to 8), "glossary" to (4 to 16), "takeaways" to (4 to 6))
+  private val COMMON = mapOf("concepts" to (3 to 6), "misconceptions" to (2 to 5), "real_life" to (2 to 5), "practice" to (6 to 8), "glossary" to (4 to 24), "takeaways" to (4 to 6))
 
   /** Required sections per subject, with counts. */
   val REQUIRED: Map<String, Map<String, Pair<Int, Int>>> =

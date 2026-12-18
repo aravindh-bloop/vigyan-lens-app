@@ -1,0 +1,59 @@
+{
+  "id": "math-clinometer",
+  "version": 1,
+  "subject": "maths",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Clinometer: How Tall Is It?",
+  "summary": "Measure the height of a tree or wall with your phone and a right-angled triangle.",
+  "conceptTags": [
+    "angles",
+    "right triangle",
+    "height",
+    "tangent",
+    "measurement"
+  ],
+  "measurement": "ClinometerMeasurement",
+  "arScene": "kit-graph",
+  "inputs": [
+    "rotation",
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "angleDeg",
+      "label": "Angle to the top",
+      "unit": "degrees",
+      "decimals": 1
+    },
+    {
+      "key": "distanceM",
+      "label": "Distance from the object",
+      "unit": "m",
+      "decimals": 1
+    },
+    {
+      "key": "eyeHeightM",
+      "label": "Height of the phone from the ground",
+      "unit": "m",
+      "decimals": 2
+    },
+    {
+      "key": "heightM",
+      "label": "Height of the object",
+      "unit": "m",
+      "decimals": 1
+    }
+  ],
+  "goals": [
+    "See a tall object and the ground as a right triangle",
+    "Use the tangent idea: height above the phone = distance x tan(angle)",
+    "Measure the angle with the phone's tilt sensor and the distance by pacing it out",
+    "Add the phone's height from the ground to get the object's height"
+  ],
+  "measurements": "The phone's rotation sensor gives the tilt angle when pointed at the top of the object. The student types the distance in metres and the height of the phone from the ground. Result: heightM = distanceM x tan(angleDeg) + eyeHeightM.",
+  "notes": "Use sin(), cos(), tan() in degrees in calc expressions. Typical numbers: distance 10 m, angle 30 degrees, phone height 1.5 m."
+}

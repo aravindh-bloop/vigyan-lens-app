@@ -1,0 +1,45 @@
+{
+  "id": "chem-limewater",
+  "version": 1,
+  "subject": "chemistry",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Lime Water Lab: Catching Carbon Dioxide",
+  "summary": "A virtual lab: blow into lime water and watch it turn milky, which shows carbon dioxide.",
+  "conceptTags": [
+    "carbon dioxide",
+    "lime water",
+    "chemical reaction",
+    "gas test",
+    "limestone"
+  ],
+  "arScene": "kit-particles",
+  "inputs": [
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "breathsCount",
+      "label": "Breaths blown into the water",
+      "unit": "",
+      "decimals": 0
+    },
+    {
+      "key": "milkyAfter",
+      "label": "Breaths before it turned milky",
+      "unit": "",
+      "decimals": 0
+    }
+  ],
+  "goals": [
+    "Know that lime water turns milky when carbon dioxide passes through it",
+    "Know the reaction: calcium hydroxide + carbon dioxide gives calcium carbonate + water (write it as a chemical equation)",
+    "See the particle view: tiny white solid specks of calcium carbonate form",
+    "Know why this is the standard test for carbon dioxide, and that our breath contains it"
+  ],
+  "measurements": "Fully virtual, no sensor. The student taps to blow breaths into a virtual test tube of lime water. The app counts the breaths and records after how many the water first turned milky. Results: breathsCount, milkyAfter.",
+  "notes": "Fully virtual lab: do not ask the student to handle chemicals. Safety is required: lime water is a mild irritant and must not be tasted. Worked examples can be about counting atoms to balance the equation (use qualitative: true) or simple mass ratios with calc."
+}

@@ -1,0 +1,54 @@
+{
+  "id": "bio-pulse",
+  "version": 1,
+  "subject": "biology",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Pulse Lab: Your Heartbeat",
+  "summary": "Find your resting pulse with the phone camera and see how exercise changes it.",
+  "conceptTags": [
+    "heart",
+    "pulse",
+    "heartbeat",
+    "circulation",
+    "exercise"
+  ],
+  "measurement": "PulseMeasurement",
+  "arScene": "kit-diagram",
+  "inputs": [
+    "camera",
+    "torch",
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "restingBpm",
+      "label": "Resting pulse",
+      "unit": "beats/min",
+      "decimals": 0
+    },
+    {
+      "key": "afterBpm",
+      "label": "Pulse after exercise",
+      "unit": "beats/min",
+      "decimals": 0
+    },
+    {
+      "key": "changeBpm",
+      "label": "Change in pulse",
+      "unit": "beats/min",
+      "decimals": 0
+    }
+  ],
+  "goals": [
+    "Know what the pulse is and what makes it",
+    "Measure a resting pulse by placing a fingertip on the camera",
+    "See that exercise raises the pulse and rest brings it down",
+    "Know a normal resting pulse range for a child of this age (about 70 to 100 beats per minute)"
+  ],
+  "measurements": "The phone camera and torch read the colour change in a fingertip to count beats for 30 seconds, twice: at rest and after 1 minute of jumping on the spot. Results: restingBpm, afterBpm, changeBpm.",
+  "notes": "Do not give medical advice. This is not a medical test. Formulas and worked examples are optional for this lesson (a simple 'beats in 30 s x 2' rule is enough)."
+}

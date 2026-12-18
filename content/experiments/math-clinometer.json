@@ -1,0 +1,436 @@
+{
+  "id": "math-clinometer",
+  "version": 1,
+  "subject": "maths",
+  "classLevel": [
+    6,
+    7
+  ],
+  "title": "Clinometer: How Tall Is It?",
+  "summary": "Measure the height of a tree or wall with your phone and a right-angled triangle.",
+  "conceptTags": [
+    "angles",
+    "right triangle",
+    "height",
+    "tangent",
+    "measurement"
+  ],
+  "measurement": "ClinometerMeasurement",
+  "arScene": "kit-graph",
+  "inputs": [
+    "rotation",
+    "touch"
+  ],
+  "offlineReady": true,
+  "results": [
+    {
+      "key": "angleDeg",
+      "label": "Angle to the top",
+      "unit": "degrees",
+      "decimals": 1
+    },
+    {
+      "key": "distanceM",
+      "label": "Distance from the object",
+      "unit": "m",
+      "decimals": 1
+    },
+    {
+      "key": "eyeHeightM",
+      "label": "Height of the phone from the ground",
+      "unit": "m",
+      "decimals": 2
+    },
+    {
+      "key": "heightM",
+      "label": "Height of the object",
+      "unit": "m",
+      "decimals": 1
+    }
+  ],
+  "phases": [
+    {
+      "kind": "hook",
+      "tutor": "Have you ever wondered how tall a tree is without climbing it? We can use a simple tool called a clinometer to find out."
+    },
+    {
+      "kind": "predict",
+      "tutor": "If you stand 10 m away from a tree and look up at a 30 degree angle, how tall do you think it is?",
+      "choices": [
+        "About 5 m",
+        "About 7 m",
+        "About 10 m"
+      ],
+      "predictionId": "tree_height_guess"
+    },
+    {
+      "kind": "setup",
+      "tutor": "Find a tall object like a tree or a wall. Stand at a distance where you can see the top clearly.",
+      "steps": [
+        "Hold your phone steady.",
+        "Measure your distance from the object in metres.",
+        "Measure how high your phone is from the ground."
+      ]
+    },
+    {
+      "kind": "measure",
+      "tutor": "Point your phone at the top of the object. The app will record the {angleDeg}.",
+      "sensor": "rotation"
+    },
+    {
+      "kind": "visualize",
+      "tutor": "Imagine a triangle connecting your eyes, the top of the tree, and a point level with your eyes."
+    },
+    {
+      "kind": "analyze",
+      "tutor": "We use the tangent rule. The height above your phone is {distanceM} multiplied by the tangent of {angleDeg}."
+    },
+    {
+      "kind": "compare",
+      "tutor": "Now add your {eyeHeightM} to the result. This gives the total {heightM} of the object."
+    },
+    {
+      "kind": "apply",
+      "tutor": "Try this on a different object. Make sure to measure your distance carefully.",
+      "steps": [
+        "Walk 10 m away from a wall.",
+        "Hold the phone at 1.5 m high.",
+        "Measure the angle to the top."
+      ]
+    },
+    {
+      "kind": "quiz_record",
+      "tutor": "Great job! Let us test what you learned about measuring heights."
+    }
+  ],
+  "quiz": [
+    {
+      "q": "What shape do the tree, ground, and line of sight form?",
+      "options": [
+        "Circle",
+        "Right triangle",
+        "Square"
+      ],
+      "answer": 1,
+      "explain": "The ground and tree meet at 90 degrees. This makes a right triangle."
+    },
+    {
+      "q": "If the angle is 30 degrees and distance is 10 m, what is the height above the phone?",
+      "options": [
+        "5.77 m",
+        "10 m",
+        "1.73 m"
+      ],
+      "answer": 0,
+      "explain": "Tangent of 30 degrees is 0.577. 10 m times 0.577 is 5.77 m."
+    },
+    {
+      "q": "Why do we add the phone height to the result?",
+      "options": [
+        "To make it bigger",
+        "The phone is above the ground",
+        "To fix the angle"
+      ],
+      "answer": 1,
+      "explain": "The triangle starts at the phone. We add the phone height to get total height."
+    },
+    {
+      "q": "What does the tangent function relate?",
+      "options": [
+        "Angle and distance",
+        "Opposite side and adjacent side",
+        "Height and width"
+      ],
+      "answer": 1,
+      "explain": "Tangent equals the opposite side divided by the adjacent side."
+    }
+  ],
+  "concepts": [
+    {
+      "id": "right_triangle",
+      "title": "The Right Triangle",
+      "simple_explanation": "A right triangle has one angle of 90 degrees. It forms the shape of a corner.",
+      "analogy": "The corner of a square piece of paper is a right angle.",
+      "diagram_hint": "Show a triangle with a square symbol in one corner.",
+      "key_terms": [
+        "Right angle",
+        "Triangle"
+      ]
+    },
+    {
+      "id": "tangent_concept",
+      "title": "Understanding Tangent",
+      "simple_explanation": "Tangent is a math rule for triangles. It links the angle to the side lengths.",
+      "analogy": "Like a ramp, the steeper the angle, the higher the end point.",
+      "diagram_hint": "Draw a ramp with a steep angle and a shallow angle.",
+      "key_terms": [
+        "Tangent",
+        "Angle"
+      ]
+    },
+    {
+      "id": "clinometer_tool",
+      "title": "Using a Clinometer",
+      "simple_explanation": "A clinometer measures the tilt of an object. It uses your phone's internal sensors.",
+      "analogy": "It works like a spirit level used by builders to check flat surfaces.",
+      "diagram_hint": "Show a phone tilting to point at the top of a tree.",
+      "key_terms": [
+        "Clinometer",
+        "Sensor"
+      ]
+    },
+    {
+      "id": "calculating_height",
+      "title": "Finding Total Height",
+      "simple_explanation": "We calculate the height above eye level. Then we add the phone height.",
+      "analogy": "Like stacking two blocks to reach a high shelf.",
+      "diagram_hint": "Show a line from the eye to the top, plus the distance to the ground.",
+      "key_terms": [
+        "Height",
+        "Distance"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Object Height",
+      "expression": "H = D * tan(A) + E",
+      "display": "Total Height = (Distance * tan(Angle)) + Eye Height",
+      "symbols": [
+        {
+          "symbol": "H",
+          "meaning": "Total height of object",
+          "unit": "m"
+        },
+        {
+          "symbol": "D",
+          "meaning": "Distance from object",
+          "unit": "m"
+        },
+        {
+          "symbol": "A",
+          "meaning": "Angle to the top",
+          "unit": "degrees"
+        },
+        {
+          "symbol": "E",
+          "meaning": "Height of phone",
+          "unit": "m"
+        }
+      ],
+      "derivation_or_origin": "Ancient surveyors used shadows and triangles to measure tall towers.",
+      "when_it_applies": "Use this when you can see the top of a tall object.",
+      "limits": "It fails if the ground is not flat or the object leans."
+    }
+  ],
+  "worked_examples": [
+    {
+      "problem": "Find the height of a tree if the distance is 10.0 m, the angle is 30.0 degrees, and the phone height is 1.50 m.",
+      "steps": [
+        "Multiply the distance 10.0 m by the tangent of 30.0 degrees.",
+        "Add the phone height 1.50 m to the result."
+      ],
+      "answer": "The tree height is 7.3 m.",
+      "unit": "m",
+      "calc": {
+        "expression": "10.0 * tan(30.0) + 1.50",
+        "expect": 7.2735,
+        "tolerancePct": 1
+      }
+    },
+    {
+      "problem": "A wall is 15.0 m away. The angle is 45.0 degrees. The phone is 1.20 m high.",
+      "steps": [
+        "Multiply the distance 15.0 m by the tangent of 45.0 degrees.",
+        "Add the phone height 1.20 m to the result."
+      ],
+      "answer": "The wall height is 16.2 m.",
+      "unit": "m",
+      "calc": {
+        "expression": "15.0 * tan(45.0) + 1.20",
+        "expect": 16.2,
+        "tolerancePct": 1
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "wrong_idea": "The height is just the distance times the angle.",
+      "why_students_think_it": "It looks like a simple multiplication problem.",
+      "why_wrong": "You must use the tangent function to relate angles to sides.",
+      "quick_test": "Calculate 10 times 30. Is that the same as 10 times tan(30)?"
+    },
+    {
+      "wrong_idea": "I can measure the height from the ground directly.",
+      "why_students_think_it": "The object starts at the ground level.",
+      "why_wrong": "The clinometer measures from your eye level, not the ground.",
+      "quick_test": "Did you add your eye height to the calculated result?"
+    },
+    {
+      "wrong_idea": "The distance does not matter for the height.",
+      "why_students_think_it": "The object stays the same size regardless of where I stand.",
+      "why_wrong": "The angle changes as you move closer or further away.",
+      "quick_test": "Stand at 5 m and 10 m. Is the angle the same?"
+    }
+  ],
+  "real_life": [
+    {
+      "where": "Tall flagpoles in a school field",
+      "how_it_connects": "You can find the pole height without climbing it."
+    },
+    {
+      "where": "Street lamps on a dark road",
+      "how_it_connects": "The lamp height relates to the light spread on the ground."
+    },
+    {
+      "where": "Towers seen from a park",
+      "how_it_connects": "You use the angle to the top to calculate the tower height."
+    }
+  ],
+  "practice": [
+    {
+      "difficulty": "easy",
+      "question": "What shape do you form between the ground, the object, and you?",
+      "hint": "Think of a shape with one 90-degree corner.",
+      "answer": "A right triangle.",
+      "explanation": "The ground and the vertical object meet at a 90-degree angle."
+    },
+    {
+      "difficulty": "easy",
+      "question": "Which tool measures the tilt angle of the phone?",
+      "hint": "It is a sensor inside your phone.",
+      "answer": "The tilt sensor.",
+      "explanation": "The tilt sensor detects how much the phone is angled upwards."
+    },
+    {
+      "difficulty": "easy",
+      "question": "If the angle is 0 degrees, what does that mean?",
+      "hint": "Think about looking straight ahead.",
+      "answer": "You are looking perfectly horizontal.",
+      "explanation": "An angle of 0 degrees means your phone is not tilted up."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Why must you add your eye height to the calculated height?",
+      "hint": "The triangle starts from your eye level, not the ground.",
+      "answer": "To include the distance from the ground to your phone.",
+      "explanation": "The triangle calculation only gives height above your phone level."
+    },
+    {
+      "difficulty": "medium",
+      "question": "If distance is 10.0 m and angle is 45.0 degrees, what is tan(45)?",
+      "hint": "Use a calculator to find the tangent of 45 degrees.",
+      "answer": "1.0",
+      "explanation": "The tangent of 45 degrees is exactly 1.0."
+    },
+    {
+      "difficulty": "medium",
+      "question": "If distance is 5.0 m and angle is 0 degrees, what is the height?",
+      "hint": "If the angle is 0, the tangent part becomes zero.",
+      "answer": "The height is equal to your eye height.",
+      "explanation": "Since tan(0) is 0, the calculation is 5.0 m * 0 + eyeHeightM."
+    },
+    {
+      "difficulty": "hard",
+      "question": "Calculate height if distance is 20.0 m, angle is 30.0 degrees, eye height 1.5 m.",
+      "hint": "Use the formula: 20.0 * tan(30) + 1.5.",
+      "answer": "13.0 m",
+      "explanation": "20.0 * 0.577 is 11.54, plus 1.5 equals 13.04, rounded to 13.0 m."
+    },
+    {
+      "difficulty": "hard",
+      "question": "Does moving closer to the object change the calculated height?",
+      "hint": "Think about how the angle changes as you move.",
+      "answer": "No, the object height remains the same.",
+      "explanation": "As you move closer, the angle increases to keep the height constant."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "right_triangle",
+      "meaning": "A triangle with one 90-degree corner."
+    },
+    {
+      "term": "tangent",
+      "meaning": "A ratio of the opposite side to the adjacent side."
+    },
+    {
+      "term": "clinometer",
+      "meaning": "A tool that measures the angle of tilt."
+    },
+    {
+      "term": "angle",
+      "meaning": "The space between two lines meeting at a point."
+    },
+    {
+      "term": "eye_height",
+      "meaning": "The distance from the ground to the phone."
+    },
+    {
+      "term": "tilt_sensor",
+      "meaning": "A phone part that detects changes in angle."
+    },
+    {
+      "term": "vertical",
+      "meaning": "Standing straight up, like a wall."
+    },
+    {
+      "term": "horizontal",
+      "meaning": "Lying flat, like the ground."
+    },
+    {
+      "term": "degrees",
+      "meaning": "The unit used to measure angles."
+    },
+    {
+      "term": "metres",
+      "meaning": "The unit used to measure distance."
+    },
+    {
+      "term": "opposite_side",
+      "meaning": "The side across from the angle."
+    },
+    {
+      "term": "adjacent_side",
+      "meaning": "The side next to the angle."
+    },
+    {
+      "term": "Right angle",
+      "meaning": "An angle that measures exactly 90 degrees."
+    },
+    {
+      "term": "Triangle",
+      "meaning": "A shape with three straight sides and three corners."
+    },
+    {
+      "term": "Sensor",
+      "meaning": "A part of your phone that detects movement or tilt."
+    },
+    {
+      "term": "Height",
+      "meaning": "The measurement of how tall an object is from bottom to top."
+    },
+    {
+      "term": "Distance",
+      "meaning": "The amount of space between two points."
+    }
+  ],
+  "takeaways": [
+    "A right triangle forms between you, the ground, and the tall object.",
+    "The tangent function links the angle to the height of the object.",
+    "A clinometer uses a tilt sensor to measure the angle to the top.",
+    "Add your eye height to the calculated height for the final result.",
+    "You must measure the horizontal distance from the object accurately."
+  ],
+  "safety": [
+    "Watch your step while walking to measure distance.",
+    "Do not stand in the road to measure objects.",
+    "Be careful of low branches or overhead wires.",
+    "Hold your phone firmly so it does not drop."
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": ""
+  }
+}

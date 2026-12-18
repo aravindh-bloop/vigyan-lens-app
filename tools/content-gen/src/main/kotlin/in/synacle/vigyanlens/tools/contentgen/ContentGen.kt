@@ -45,11 +45,14 @@ fun extractJson(reply: String): JsonObject? {
 }
 
 class Generator(private val model: TextModel, private val schema: JsonSchemaLite, private val templates: File, private val log: (String) -> Unit = {}) {
+  private var skeleton: JsonObject = JsonObject(emptyMap())
+
   /** Builds the draft experiment for [brief]; [only] limits which sections are (re)generated on top of [base]. */
   suspend fun generate(brief: JsonObject, base: JsonObject? = null, only: Set<String>? = null): Result {
     val subject = brief.str("subject") ?: error("brief needs a subject")
     val template = Json.parseToJsonElement(File(templates, "$subject.json").readText()).jsonObject
     val sections = template["sections"]!!.jsonObject
+    skeleton = template["skeleton"] as? JsonObject ?: JsonObject(emptyMap())
     val doc = LinkedHashMap<String, JsonElement>(base.orEmpty())
     // 1. fixed fields come from the brief verbatim (measurement and AR ids are never invented)
     for (k in BRIEF_FIELDS) brief[k]?.let { doc[k] = it }
@@ -60,13 +63,20 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
       fill(doc, name, sectionPrompt(brief, name, sections[name]!!.jsonObject, doc), 2200, listOf(name))
     }
     doc["review"] = buildJsonObject { put("status", JsonPrimitive("draft")); put("reviewer", JsonPrimitive("")); put("date", JsonPrimitive("")) }
-    // 3. validate; regenerate only the failing sections, once
+    // 3. validate; first complete the glossary for key terms it lacks (one targeted call), then regenerate failing sections once
     var problems = validate(doc, brief)
-    val failing = problems.mapNotNull { sectionOf(it.path) }.filter { it in SECTION_ORDER || it == "phases" || it == "quiz" }.toSet()
+    val missing = problems.filter { it.message.endsWith("is not defined in glossary") }.mapNotNull { Regex("\"([^\"]+)\"").find(it.message)?.groupValues?.get(1) }.distinct()
+    if (missing.isNotEmpty() && (only == null || "glossary" in only || "core" in only)) {
+      log("glossary: defining ${missing.size} missing key term(s)")
+      val extra = extractJson(model.complete(SYSTEM, "Experiment brief:\n$brief\n\nWrite the object {\"glossary\": [{\"term\": \"...\", \"meaning\": \"...\"}]} defining EXACTLY these terms, one short sentence each, in simple words: ${missing.joinToString("; ")}", 1500))?.get("glossary") as? JsonArray
+      if (extra != null) doc["glossary"] = JsonArray((doc["glossary"] as? JsonArray ?: JsonArray(emptyList())) + extra)
+      problems = validate(doc, brief)
+    }
+    val failing = problems.mapNotNull { targetSection(it) }.filter { it in SECTION_ORDER || it == "phases" || it == "quiz" }.toSet()
     if (failing.isNotEmpty()) {
       log("retry once for: ${failing.joinToString()}")
       for (name in failing) {
-        val msgs = problems.filter { sectionOf(it.path) == name }.joinToString("\n") { "- ${it.path}: ${it.message}" }
+        val msgs = problems.filter { targetSection(it) == name }.joinToString("\n") { "- ${it.path}: ${it.message}" }
         if (name in SECTION_ORDER) fill(doc, name, sectionPrompt(brief, name, sections[name]?.jsonObject ?: JsonObject(emptyMap()), doc) + "\n\nYour previous answer had these problems, fix them:\n$msgs", 2200, listOf(name))
         else fill(doc, "core", corePrompt(brief) + "\n\nYour previous answer had these problems, fix them:\n$msgs", 3500, listOf(name))
       }
@@ -104,7 +114,7 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
     val range = "${rule["min"]} to ${rule["max"]} items"
     val context = doc.filterKeys { it in SECTION_ORDER }.mapValues { summarise(it.value) }
     return "Experiment brief:\n$brief\n\nAlready written (stay consistent with it): $context\n\n" +
-      "Write the object {\"$name\": [...]} with $range.\nGuidance: ${rule["guidance"]?.jsonPrimitive?.contentOrNull}\n" +
+      "Write the object {\"$name\": [...]} with $range. Every item must have EXACTLY these keys (no others, none renamed; ids are lowercase_with_underscores; text values are non-empty, answers are under 80 characters): ${(skeleton[name] as? JsonArray)?.firstOrNull() ?: "{}"}\nGuidance: ${rule["guidance"]?.jsonPrimitive?.contentOrNull}\n" +
       (if (name == "worked_examples") "Each example must carry calc {expression, expect, tolerancePct}: expression uses only numbers, + - * / ^, brackets, sqrt(), pi and sin()/cos()/tan() that take DEGREES; expect is the value it gives; the answer text must contain that number. Use g = 9.8 only if the brief says so.\n" else "") +
       (if (name == "formulas") "expression is ASCII (pi, sqrt, ^); every symbol in it must be listed in symbols with meaning and unit, and every listed symbol must be used. For a chemical equation set \"kind\": \"chemical\" and list the reacting substances in symbols.\n" else "") +
       (if (name == "practice") "Mix easy, medium and hard. Medium and hard need a hint.\n" else "") +
@@ -118,6 +128,9 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
     val BRIEF_FIELDS = listOf("id", "version", "subject", "classLevel", "title", "summary", "conceptTags", "assetPack", "measurement", "arScene", "inputs", "offlineReady", "results", "sceneKeys", "params")
 
     /** "$.practice[2].hint" -> "practice". */
+    /** The section to regenerate for a problem: a key term missing from the glossary is the glossary's job, not the concept's. */
+    fun targetSection(v: SchemaViolation): String? = if (v.message.endsWith("is not defined in glossary")) "glossary" else sectionOf(v.path)
+
     fun sectionOf(path: String): String? = path.removePrefix("$.").takeIf { it != path }?.substringBefore('[')?.substringBefore('.')
   }
 }
@@ -172,11 +185,17 @@ fun main(args: Array<String>) {
   }
   val schema = JsonSchemaLite(File(root, "content/schemas/experiment.schema.json").readText())
   val out = File(root, "content/experiments/$id.json")
-  val base = if (only != null && out.exists()) Json.parseToJsonElement(out.readText()).jsonObject else null
+  val invalid = File(root, "content/review/$id.invalid.json")
+  val baseFile = if (out.exists()) out else invalid
+  val base = if (only != null && baseFile.exists()) Json.parseToJsonElement(baseFile.readText()).jsonObject else null
   val gen = Generator(model, schema, File(root, "content/templates")) { println("  $it") }
   val result = runBlocking { gen.generate(brief, base, only) }
-  out.writeText(PRETTY.encodeToString(JsonObject.serializer(), result.spec) + "\n")
-  println("wrote ${out.relativeTo(root)} (${out.length() / 1024} KB), ${result.problems.size} validator problem(s)")
+  // A draft that still fails validation never goes into content/experiments (it would break CI); it is kept for a human to fix.
+  val target = if (result.problems.isEmpty()) out else invalid
+  if (result.problems.isEmpty()) invalid.delete()
+  File(root, "content/review").mkdirs()
+  target.writeText(PRETTY.encodeToString(JsonObject.serializer(), result.spec) + "\n")
+  println("wrote ${target.relativeTo(root)} (${target.length() / 1024} KB), ${result.problems.size} validator problem(s)")
   result.problems.forEach { println("  ${it.path}: ${it.message}") }
   if ("--no-check" !in args) {
     val review = runBlocking { selfCheck(model, result.spec, result.problems) }
