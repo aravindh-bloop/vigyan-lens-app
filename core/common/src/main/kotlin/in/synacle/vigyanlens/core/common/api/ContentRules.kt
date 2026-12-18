@@ -27,10 +27,10 @@ object ContentRules {
   private val PLACEHOLDER = Regex("\\{([A-Za-z][A-Za-z0-9_]*)\\}")
 
   /** Schema + rules for an experiment spec. [fileName] (without .json) must equal the id when given. */
-  fun validateExperiment(schema: JsonSchemaLite, json: String, fileName: String? = null): List<SchemaViolation> {
+  fun validateExperiment(schema: JsonSchemaLite, json: String, fileName: String? = null, strict: Boolean = false): List<SchemaViolation> {
     val element = parse(json) ?: return listOf(SchemaViolation("$", "is not valid JSON"))
     val shape = schema.validate(element)
-    return if (shape.isNotEmpty()) shape else experimentRules(element.asObject(), fileName)
+    return if (shape.isNotEmpty()) shape else experimentRules(element.asObject(), fileName, strict)
   }
 
   /** Schema + rules for a Show & Learn pack. */
@@ -40,8 +40,10 @@ object ContentRules {
     return if (shape.isNotEmpty()) shape else packRules(element.asObject(), fileName)
   }
 
-  fun experimentRules(spec: JsonObject, fileName: String? = null): List<SchemaViolation> {
+  /** [strict]: also require the teaching sections of the subject's template (shipped content; the app loads leniently). */
+  fun experimentRules(spec: JsonObject, fileName: String? = null, strict: Boolean = false): List<SchemaViolation> {
     val out = ArrayList<SchemaViolation>()
+    out += TeachingRules.check(spec, strict)
     val id = spec.str("id")
     if (fileName != null && id != null && id != fileName) out += SchemaViolation("$.id", "must match the file name \"$fileName.json\"")
     val subject = spec.str("subject")
