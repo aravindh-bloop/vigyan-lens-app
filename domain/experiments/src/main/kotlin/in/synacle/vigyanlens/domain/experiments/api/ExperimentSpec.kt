@@ -18,6 +18,8 @@ data class ExperimentSpec(
   val subject: Subject,
   val classLevel: List<Int>,
   val title: String,
+  /** One sentence: what the student will find out. */
+  val summary: String,
   val conceptTags: List<String>,
   /** e.g. "pack-phys-pendulum@1"; null for planned lessons that use generic AR kit scenes. */
   val assetPack: String? = null,
@@ -27,15 +29,21 @@ data class ExperimentSpec(
   val arScene: String,
   val inputs: List<InputKind>,
   val offlineReady: Boolean,
+  /** Values the Measurement computes; text uses them as `{key}` placeholders. */
+  val results: List<ResultSpec> = emptyList(),
   /** Exactly 9, in [PhaseKind] order. */
   val phases: List<Phase>,
   /** 3-5 questions. */
   val quiz: List<QuizItem>,
   /** Every SceneState key this experiment emits, documented for the WORLD side. */
   val sceneKeys: List<SceneKeySpec> = emptyList(),
-  /** Real-world quantities used by the measurement, e.g. lengths to try (cm). */
+  /** Numbers the Measurement reads (thresholds, rates); code owns their meaning. */
   val params: Map<String, JsonElement> = emptyMap(),
 )
+
+/** One computed value: `{key}` in text, a row in the lab record, an exact number for the tutor. */
+@Serializable
+data class ResultSpec(val key: String, val label: String, val unit: String, val decimals: Int)
 
 @Serializable
 enum class Subject {
@@ -53,6 +61,7 @@ enum class InputKind {
   @SerialName("magnetometer") MAGNETOMETER,
   @SerialName("mic") MIC,
   @SerialName("camera") CAMERA,
+  @SerialName("torch") TORCH,
   @SerialName("hands") HANDS,
   @SerialName("touch") TOUCH,
 }
@@ -85,13 +94,15 @@ data class Phase(
   val kind: PhaseKind,
   /**
    * Pre-written tutor line. May contain `{placeholders}` that code fills from the measured result
-   * (e.g. "{period_s}"); the LLM never computes these numbers.
+   * (e.g. "{period}", a key of [ExperimentSpec.results]); the LLM never computes these numbers.
    */
   val tutor: String,
   /** Extra pre-written lines (hints, step instructions) shown in order. */
   val steps: List<String> = emptyList(),
   /** Answer choices (PREDICT, and optional choices elsewhere). */
   val choices: List<String> = emptyList(),
+  /** PREDICT: the question id the Measurement uses to find the correct choice. */
+  val predictionId: String? = null,
   /** Initial SceneState values for this phase, merged over the previous phase's state. */
   val arState: Map<String, JsonPrimitive> = emptyMap(),
   /** Sensor used in this phase (MEASURE). */
@@ -100,6 +111,8 @@ data class Phase(
   val qualityGates: List<String> = emptyList(),
   /** True when the tutor may personalise this line with the student's numbers. */
   val personalize: Boolean = false,
+  /** Pre-written explanations by outcome ("correct", "incorrect", ..., always "default"). */
+  val explanations: Map<String, String> = emptyMap(),
 )
 
 @Serializable
@@ -108,7 +121,8 @@ data class QuizItem(
   val options: List<String>,
   /** Index into [options]. */
   val answer: Int,
-  val explain: String? = null,
+  /** Why the right answer is right. */
+  val explain: String,
 )
 
 @Serializable

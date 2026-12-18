@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "vigyanlens/showlearn-pack.schema.json",
+  "title": "Show & Learn pack: a pre-made, checked lesson for one common object",
+  "description": "Opens instantly and offline when the classifier recognises the object (MASTER 'Show & Learn'). Same bounds as the live AI results (showlearn-parts / showlearn-details) so one renderer draws both. Rules the schema cannot express (unique names, box corners, quiz answers in range) are checked by tools/validate-content. See docs/CONTENT_GUIDE.md.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "version", "object", "aliases", "classLevel", "summary", "parts", "xray", "steps", "links", "quiz"],
+  "properties": {
+    "id": {
+      "description": "Unique id, also the file name, e.g. \"ceiling-fan\".",
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]{2,40}$"
+    },
+    "version": {
+      "description": "Content version; increase it whenever the file changes after release.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "object": {
+      "description": "The object's everyday name, shown as the title, e.g. \"Ceiling fan\".",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 40
+    },
+    "aliases": {
+      "description": "Lower-case names the on-device classifier may return for this object; any match opens this pack.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 10,
+      "items": { "type": "string", "pattern": "^[a-z][a-z0-9 -]{1,40}$" }
+    },
+    "classLevel": {
+      "description": "Classes this suits (6, 7 and/or 8).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 3,
+      "items": { "type": "integer", "minimum": 6, "maximum": 8 }
+    },
+    "summary": {
+      "description": "One sentence: what the object does and the main science idea.",
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 160
+    },
+    "parts": {
+      "description": "Up to 8 visible parts, labelled on the camera view.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["name", "role"],
+        "properties": {
+          "name": { "description": "Part name, e.g. \"Blade\".", "type": "string", "minLength": 1, "maxLength": 30 },
+          "role": { "description": "What the part does, one short line.", "type": "string", "minLength": 1, "maxLength": 80 },
+          "box": {
+            "description": "Optional rough position on a typical view of the object, normalised [x0, y0, x1, y1] (0..1, x0 < x1, y0 < y1). Used only until live detection places the label.",
+            "type": "array",
+            "minItems": 4,
+            "maxItems": 4,
+            "items": { "type": "number", "minimum": 0, "maximum": 1 }
+          }
+        }
+      }
+    },
+    "xray": {
+      "description": "The object's insides as up to 12 simple shapes in a -1..1 box around the object, drawn by the AR kit. Bounded so a bad file can never break or slow the renderer.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 12,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "label", "shape", "pos", "size"],
+        "properties": {
+          "id": { "description": "Unique shape id, snake_case.", "type": "string", "pattern": "^[a-z][a-z0-9_]{0,23}$" },
+          "label": { "description": "Label shown on the shape.", "type": "string", "minLength": 1, "maxLength": 30 },
+          "shape": { "description": "Primitive to draw.", "enum": ["box", "cylinder", "sphere", "cone", "torus", "capsule"] },
+          "pos": { "description": "Centre [x, y, z], each -1..1 (y is up).", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": -1, "maximum": 1 } },
+          "size": { "description": "Size [x, y, z], each 0.01..2.", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "number", "minimum": 0.01, "maximum": 2 } },
+          "color": { "description": "Optional colour #RRGGBB.", "type": "string", "pattern": "^#[0-9A-Fa-f]{6}$" },
+          "motion": { "description": "Animation in the how-it-works view.", "enum": ["none", "spin", "oscillate", "slide", "pulse"] },
+          "axis": { "description": "Axis for spin/oscillate/slide; required when motion is not none.", "enum": ["x", "y", "z"] }
+        }
+      }
+    },
+    "steps": {
+      "description": "How it works, in 3-5 short steps, in order.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 5,
+      "items": { "type": "string", "minLength": 1, "maxLength": 120 }
+    },
+    "links": {
+      "description": "Where the object touches school subjects (up to 4), each with an optional experiment to open.",
+      "type": "array",
+      "maxItems": 4,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["subject", "idea"],
+        "properties": {
+          "subject": { "description": "School subject.", "enum": ["physics", "chemistry", "biology", "maths"] },
+          "idea": { "description": "The idea in one short line.", "type": "string", "minLength": 1, "maxLength": 80 },
+          "experimentId": { "description": "Optional id of an experiment in content/experiments to start from here.", "type": "string", "pattern": "^(phys|chem|bio|math)-[a-z0-9-]{2,40}$" }
+        }
+      }
+    },
+    "quiz": {
+      "description": "3 questions with 3 options each.",
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["q", "options", "answer", "explain"],
+        "properties": {
+          "q": { "description": "The question.", "type": "string", "minLength": 5, "maxLength": 120 },
+          "options": { "description": "Exactly 3 answers.", "type": "array", "minItems": 3, "maxItems": 3, "items": { "type": "string", "minLength": 1, "maxLength": 60 } },
+          "answer": { "description": "Index of the right option (0, 1 or 2).", "type": "integer", "minimum": 0, "maximum": 2 },
+          "explain": { "description": "Why the right answer is right.", "type": "string", "minLength": 5, "maxLength": 200 }
+        }
+      }
+    }
+  }
+}

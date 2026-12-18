@@ -2,7 +2,6 @@ package `in`.synacle.vigyanlens.domain.experiments.api
 
 import kotlinx.serialization.json.Json
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
 import org.junit.Test
 
@@ -34,5 +33,22 @@ class ContractsTest {
   fun phaseKindUsesSnakeCaseNames() {
     assertEquals("\"quiz_record\"", json.encodeToString(PhaseKind.serializer(), PhaseKind.QUIZ_RECORD))
     assertEquals(9, PhaseKind.entries.size)
+  }
+
+  @Test
+  fun shippedSpecsDecodeIntoTheKotlinModel() {
+    var root = java.io.File("").absoluteFile
+    while (!java.io.File(root, "content/experiments").isDirectory) root = root.parentFile
+    val files = java.io.File(root, "content/experiments").listFiles { f -> f.extension == "json" }.orEmpty()
+    assertEquals(true, files.isNotEmpty())
+    for (f in files) {
+      val spec = json.decodeFromString(ExperimentSpec.serializer(), f.readText())
+      assertEquals(f.nameWithoutExtension, spec.id)
+      assertEquals(PhaseKind.entries.toList(), spec.phases.map { it.kind })
+    }
+    val pendulum = json.decodeFromString(ExperimentSpec.serializer(), java.io.File(root, "content/experiments/phys-pendulum.json").readText())
+    assertEquals("length_x4", pendulum.phases[1].predictionId)
+    assertEquals(setOf("correct", "incorrect", "default"), pendulum.phases[6].explanations.keys)
+    assertEquals("period", pendulum.results[1].key)
   }
 }

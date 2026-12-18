@@ -55,7 +55,7 @@ class JsonSchemaLiteTest {
     val s = schema("experiment.schema.json")
     val phase = """{"kind":"hook","tutor":"Hi"}"""
     val bad = """{"kind":"hook","tutor":{"en":"objects are no longer allowed"}}"""
-    fun wrap(p: String) = """{"id":"phys-demo","version":1,"subject":"physics","classLevel":[6],"title":"T","conceptTags":["ab"],"arScene":"kit-bench","inputs":["touch"],"offlineReady":true,"phases":[${List(9) { p }.joinToString(",")}],"quiz":[{"q":"q","options":["a","b"],"answer":0},{"q":"q","options":["a","b"],"answer":0},{"q":"q","options":["a","b"],"answer":1}]}"""
+    fun wrap(p: String) = """{"id":"phys-demo","version":1,"subject":"physics","classLevel":[6],"title":"Test","summary":"A minimal spec for schema tests.","conceptTags":["ab"],"arScene":"kit-bench","inputs":["touch"],"offlineReady":true,"results":[],"phases":[${List(9) { p }.joinToString(",")}],"quiz":[${List(3) { """{"q":"Which one?","options":["a","b"],"answer":0,"explain":"Because a."}""" }.joinToString(",")}]}"""
     assertEquals(emptyList<SchemaViolation>(), s.validate(wrap(phase)))
     assertTrue(s.validate(wrap(bad)).isNotEmpty())
   }
