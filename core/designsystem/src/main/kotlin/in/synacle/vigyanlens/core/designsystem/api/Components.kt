@@ -326,3 +326,68 @@ fun VlBottomSheet(
     }
   }
 }
+
+@Composable
+fun VlProgressBar(
+  progress: Float,
+  modifier: Modifier = Modifier,
+  height: Dp = 14.dp,
+  fill: Color = VlColors.Sun,
+  track: Color = VlColors.Paper,
+) {
+  val fraction = progress.coerceIn(0f, 1f)
+  Box(
+    modifier = modifier
+      .fillMaxWidth()
+      .height(height)
+      .clip(VlShapes.pill)
+      .background(track)
+      .border(VlStroke.control, VlColors.Ink, VlShapes.pill),
+  ) {
+    Box(
+      Modifier
+        .fillMaxWidth(fraction)
+        .height(height)
+        .clip(VlShapes.pill)
+        .background(fill),
+    )
+  }
+}
+
+@Composable
+fun VlBanner(
+  text: String,
+  modifier: Modifier = Modifier,
+  color: Color = VlColors.Coral,
+  icon: String = "!",
+  trailing: (@Composable () -> Unit)? = null,
+) {
+  Box(
+    modifier = modifier
+      .fillMaxWidth()
+      .vlHardShadow(offset = VlShadow.control, radius = 22.dp)
+      .clip(VlShapes.medium)
+      .background(color)
+      .border(VlStroke.control, VlColors.Ink, VlShapes.medium)
+      .padding(VlSpacing.md),
+  ) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(VlSpacing.sm)) {
+      Box(
+        Modifier
+          .size(VlSpacing.touch)
+          .clip(CircleShape)
+          .background(VlColors.Paper.copy(alpha = 0.7f)),
+        contentAlignment = Alignment.Center,
+      ) {
+        Text(icon, style = MaterialTheme.typography.titleMedium, color = VlColors.Ink)
+      }
+      Text(
+        text,
+        style = MaterialTheme.typography.bodyLarge,
+        color = VlColors.Ink,
+        modifier = Modifier.weight(1f),
+      )
+      trailing?.invoke()
+    }
+  }
+}
