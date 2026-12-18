@@ -28,9 +28,12 @@ Target device: iQOO 16 (flagship). Floor device: a 4 GB RAM mid-range Android ph
 | Jank | < 1% janky frames per Macrobenchmark run |
 | Main-thread long tasks | none > 16 ms during an experiment |
 | App RAM (PSS), no LLM loaded | ≤ 400 MB |
-| App RAM with LLM loaded | ≤ 1.6 GB |
-| On-device LLM time to first token | ≤ 600 ms (model already loaded) |
-| On-device LLM reply length | ≤ 60 tokens default, hard cap 120 |
+| App RAM with LLM loaded | HIGH ≤ 1.6 GB target; **MID ≤ 2.8 GB** (D-035) |
+| On-device LLM time to first token (model loaded) | **HIGH ≤ 1 s**; **MID ≤ 4 s, hidden by prefetch** (no screen ever waits on it); LOW: no on-device LLM (D-035) |
+| On-device LLM reply length | ≤ 60 tokens default, hard cap 120; **in-experiment tutor lines ≤ 40** |
+
+Reference devices: MID = Redmi Note 12 (SM6225, 5.5 GB, Android 15), measured in `docs/PERF.md`.
+HIGH = a flagship (iQOO), to be re-benchmarked before the finale.
 | Hand tracking inference | ≤ 20 ms per frame, run at ≤ 20 Hz |
 | Cloud call (tutor step) | first streamed token ≤ 1.2 s; total timeout 8 s |
 | Cloud call (vision / page scan) | first result ≤ 2 s; timeout 12 s |
@@ -110,8 +113,9 @@ A pull request that breaks a budget is not merged until fixed or the budget chan
 - Runtime: LiteRT / MediaPipe Tasks. Prefer **NPU** (vendor delegate) → **GPU** → **CPU (XNNPACK)**, chosen at first run by a quick benchmark and cached per device + model version.
 - Models are **int8 or int4 quantised** unless accuracy tests show a regression.
 - **Warm up** every model once after load (one dummy inference) on a background thread, before the student needs it.
-- Load a model when the student enters a screen that will need it within ~10 s (e.g. on the experiment intro), not at app start.
-- **Unload** models when their screen is gone for > 30 s, on `onTrimMemory(RUNNING_LOW+)`, or when thermal status ≥ SEVERE.
+- Load a model when the student enters a screen that will need it within ~10 s (e.g. **preload on the experiment intro**), not at app start.
+- **Keep the LLM loaded while any lab/tutor screen is open** (`TutorEngine.hold()` bound to the screen). **Unload** when the student leaves the lab screens (3 s grace after the last hold closes), on `onTrimMemory(RUNNING_LOW+)`, or when thermal status ≥ SEVERE — the last two even while a screen holds it. Other models: unload when their screen is gone for > 30 s (D-033).
+- **Never initialise the GPU backend** when available memory is below the model's GPU need (1.2 × file size + 512 MB; Android has no GPU-memory API and phone GPUs share RAM) (D-036).
 - Never run two large models' inference simultaneously. Hand tracking and the LLM may be loaded together only on devices with ≥ 8 GB RAM.
 - Run inference at the lowest useful rate: hands 15–20 Hz with interpolation for 60 fps rendering; classifier once per stable frame (when the camera stops moving), not continuously.
 - Smooth noisy outputs (One-Euro filter for landmarks) instead of increasing inference rate.
@@ -121,13 +125,13 @@ A pull request that breaks a budget is not merged until fixed or the budget chan
 - Model: ~1B parameters, int4, chosen by measured quality on our lesson eval set. Never ship a model we haven't measured on the target phone.
 - **Narrow jobs only**: phase narration, hints, explaining the student's measured numbers, short grounded Q&A. Page scanning, chapter planning and vision go to the cloud.
 - **Grounding**: every prompt includes the current experiment, phase, the student's measured values (computed in code) and retrieved lesson snippets from the on-device index. The LLM never computes numbers — code does, and passes results in.
-- **Short context**: system prompt ≤ 300 tokens, retrieved context ≤ 500 tokens, total prompt ≤ 1,000 tokens. Reuse the KV cache for the fixed system prefix across turns where the runtime supports it.
+- **Short context**: system prompt ≤ **100** tokens; per-experiment context as a compact structured block (`EXP:` / `DATA (exact):` / `NOTES:` / `Q:`); retrieved context ≤ 500 tokens; total prompt ≤ 1,000 tokens. The fixed system prefix is **prefilled once per model load and reused** (LiteRT-LM `prefillPrefaceOnInit` + `Conversation.clone()`, D-032).
+- **Never wait on the LLM**: the pre-written line shows instantly; the personalised line is generated in the background (prefetch during MEASURE/VISUALIZE) and swapped in only when ready. No spinner ever waits on an LLM call.
 - **Short output**: default max 60 tokens; stop sequences set; 2–3 sentences per reply.
 - **Always stream** tokens to the UI; start TTS on the first complete sentence, not after the whole reply.
 - **Pre-generate during idle time**: while the student is doing phase N (measuring, watching AR), generate the narration/hint for phase N+1 in the background, at low priority, and cancel it if the student leaves.
 - One generation at a time; a new request cancels the old one.
 - Pause generation and fall back to pre-written text if thermal status ≥ SEVERE or battery ≤ 15% and not charging.
-- Tamil: use pre-written Tamil content; use the on-device LLM for Tamil only if the eval set shows acceptable quality.
 
 ## 10. Edge–cloud router
 
