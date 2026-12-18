@@ -8,5 +8,8 @@ plugins {
 android { namespace = "in.synacle.vigyanlens.ai.rag" }
 
 dependencies {
+  implementation(libs.kotlinx.serialization.json)
   api(project(":core:common"))
 }
+
+dependencies { testImplementation(project(":core:testing")) }
