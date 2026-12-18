@@ -9,9 +9,10 @@
 ## Ownership
 | Half | Owner | Modules |
 |---|---|---|
-| BRAIN | Aravindh | `ai/llm`, `ai/rag`, `ai/cloud`, `ai/router`, `platform/sensors`, `platform/camera`, `platform/speech`, `domain/experiments`, `feature/scan`, `content/`, `server`, `core/perf` (thermal part), `feature/heroes/*/measure` |
+| BRAIN | Aravindh | `ai/llm`, `ai/rag`, `ai/cloud`, `ai/router`, `platform/sensors`, `platform/camera`, `platform/speech`, `domain/experiments`, `feature/scan`, `server`, `tools/`, `core/perf` (thermal part), `feature/heroes/*/measure` |
 | WORLD | teammate | `platform/ar`, `platform/assets`, `ai/vision`, `feature/showlearn`, `feature/heroes/*/scene`, `feature/home`, `feature/lab` UI, `core/designsystem` |
-| SHARED | both | every `api/` contract, `core/common`, `core/testing`, `app` wiring, `third_party/gallery` |
+| CONTENT | third teammate | `content/experiments/`, `content/showlearn/`, `content/bench/`, `docs/pitch/` — data only, no Kotlin; branches `feat/content-*`; guide: `docs/CONTENT_GUIDE.md` |
+| SHARED | all | every `api/` contract, `core/common`, `core/testing`, `app` wiring, `third_party/gallery`, `content/schemas/` |
 
 ## Rules
 - **Only edit modules owned by the person running you.** For the other side, use its `api/`
@@ -34,6 +35,10 @@
   cancel`). Work on `feat/<half>-<thing>` branches and merge by PR with CI green.
 - Log every decision, assumption about the other half, and deviation in `docs/DECISIONS.md`
   (numbered). Every new dependency gets a line there with its size and reason.
+
+## Content
+- Content is data only: the runtime loads any spec or pack that passes `tools/validate-content/validate.sh`
+  (CI runs it) without code changes. Schemas in `content/schemas/` change only by agreement.
 
 ## Build
 - JDK 21, Android SDK platform 37. `./gradlew assembleDebug testDebugUnitTest lint`.

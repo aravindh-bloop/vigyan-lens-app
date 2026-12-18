@@ -65,6 +65,7 @@ provider output) and the Gradle spec check. Change them only through a `contract
 |---|---|---|---|
 | `experiment.schema.json` | Experiment specs (`content/experiments/*.json`, planned lessons) | BRAIN | runtime (BRAIN), lab UI (WORLD) |
 | `showlearn-parts.schema.json` | Show & Learn first result: object + ≤8 labelled parts with normalised boxes | on-device LLM (or cloud) via BRAIN | WORLD anchored labels |
+| `showlearn-pack.schema.json` | Pre-made offline pack for a common object (`content/showlearn/<id>.json`): parts, bounded x-ray, steps, links, quiz | CONTENT (checked by `tools/validate-content`) | Show & Learn service (BRAIN), renderer (WORLD) |
 | `showlearn-details.schema.json` | X-ray scene (≤12 flat shapes, bounded positions/sizes, motion enum), 3–5 how-it-works steps, links, ≤3 quiz | on-device LLM (or cloud) via BRAIN | WORLD X-ray / how-it-works renderer |
 | `concepts.schema.json` | Page/topic → subject + ≤8 concept tags | on-device OCR + LLM (or cloud) | BRAIN matcher |
 | `lesson-plan.schema.json` | Compact 9-phase plan (short fields + generic scene id) that code expands into an `ExperimentSpec` | on-device LLM (or cloud) | BRAIN runtime |
