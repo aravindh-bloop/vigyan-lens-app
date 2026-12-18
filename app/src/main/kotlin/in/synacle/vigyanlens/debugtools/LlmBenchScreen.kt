@@ -1,7 +1,7 @@
 package `in`.synacle.vigyanlens.debugtools
 
-import android.app.Activity
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -27,7 +27,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -43,7 +42,7 @@ import java.util.Locale
 @Composable
 fun LlmBenchScreen(autoRunModels: List<String>? = null, vm: LlmBenchViewModel = hiltViewModel()) {
   val s by vm.state.collectAsStateWithLifecycle()
-  val activity = LocalContext.current as? Activity
+  val activity = LocalActivity.current
   DisposableEffect(s.running) {
     if (s.running) activity?.window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     onDispose { activity?.window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
