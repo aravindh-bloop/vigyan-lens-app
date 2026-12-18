@@ -38,7 +38,7 @@ class FakeQualityTierSource(initial: QualityTier = QualityTier.HIGH) : QualityTi
 
 class FakeDeviceProfileProvider(
   initial: DeviceProfile =
-    DeviceProfile(DeviceTier.MID, 6f, arcoreSupported = true, chosenLlmId = "gemma3-1b-it-int4", socModel = "fake", apiLevel = 35, detected = true),
+    DeviceProfile(DeviceTier.MID, 5.5f, arcoreSupported = true, chosenLlmId = "gemma-4-e2b-it", socModel = "fake", apiLevel = 35, detected = true),
 ) : DeviceProfileProvider {
   override val profile = MutableStateFlow(initial)
 

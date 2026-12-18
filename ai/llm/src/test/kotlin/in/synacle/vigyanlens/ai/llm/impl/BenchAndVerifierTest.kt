@@ -77,4 +77,11 @@ class BackendPolicyTest {
     assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false, availableBytes = need - 1))
     assertEquals(listOf(LlmBackend.GPU, LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false, availableBytes = need))
   }
+
+  @Test
+  fun tierModelIdsExistInTheCatalogue() {
+    val ids = `in`.synacle.vigyanlens.ai.llm.api.LlmModels.ALL.map { it.id }
+    assertTrue(`in`.synacle.vigyanlens.core.common.api.DeviceTiering.HIGH_LLM in ids)
+    assertTrue(`in`.synacle.vigyanlens.core.common.api.DeviceTiering.MID_LLM in ids)
+  }
 }

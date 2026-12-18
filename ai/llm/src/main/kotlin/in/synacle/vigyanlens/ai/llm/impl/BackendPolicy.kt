@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
+import `in`.synacle.vigyanlens.core.common.api.DeviceTiering
 import `in`.synacle.vigyanlens.ai.llm.api.LlmModel
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -46,7 +47,7 @@ internal class DeviceBackendPolicy @Inject constructor(@ApplicationContext conte
   private fun key(model: LlmModel) = "gpu_bad_${model.id}"
 
   companion object {
-    const val GPU_MIN_RAM_GB = 7.5f // "8 GB" phones report ~7.3-7.7 GB usable
+    const val GPU_MIN_RAM_GB = DeviceTiering.HIGH_MIN_RAM_GB // "8 GB" phones report ~7.3-7.7 GB usable
     const val GPU_MAX_LOAD_MS = 60_000L
 
     const val GPU_MEMORY_FACTOR = 1.2

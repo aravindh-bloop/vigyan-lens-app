@@ -4,10 +4,10 @@ import kotlinx.coroutines.flow.StateFlow
 
 /** Device tier from MASTER.md "Target devices and hard constraints". */
 enum class DeviceTier {
-  /** 8 GB+ RAM, recent flagship chip: Gemma 4 E2B / Qwen3.5-2B, ARCore with depth, hands 20 Hz. */
+  /** 8 GB+ RAM, recent flagship chip: Gemma 4 E2B text + vision on device, ARCore with depth, hands 20 Hz. */
   HIGH,
 
-  /** ~6 GB RAM: Gemma 3 1B, ARCore without depth, hands 15 Hz. */
+  /** ~6 GB RAM: Gemma 4 E2B text on device (D-035), Show & Learn packs then cloud, ARCore without depth, hands 15 Hz. */
   MID,
 
   /** 4 GB RAM or no ARCore: no on-device LLM (cloud, then pre-written), overlay AR, hands 10 Hz. */
@@ -27,6 +27,8 @@ data class DeviceProfile(
   val chosenLlmId: String?,
   val socModel: String,
   val apiLevel: Int,
+  /** True when the GPU backend may be tried for on-device models (D-022, D-036). */
+  val gpuSafe: Boolean = false,
   /** True when the profile came from real detection, false for the safe default before it. */
   val detected: Boolean,
 ) {
@@ -45,7 +47,38 @@ data class DeviceProfile(
   }
 }
 
-/** Source of the current [DeviceProfile]. Implemented by BRAIN (Phase 2.8). */
+/**
+ * The tier rules (MASTER "Target devices", DECISIONS D-022, D-035). Pure, so every module and
+ * test agrees. RAM is what the OS reports (`totalMem`): "8 GB" phones report ~7.3-7.7 GB,
+ * "6 GB" phones ~5.5 GB, "4 GB" phones ~3.6 GB.
+ */
+object DeviceTiering {
+  const val HIGH_MIN_RAM_GB = 7.5f
+  const val MID_MIN_RAM_GB = 5.0f
+
+  /** On-device LLM per tier (ids from ai/llm LlmModels; a test there checks they exist). */
+  const val HIGH_LLM = "gemma-4-e2b-it"
+  const val MID_LLM = "gemma-4-e2b-it"
+
+  fun tier(ramGb: Float, arcoreSupported: Boolean): DeviceTier =
+    when {
+      !arcoreSupported -> DeviceTier.LOW
+      ramGb >= HIGH_MIN_RAM_GB -> DeviceTier.HIGH
+      ramGb >= MID_MIN_RAM_GB -> DeviceTier.MID
+      else -> DeviceTier.LOW
+    }
+
+  fun llmFor(tier: DeviceTier): String? =
+    when (tier) {
+      DeviceTier.HIGH -> HIGH_LLM
+      DeviceTier.MID -> MID_LLM
+      DeviceTier.LOW -> null
+    }
+
+  fun gpuSafe(ramGb: Float): Boolean = ramGb >= HIGH_MIN_RAM_GB
+}
+
+/** Source of the current [DeviceProfile]. Implemented by BRAIN (Phase 2.4). */
 interface DeviceProfileProvider {
   val profile: StateFlow<DeviceProfile>
 
