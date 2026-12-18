@@ -36,6 +36,7 @@ fun VigyanLensNavHost(
   autoLab: String? = null,
   labDemo: Boolean = false,
   labAutoplay: Boolean = false,
+  labWaitAi: Boolean = false,
 ) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
@@ -57,7 +58,7 @@ fun VigyanLensNavHost(
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
-          composable(Routes.DEBUG_LAB) { DebugLabScreen(experimentId = autoLab ?: "phys-pendulum", demo = labDemo, autoplay = labAutoplay) }
+          composable(Routes.DEBUG_LAB) { DebugLabScreen(experimentId = autoLab ?: "phys-pendulum", demo = labDemo, autoplay = labAutoplay, waitForAi = labWaitAi) }
         }
       }
     }

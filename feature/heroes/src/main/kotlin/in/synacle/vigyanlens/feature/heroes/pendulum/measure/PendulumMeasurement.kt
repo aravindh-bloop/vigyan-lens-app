@@ -6,6 +6,8 @@ import `in`.synacle.vigyanlens.core.common.api.AppError
 import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import `in`.synacle.vigyanlens.domain.experiments.api.GateStatus
+import `in`.synacle.vigyanlens.domain.experiments.api.GraphSpec
+import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementInput
 import `in`.synacle.vigyanlens.domain.experiments.api.Measurement
 import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementResult
 import `in`.synacle.vigyanlens.domain.experiments.api.Reading
@@ -45,6 +47,8 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
   override val readings = MutableSharedFlow<Reading>(extraBufferCapacity = 8)
   override val gates = MutableStateFlow<List<GateStatus>>(emptyList())
   override val scene = MutableStateFlow(SceneState.EMPTY)
+  override val inputs = listOf(MeasurementInput("length", "String length", "m", min = 0.1, max = 3.0))
+  override val graph = GraphSpec("angle_deg", "Swing angle", "°", axisMin = -20.0, axisMax = 20.0, windowSeconds = 10f)
 
   private var scope: CoroutineScope? = null
   private var job: Job? = null

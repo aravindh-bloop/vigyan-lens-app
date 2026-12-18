@@ -46,7 +46,9 @@ class MainActivity : ComponentActivity() {
     val labDemo = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_DEMO, false) == true
     // `--ez lab_autoplay true` plays the experiment's demo script and logs every phase (VL_DebugLab).
     val labAutoplay = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_AUTOPLAY, false) == true
-    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null, autoLab = lab, labDemo = labDemo, labAutoplay = labAutoplay) }
+    // `--ez lab_wait_ai true` makes the autoplay wait for the on-device personalised lines.
+    val labWaitAi = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_WAIT_AI, false) == true
+    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null, autoLab = lab, labDemo = labDemo, labAutoplay = labAutoplay, labWaitAi = labWaitAi) }
   }
 
   private fun speechCheck() {
@@ -68,6 +70,7 @@ class MainActivity : ComponentActivity() {
     const val EXTRA_LAB_DEBUG = "lab_debug"
     const val EXTRA_LAB_DEMO = "lab_demo"
     const val EXTRA_LAB_AUTOPLAY = "lab_autoplay"
+    const val EXTRA_LAB_WAIT_AI = "lab_wait_ai"
     const val EXTRA_BENCH_MODELS = "bench_models"
     const val EXTRA_BENCH_KINDS = "bench_kinds"
     const val EXTRA_CLOUD_CHECK = "cloud_check"
