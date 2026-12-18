@@ -12,4 +12,8 @@ dependencies {
   implementation(project(":domain:experiments"))
   implementation(project(":core:designsystem"))
   implementation(project(":core:common"))
+  implementation(project(":core:perf"))
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.hilt.navigation.compose)
+  debugImplementation(libs.androidx.activity.compose)
 }

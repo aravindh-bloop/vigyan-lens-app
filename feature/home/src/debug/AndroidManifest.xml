@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity
+            android:name="in.synacle.vigyanlens.feature.home.preview.HomePreviewActivity"
+            android:exported="true"
+            android:label="Science Island preview"
+            android:theme="@style/Theme.VigyanLens.HomePreview" />
+    </application>
+</manifest>

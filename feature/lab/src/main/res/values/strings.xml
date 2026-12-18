@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="lab_next">Next</string>
+    <string name="lab_finish">Finish</string>
+    <string name="lab_back">Back</string>
+    <string name="lab_retry">Retry</string>
+    <string name="lab_loading">Getting the lab ready…</string>
+    <string name="lab_try_again">Try again</string>
+    <string name="lab_dismiss">OK</string>
+    <string name="lab_voice_mute">Mute the voice</string>
+    <string name="lab_voice_unmute">Turn the voice back on</string>
+    <string name="lab_phase">%1$s · %2$d/%3$d</string>
+    <string name="lab_ask_hint">Ask a question</string>
+    <string name="lab_ask">Ask</string>
+    <string name="lab_no_answer">I can\'t answer that right now.</string>
+    <string name="lab_ai_device">Answered on your phone</string>
+    <string name="lab_ai_cloud">Answered online</string>
+    <string name="lab_you_asked">You asked: %1$s</string>
+    <string name="lab_careful">Take care with these numbers.</string>
+    <string name="lab_results">Results</string>
+    <string name="lab_checks">Checks</string>
+    <string name="lab_steps">What to do</string>
+    <string name="lab_saved">Lab saved</string>
+    <string name="lab_saved_detail">Your lab record is saved here:</string>
+    <string name="lab_record_label">Lab record</string>
+    <string name="lab_blocked">Next is waiting for you</string>
+    <string name="lab_graph">Live reading</string>
+    <string name="lab_graph_desc">Live graph of %1$s</string>
+    <string name="lab_check_passed">Passed</string>
+    <string name="lab_check_failed">Not yet</string>
+    <string name="lab_score">Score: %1$d/%2$d</string>
+    <string name="lab_answered">Answered: %1$d/%2$d</string>
+</resources>

@@ -6,12 +6,12 @@
 `Measurement`, a WORLD `ArScene` and a demo-mode script.
 
 ## Pendulum (`phys-pendulum`): `pendulum/measure`
-- **`PendulumAnalyzer`** (pure, preallocated; hardened in D-050):
+- **`PendulumAnalyzer`** (pure, preallocated; hardened in D-053):
   - PCA on the 3-axis gyro finds the swing axis; projecting onto it rejects twist about the string (reported as `twistRatio`).
   - 3 Hz low-pass; what it removes is reported as `wobbleRatio`.
   - Zero crossings with hysteresis and timestamp interpolation. Swing numbers come from the gaps (a missed crossing is inferred, outliers are dropped), and the period is a least-squares fit over the latest 10 swings.
   - A parabolic-peak cross-check; amplitude from the latest 3 peaks; `periodJitter`.
-  - Limit: a twist stronger than the swing itself is not recognised (D-050).
+  - Limit: a twist stronger than the swing itself is not recognised (D-053).
 - **`PendulumMeasurement`:**
   - Gyro at the spec's `sampleRateHz` (50), registered only between `start` and `stop`.
   - Checks (label, detail and a fix text each): swinging, enough swings, swing size (blocking), no twist, steady hanging point. Thresholds are untuned on a real swing.

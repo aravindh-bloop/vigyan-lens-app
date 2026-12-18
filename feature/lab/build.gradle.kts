@@ -14,4 +14,10 @@ dependencies {
   implementation(project(":core:common"))
   implementation(project(":platform:ar"))
   implementation(project(":platform:speech"))
+  implementation(libs.androidx.lifecycle.viewmodel.compose)
+  implementation(libs.androidx.lifecycle.runtime.compose)
+  implementation(libs.hilt.navigation.compose)
+  implementation(libs.androidx.activity.compose)
+  // FakeLabViewModel for previews and the debug screenshot activity (UI_CONTRACT.md).
+  debugImplementation(project(":core:testing"))
 }

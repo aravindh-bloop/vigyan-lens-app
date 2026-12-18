@@ -256,7 +256,7 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     private const val ANALYSIS_INTERVAL_MS = 500L
     private const val READING_INTERVAL_MS = 66L // ~15 Hz to the UI
     private const val LEAK = 0.995 // display-only drift removal
-    /** Design thresholds, not yet tuned on a real swing (D-050). */
+    /** Design thresholds, not yet tuned on a real swing (D-053). */
     const val MAX_TWIST = 0.6
     const val MAX_JITTER = 0.06
     const val MAX_WOBBLE = 0.8

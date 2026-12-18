@@ -50,7 +50,7 @@ data class PendulumAnalysis(
  * [analyze] only the small result object.
  *
  * The thresholds in [PendulumMeasurement] gates are design values that have **not yet been tuned on
- * a real swing** (see docs/DECISIONS.md D-050).
+ * a real swing** (see docs/DECISIONS.md D-053).
  */
 class PendulumAnalyzer(private val capacity: Int = 3000, private val sampleRateHz: Float = 50f) {
   private val gx = FloatArray(capacity)

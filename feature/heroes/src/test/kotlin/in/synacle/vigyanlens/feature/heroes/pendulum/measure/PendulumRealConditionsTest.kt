@@ -195,7 +195,7 @@ class PendulumRealConditionsTest {
     val sensors = FakeSensorService()
     val m = measurement(sensors, this)
     // 8 degree swing on x; the phone also twists about the string (z): slower, with 0.9 x the swing's rate amplitude.
-    // (A twist stronger than the swing itself cannot be told apart from the swing by a gyro alone: D-050.)
+    // (A twist stronger than the swing itself cannot be told apart from the swing by a gyro alone: D-053.)
     val w = 2 * PI / 1.42; val wt = 2 * PI / 3.3
     sensors.signal(`in`.synacle.vigyanlens.platform.sensors.api.SensorType.GYROSCOPE) { t ->
       floatArrayOf((-Math.toRadians(8.0) * w * sin(w * t)).toFloat(), 0f, (0.9 * Math.toRadians(8.0) * w * sin(wt * t)).toFloat())
