@@ -12,3 +12,7 @@ dependencies {
 }
 
 dependencies { testImplementation(project(":core:testing")) }
+
+// DspAllocationTest: C1 only (no escape analysis), so hidden boxing shows up locally exactly
+// as it does on a cold CI runner.
+tasks.withType<Test>().configureEach { jvmArgs("-XX:TieredStopAtLevel=1") }
