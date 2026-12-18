@@ -80,4 +80,19 @@ adb reverse tcp:8080 tcp:8080      # only if you want the PC server again
 
 ## Last run
 
-_Filled in after each run; see below._
+**2026-12-18, Redmi Note 12 (Android 15), debug build, Gemma 4 E2B on CPU, airplane mode on (`airplane_mode_on=1`, `Active default network: none`), PC server stopped, `adb reverse` removed.** Simulated swing (`lab_demo`); everything else real.
+
+| # | Criterion | Result |
+|---|---|---|
+| 1 | Really offline | PASS |
+| 2 | Run finished | PASS: `finished=true quiz=4`, PDF written (54 KB, plus a JSON) in both runs |
+| 3 | Pre-written line at once in all phases | PASS |
+| 4 | Personalised lines from the device | **Run 1 FAIL, run 2 PASS.** Run 1: ANALYZE/COMPARE/APPLY stayed pre-written, because the prefetch ran while Gemma was still loading, skipped the device and cached "none". Fixed (`TutorLines` now waits for a loading model, D-051). Run 2: all three arrived as `[DEVICE]`, 17 to 24 s each |
+| 5 | Follow-up answered on the device | **Run 1 PASS** (19.5 s, 31 tokens). **Run 2 FAIL**: it timed out at 30 s with an empty answer, so the UI would show "can't answer". Cause not found yet; the follow-up started while a prefetch generation was running. Open bug |
+| 6 | Router never chose CLOUD | PASS: every `report` is `used=DEVICE` |
+| 7 | No network request from the app | PASS: no `VL_Cloud` line. The only `UnknownHost` lines are Google Play Services (other processes) |
+| 8 | Speech offline | PASS: `voice=en-in-x-enc-local`, every queued line spoken |
+| 9 | PDF exists | PASS |
+| 10 | No crash | PASS |
+
+Verdict: **offline works end to end, with one open defect** (the follow-up question can time out when it collides with a background personalised line). The fallback is safe (the pre-written line stays), but it is not yet reliable.
