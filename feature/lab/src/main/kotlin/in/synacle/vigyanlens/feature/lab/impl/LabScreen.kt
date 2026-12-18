@@ -48,11 +48,11 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.lifecycle.viewmodel.compose.viewModel
 import kotlinx.coroutines.flow.StateFlow
 import `in`.synacle.vigyanlens.core.designsystem.api.VlBanner
 import `in`.synacle.vigyanlens.core.designsystem.api.VlCard
@@ -320,7 +320,7 @@ private fun StepList(steps: List<String>) {
 
 @Composable
 private fun ChoiceList(state: LabUiState, lab: LabController) {
-  val answered = state.selectedChoice != null
+  val locked = state.correctChoice != null
   Column(verticalArrangement = Arrangement.spacedBy(VlSpacing.sm)) {
     state.choices.forEachIndexed { index, choice ->
       val selected = state.selectedChoice == index
@@ -336,7 +336,7 @@ private fun ChoiceList(state: LabUiState, lab: LabController) {
         title = choice,
         subtitle = "",
         color = container,
-        onClick = { if (!answered) lab.answerPrediction(index) },
+        onClick = { if (!locked) lab.answerPrediction(index) },
         modifier = Modifier.semantics {
           role = Role.Button
           contentDescription = choice
@@ -423,21 +423,44 @@ private fun CheckList(checks: List<CheckUi>) {
 @Composable
 private fun CheckRow(check: CheckUi) {
   val mark = if (check.passed) "✓" else "✗"
-  val markColor = if (check.passed) VlColors.GrassDeep else VlColors.Berry
-  Column(verticalArrangement = Arrangement.spacedBy(VlSpacing.xs)) {
-    Row(verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(VlSpacing.sm)) {
-      VlPill(
-        text = mark,
-        containerColor = if (check.passed) VlColors.Grass else VlColors.Cream,
-        contentColor = if (check.passed) VlColors.White else VlColors.Berry,
-        textStyle = MaterialTheme.typography.titleMedium,
+  val statusText = stringResource(if (check.passed) R.string.lab_check_passed else R.string.lab_check_failed)
+  val borderColor = if (check.passed) VlColors.Grass else VlColors.Berry
+  val bgColor = if (check.passed) VlColors.Paper else VlColors.Cream
+  Row(
+    modifier = Modifier
+      .fillMaxWidth()
+      .background(bgColor, VlShapes.small)
+      .border(if (check.passed) VlStroke.control else VlStroke.card, borderColor, VlShapes.small)
+      .padding(VlSpacing.sm)
+      .semantics(mergeDescendants = true) { contentDescription = "${check.label}: $statusText" },
+    verticalAlignment = Alignment.Top,
+    horizontalArrangement = Arrangement.spacedBy(VlSpacing.sm),
+  ) {
+    VlPill(
+      text = mark,
+      containerColor = if (check.passed) VlColors.Grass else VlColors.Berry,
+      contentColor = VlColors.White,
+      textStyle = MaterialTheme.typography.titleMedium,
+    )
+    Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+      Text(
+        text = check.label,
+        style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+        color = VlColors.Ink,
       )
-      Column(Modifier.weight(1f)) {
-        Text(check.label, style = MaterialTheme.typography.titleMedium, color = VlColors.Ink)
-        Text(check.detail, style = MaterialTheme.typography.bodyMedium, color = VlColors.Muted)
-        if (!check.passed && check.fix.isNotEmpty()) {
-          Text(check.fix, style = MaterialTheme.typography.bodyMedium, color = markColor)
-        }
+      if (check.detail.isNotEmpty()) {
+        Text(
+          text = check.detail,
+          style = MaterialTheme.typography.bodyMedium,
+          color = if (check.passed) VlColors.Muted else VlColors.Ink,
+        )
+      }
+      if (!check.passed && check.fix.isNotEmpty()) {
+        Text(
+          text = stringResource(R.string.lab_check_fix, check.fix),
+          style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.SemiBold),
+          color = VlColors.Berry,
+        )
       }
     }
   }
@@ -659,8 +682,7 @@ private fun BottomBar(state: LabUiState, lab: LabController) {
     modifier = Modifier
       .fillMaxWidth()
       .background(VlColors.Cream)
-      .padding(horizontal = VlSpacing.screen, vertical = VlSpacing.md)
-      .navigationBarsPadding(),
+      .padding(horizontal = VlSpacing.screen, vertical = VlSpacing.md),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(VlSpacing.sm),
   ) {
