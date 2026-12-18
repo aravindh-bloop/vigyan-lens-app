@@ -1,7 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name" translatable="false">VIGYAN LENS</string>
-    <string name="app_tagline">Your phone is the science lab</string>
-    <string name="shell_placeholder">Screens arrive as the feature modules land.</string>
     <string name="debug_tools">Developer tools</string>
 </resources>
