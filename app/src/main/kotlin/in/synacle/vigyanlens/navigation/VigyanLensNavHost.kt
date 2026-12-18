@@ -32,7 +32,9 @@ import `in`.synacle.vigyanlens.core.designsystem.api.VlSpacing
 import `in`.synacle.vigyanlens.debugtools.CloudCheckScreen
 import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
 import `in`.synacle.vigyanlens.feature.heroes.debug.DebugLabScreen
+import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
+import `in`.synacle.vigyanlens.feature.lab.impl.LabRoute
 
 @Composable
 fun VigyanLensNavHost(
@@ -58,7 +60,12 @@ fun VigyanLensNavHost(
       ) {
         composable(Routes.HOME) {
           Box(Modifier.fillMaxSize()) {
-            HomeScreen(onSubjectSelected = { subject -> Log.i("VL_Nav", "home subject ${subject.name}") })
+            HomeScreen(
+              onSubjectSelected = { subject ->
+                Log.i("VL_Nav", "home subject ${subject.name}")
+                if (subject == HomeSubject.PHYSICS) navController.navigate(Routes.LAB)
+              },
+            )
             if (BuildConfig.DEBUG) {
               DebugToolsMenu(
                 onBench = { navController.navigate(Routes.LLM_BENCH) },
@@ -68,6 +75,7 @@ fun VigyanLensNavHost(
             }
           }
         }
+        composable(Routes.LAB) { LabRoute(experimentId = "phys-pendulum") }
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
@@ -80,6 +88,7 @@ fun VigyanLensNavHost(
 
 object Routes {
   const val HOME = "home"
+  const val LAB = "lab"
   const val LLM_BENCH = "debug/llm-bench"
   const val CLOUD_CHECK = "debug/cloud-check"
   const val DEBUG_LAB = "debug/lab"
