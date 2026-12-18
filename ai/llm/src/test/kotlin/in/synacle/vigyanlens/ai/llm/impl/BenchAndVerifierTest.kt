@@ -74,5 +74,9 @@ class BackendPolicyTest {
     assertEquals(listOf(LlmBackend.GPU, LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false))
     assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 5.5f, gpuBad = false))
     assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = true))
+    // A.7: a 12 GB phone with too little free memory right now must not initialise the GPU.
+    val need = DeviceBackendPolicy.gpuNeedBytes(m)
+    assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false, availableBytes = need - 1))
+    assertEquals(listOf(LlmBackend.GPU, LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false, availableBytes = need))
   }
 }
