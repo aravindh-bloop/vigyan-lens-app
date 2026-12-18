@@ -10,6 +10,7 @@ android { namespace = "in.synacle.vigyanlens.feature.heroes" }
 
 dependencies {
   implementation(project(":domain:experiments"))
+  implementation(project(":core:perf"))
   implementation(project(":core:designsystem"))
   implementation(project(":core:common"))
   implementation(project(":platform:sensors"))

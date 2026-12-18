@@ -67,6 +67,7 @@ fun DebugLabScreen(
   val decision by info.lastDecision.collectAsStateWithLifecycle()
   val engine by info.engineState.collectAsStateWithLifecycle()
   val profile by info.profile.collectAsStateWithLifecycle()
+  var showHud by remember { mutableStateOf(auto != null) }
   var length by remember { mutableStateOf("") }
   var question by remember { mutableStateOf("") }
   val mono = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace)
@@ -87,6 +88,15 @@ fun DebugLabScreen(
         },
       style = mono,
     )
+    // Debug HUD toggle (PERFORMANCE_RULES §16): off by default, so nothing is polled until it is switched on.
+    OutlinedButton(onClick = { showHud = !showHud }) { Text(if (showHud) "HUD: on" else "HUD: off") }
+    if (showHud) {
+      val hud by remember(info) { info.hudSnapshots() }.collectAsStateWithLifecycle(null)
+      Text(
+        hud?.let { "pss ${it.pssMb} MB | free ${it.availMemMb} MB | batt ${it.batteryTempC ?: "?"} °C | thermal ${it.thermalStatus} headroom ${it.thermalHeadroom ?: "n/a"} | tier ${it.tier}" } ?: "HUD: waiting for the first reading",
+        style = mono,
+      )
+    }
     HorizontalDivider()
     if (st.status == LabStatus.LOADING) Text("loading…")
     Text("${st.phaseLabel}  (${st.phaseIndex + 1}/${st.phaseCount})", fontWeight = FontWeight.Bold)
