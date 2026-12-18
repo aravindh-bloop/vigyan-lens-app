@@ -65,7 +65,21 @@ object LlmModels {
       preferredBackend = LlmBackend.GPU,
     )
 
-  val ALL: List<LlmModel> = listOf(QWEN35_2B, GEMMA3_1B, GEMMA4_E2B, QWEN35_0_8B)
+  /** Qwen3.5 2B vision-language int8, Apache-2.0, not gated. HIGH-tier multimodal candidate. */
+  val QWEN35_2B_VL =
+    LlmModel(
+      id = "qwen3.5-2b-vl-int8",
+      displayName = "Qwen3.5 2B VL (int8)",
+      fileName = "Qwen3.5-2B-VL_int8.litertlm",
+      downloadUrl = hf("litert-community/Qwen3.5-2B", "35ec147741659e16b156be7b46c35b2a624cb80a", "Qwen3.5-2B-VL_int8.litertlm"),
+      sizeBytes = 3_152_429_056,
+      sha256 = "90ece8de37537b757ef21075a7d17c14bc11ac29793dada058a5be7c3fe03ccc",
+      minRamGb = 8,
+      supportsImage = true,
+      preferredBackend = LlmBackend.GPU,
+    )
+
+  val ALL: List<LlmModel> = listOf(QWEN35_2B, GEMMA3_1B, GEMMA4_E2B, QWEN35_2B_VL, QWEN35_0_8B)
 
   fun byId(id: String): LlmModel? = ALL.firstOrNull { it.id == id }
 }

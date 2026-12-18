@@ -1,5 +1,6 @@
 package `in`.synacle.vigyanlens.ai.llm.api
 
+import android.graphics.Bitmap
 import `in`.synacle.vigyanlens.core.common.api.AppError
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import kotlinx.coroutines.flow.Flow
@@ -76,12 +77,28 @@ interface TutorEngine {
    */
   fun generate(prompt: String, maxTokens: Int = DEFAULT_MAX_TOKENS): Flow<String>
 
+  /**
+   * Structured output for on-device Show & Learn, page-to-concepts and lesson planning: the reply
+   * is constrained to [jsonSchema] where the runtime supports constrained decoding (otherwise the
+   * caller validates and repairs once). [image] must already be downscaled (<= 768 px long side)
+   * and needs a model with [LlmModel.supportsImage] loaded. [maxTokens] is clamped to
+   * 1..[STRUCTURED_MAX_TOKENS_CAP]. Same single-flight and cancel rules as [generate].
+   */
+  fun generateStructured(
+    prompt: String,
+    jsonSchema: String,
+    image: Bitmap? = null,
+    maxTokens: Int = STRUCTURED_DEFAULT_MAX_TOKENS,
+  ): Flow<String>
+
   /** Stops the current generation, if any. */
   fun cancel()
 
   companion object {
     const val DEFAULT_MAX_TOKENS = 60
     const val MAX_TOKENS_CAP = 120
+    const val STRUCTURED_DEFAULT_MAX_TOKENS = 384
+    const val STRUCTURED_MAX_TOKENS_CAP = 768
   }
 }
 

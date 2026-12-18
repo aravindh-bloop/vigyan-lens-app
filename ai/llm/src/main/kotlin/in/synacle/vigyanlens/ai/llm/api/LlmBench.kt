@@ -2,8 +2,29 @@ package `in`.synacle.vigyanlens.ai.llm.api
 
 import kotlinx.coroutines.flow.Flow
 
-/** One bench prompt from content/bench/prompts.json. */
-data class BenchPrompt(val id: String, val request: TutorRequest, val maxTokens: Int = 60)
+enum class BenchPromptKind {
+  /** Tutor reply through the real PromptBuilder. */
+  TUTOR,
+  /** Image + prompt -> Show & Learn JSON (parts, x-ray, steps). */
+  IMAGE_JSON,
+  /** Page image or OCR text -> concept tags JSON. */
+  PAGE_JSON,
+}
+
+/**
+ * One bench prompt from content/bench/prompts.json. For JSON kinds, [rawPrompt] is sent as is,
+ * [jsonSchemaAsset] names a file under content/schemas and [imageAsset] a test image (our own,
+ * tools/test-images; never student photos).
+ */
+data class BenchPrompt(
+  val id: String,
+  val kind: BenchPromptKind = BenchPromptKind.TUTOR,
+  val request: TutorRequest? = null,
+  val rawPrompt: String? = null,
+  val jsonSchemaAsset: String? = null,
+  val imageAsset: String? = null,
+  val maxTokens: Int = 60,
+)
 
 /** One prompt's measured result. All times measured in code on the phone. */
 data class BenchPromptResult(
@@ -14,6 +35,9 @@ data class BenchPromptResult(
   val outputTokens: Int,
   val totalMs: Long,
   val answer: String,
+  val kind: BenchPromptKind = BenchPromptKind.TUTOR,
+  /** For JSON kinds: did the reply parse and pass the schema checks? null for tutor prompts. */
+  val jsonValid: Boolean? = null,
 )
 
 /** One model's measured bench run. */
@@ -28,7 +52,14 @@ data class BenchModelResult(
   val thermalAfter: String,
   val prompts: List<BenchPromptResult>,
   val error: String? = null,
-)
+) {
+  /** Share of JSON prompts whose reply was valid, or null when none ran. */
+  val jsonValidityRate: Double?
+    get() {
+      val json = prompts.filter { it.jsonValid != null }
+      return if (json.isEmpty()) null else json.count { it.jsonValid == true }.toDouble() / json.size
+    }
+}
 
 sealed interface BenchEvent {
   data class Progress(val modelId: String, val message: String) : BenchEvent

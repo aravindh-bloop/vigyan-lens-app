@@ -18,8 +18,11 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `ArFrameSource` | platform/camera | While AR runs, the ARCore session feeds CameraHub so nobody opens a second stream | **WORLD** (ARCore session) | — |
 | `SensorService`, `SensorSample`, `SensorType` | platform/sensors | `stream(type, rateHz)`; registered only while collected; pooled samples (copy if you keep them) | BRAIN | `FakeSensorService` (pendulum gyro, still accel, tilt) |
 | `MicService`, `MicFrame` | platform/sensors | 16 kHz mono levels for breath detection; raw audio never stored or sent | BRAIN | `FakeMicService` |
-| `TutorEngine`, `LlmModel`, `LlmLoadState`, `GenerationStats` | ai/llm | On-device LLM: `load`, `unload`, `generate(prompt, maxTokens): Flow<String>`, `cancel`; single-flight, 60/120 tokens | BRAIN | `FakeTutorEngine` |
-| `AiRouter`, `AiTask`, `Target`, `RouteDecision` | ai/router | DEVICE / CLOUD / PREWRITTEN per task, with fallbacks and a log | BRAIN | `FakeAiRouter` |
+| `TutorEngine`, `LlmModel`, `LlmLoadState`, `GenerationStats` | ai/llm | On-device LLM: `load`, `unload`, `generate(prompt, maxTokens): Flow<String>` (60/120 tokens), `generateStructured(prompt, jsonSchema, image?)` (JSON, ≤768 tokens), `cancel`; single-flight | BRAIN | `FakeTutorEngine` |
+| `ModelManager`, `ModelStatus`, `LlmModels` | ai/llm | Opt-in, Wi-Fi-only, resumable, verified model downloads; the model catalogue | BRAIN | `FakeModelManager` |
+| `PromptBuilder`, `TutorRequest`, `TutorPrompt` | ai/llm | Budgeted tutor prompts; numbers passed verbatim | BRAIN | — |
+| `AiRouter`, `AiTask`, `Target`, `RouteDecision` | ai/router | On-device first: DEVICE / CLOUD / PREWRITTEN per task, with fallbacks, a log and `lastDecision` for the HUD | BRAIN | `FakeAiRouter` |
+| `AiSettings` | ai/router | "Use cloud for better answers" (default off) | BRAIN (store); WORLD Settings toggle | `FakeAiSettings` |
 | `HandTracker`, `Hands`, `Hand` | ai/vision | 21 landmarks per hand at 10–20 Hz, One-Euro smoothed | **WORLD** | `FakeHandTracker` + `SyntheticHands` (grab, pour, stir, lost, two hands) |
 | `ObjectClassifier`, `Classification` | ai/vision | Show & Learn instant name | **WORLD** | `FakeObjectClassifier` |
 | `ExperimentSpec`, `Phase`, `PhaseKind` (9), `QuizItem`, `LocalizedText`, `SceneKeySpec` | domain/experiments | The JSON spec in `content/experiments/<id>.json` | BRAIN (specs) | — |
@@ -51,3 +54,19 @@ Per-experiment keys are declared in each spec's `sceneKeys` and listed here when
 ## Generic AR kit scene ids (for planned lessons)
 
 Listed here in Phase 4, when the planner lands; WORLD provides the matching AR kit scenes.
+
+## Shared JSON schemas (`content/schemas/`)
+
+One source of truth, read by the app (validation, constrained decoding), the server (validation of
+provider output) and the Gradle spec check. Change them only through a `contract:` PR.
+
+| File | Used for | Produced by | Consumed by |
+|---|---|---|---|
+| `experiment.schema.json` | Experiment specs (`content/experiments/*.json`, planned lessons) | BRAIN | runtime (BRAIN), lab UI (WORLD) |
+| `showlearn-parts.schema.json` | Show & Learn first result: object + ≤8 labelled parts with normalised boxes | on-device LLM (or cloud) via BRAIN | WORLD anchored labels |
+| `showlearn-details.schema.json` | X-ray scene (≤12 flat shapes, bounded positions/sizes, motion enum), 3–5 how-it-works steps, links, ≤3 quiz | on-device LLM (or cloud) via BRAIN | WORLD X-ray / how-it-works renderer |
+| `concepts.schema.json` | Page/topic → subject + ≤8 concept tags | on-device OCR + LLM (or cloud) | BRAIN matcher |
+| `lesson-plan.schema.json` | Compact 9-phase plan (short fields + generic scene id) that code expands into an `ExperimentSpec` | on-device LLM (or cloud) | BRAIN runtime |
+
+Generic AR kit scene ids (planned lessons): `kit-bench`, `kit-particles`, `kit-forces`,
+`kit-circuit`, `kit-graph`, `kit-diagram` (WORLD builds them; see REQUESTS).

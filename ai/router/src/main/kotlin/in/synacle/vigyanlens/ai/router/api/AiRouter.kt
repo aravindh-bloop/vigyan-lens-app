@@ -1,5 +1,7 @@
 package `in`.synacle.vigyanlens.ai.router.api
 
+import kotlinx.coroutines.flow.StateFlow
+
 /** Where a task runs. */
 enum class Target {
   /** On-device model (LLM, classifier, hand landmarker). */
@@ -49,9 +51,14 @@ data class RouteDecision(
 
 /**
  * Decides per task whether it runs on the phone, in the cloud, or from pre-written content
- * (rules, not a model). Every decision is logged with latency and cost. Implemented by BRAIN.
+ * (rules, not a model). On-device first: with a model loaded on a HIGH/MID tier phone every task
+ * defaults to DEVICE; the cloud is an optional enhancement. Every decision is logged with latency
+ * and cost. Implemented by BRAIN.
  */
 interface AiRouter {
+  /** The most recent decision, for the debug HUD. */
+  val lastDecision: StateFlow<RouteDecision?>
+
   fun route(task: AiTask): Target = decide(task).target
 
   fun decide(task: AiTask): RouteDecision
@@ -64,4 +71,14 @@ interface AiRouter {
     tokens: Int = 0,
     estimatedCostUsd: Double = 0.0,
   )
+}
+
+/**
+ * User AI preferences. "Use cloud for better answers" defaults to off: everything runs on the
+ * phone. The Settings toggle (WORLD UI) writes it; the router (BRAIN) reads it.
+ */
+interface AiSettings {
+  val useCloudForBetterAnswers: StateFlow<Boolean>
+
+  suspend fun setUseCloudForBetterAnswers(enabled: Boolean)
 }
