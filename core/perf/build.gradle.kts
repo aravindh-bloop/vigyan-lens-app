@@ -10,3 +10,9 @@ android { namespace = "in.synacle.vigyanlens.core.perf" }
 dependencies {
   api(project(":core:common"))
 }
+
+dependencies {
+  implementation(libs.androidx.datastore.preferences)
+  // ARCore availability check only (ArCoreApk); the AR session itself is WORLD's platform/ar.
+  implementation(libs.arcore)
+}

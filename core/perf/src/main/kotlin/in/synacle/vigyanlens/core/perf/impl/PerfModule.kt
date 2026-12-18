@@ -1,6 +1,7 @@
 package `in`.synacle.vigyanlens.core.perf.impl
 
 import dagger.Binds
+import `in`.synacle.vigyanlens.core.common.api.DeviceProfileProvider
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
@@ -16,4 +17,6 @@ internal abstract class PerfModule {
   @Binds abstract fun quality(impl: ThermalQualityTierSource): QualityTierSource
 
   @Binds abstract fun hints(impl: AndroidPerformanceHints): PerformanceHints
+
+  @Binds abstract fun device(impl: AndroidDeviceProfileProvider): DeviceProfileProvider
 }

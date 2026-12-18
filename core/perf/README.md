@@ -11,6 +11,9 @@
 - `PerformanceHints.createSession(name, tids, targetNs)`:
   - ADPF hint sessions (API 31+, otherwise `null`). Report actual work durations per frame or work unit.
 
+- `DeviceProfileProvider` (contract in core/common): detected once (RAM, ARCore availability, SoC,
+  API level), stored in DataStore, `profile` StateFlow; tier rules in `DeviceTiering` (D-042).
+
 **Tier rules (`QualityTierPolicy`):**
 
 | Tier | When |
