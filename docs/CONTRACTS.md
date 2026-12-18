@@ -26,6 +26,7 @@ Package root: `in.synacle.vigyanlens` (Kotlin needs `` `in` `` in backticks in `
 | `AiRouter`, `AiTask`, `Target`, `RouteDecision` | ai/router | On-device first: DEVICE / CLOUD / PREWRITTEN per task, with fallbacks, a log and `lastDecision` for the HUD | BRAIN | `FakeAiRouter` |
 | `AiSettings` | ai/router | "Use cloud for better answers" (default off) | BRAIN (store); WORLD Settings toggle | `FakeAiSettings` |
 | `CloudAi`, `CloudRequest`, `CloudPartial`, `CloudConfig` | ai/cloud | The only link to our server: `stream(request): Flow<CloudPartial>` (Text deltas, validated Json, Done), 8 s / 12 s timeouts, images downscaled, on-device cache | BRAIN | `FakeCloudAi` |
+| `Speaker`, `SpeechInput`, `HeardSpeech` | platform/speech | en-IN TTS from the first complete sentence, instant skip/mute; on-device-first STT | BRAIN | `FakeSpeaker`, `FakeSpeechInput` |
 | `HandTracker`, `Hands`, `Hand` | ai/vision | 21 landmarks per hand at 10–20 Hz, One-Euro smoothed | **WORLD** | `FakeHandTracker` + `SyntheticHands` (grab, pour, stir, lost, two hands) |
 | `ObjectClassifier`, `Classification` | ai/vision | Show & Learn instant name | **WORLD** | `FakeObjectClassifier` |
 | `ExperimentSpec`, `Phase`, `PhaseKind` (9), `QuizItem`, `SceneKeySpec` | domain/experiments | The JSON spec in `content/experiments/<id>.json` | BRAIN (specs) | — |
