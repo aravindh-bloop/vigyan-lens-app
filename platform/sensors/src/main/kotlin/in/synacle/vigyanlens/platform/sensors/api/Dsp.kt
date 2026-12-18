@@ -298,7 +298,8 @@ class OneEuroFilter(
       prevT = tSeconds
       return x
     }
-    val dt = (tSeconds - prevT).toFloat().takeIf { it > 0f } ?: return prevX
+    val dt = (tSeconds - prevT).toFloat()
+    if (dt <= 0f) return prevX // no boxing: takeIf on a Float would allocate in the interpreter
     prevT = tSeconds
     val dx = (x - prevX) / dt
     val edx = lerp(prevDx, dx, alpha(derivativeCutoffHz, dt))

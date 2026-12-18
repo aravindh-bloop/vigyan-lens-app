@@ -12,7 +12,7 @@ class DspAllocationTest {
   private val mx = ManagementFactory.getThreadMXBean() as com.sun.management.ThreadMXBean
 
   private fun allocatedBy(block: () -> Unit): Long {
-    block() // warm-up: class init, JIT
+    block() // warm-up: class init
     block()
     val id = Thread.currentThread().id
     val before = mx.getThreadAllocatedBytes(id)
