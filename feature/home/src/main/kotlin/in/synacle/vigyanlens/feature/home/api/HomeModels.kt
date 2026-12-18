@@ -12,9 +12,9 @@ enum class HomeSubject(
   /** How many books stand on this shelf (decorative until chapter data exists). */
   val bookCount: Int = 6,
 ) {
-  PHYSICS(R.string.subject_physics, R.string.subject_physics_hint, -70f, 7),
-  CHEMISTRY(R.string.subject_chemistry, R.string.subject_chemistry_hint, -35f, 6),
+  PHYSICS(R.string.subject_physics, R.string.subject_physics_hint, -144f, 7),
+  CHEMISTRY(R.string.subject_chemistry, R.string.subject_chemistry_hint, -72f, 6),
   BIOLOGY(R.string.subject_biology, R.string.subject_biology_hint, 0f, 8),
-  MATHS(R.string.subject_maths, R.string.subject_maths_hint, 35f, 6),
-  SHOW_LEARN(R.string.subject_show_learn, R.string.subject_show_learn_hint, 70f, 5),
+  MATHS(R.string.subject_maths, R.string.subject_maths_hint, 72f, 6),
+  SHOW_LEARN(R.string.subject_show_learn, R.string.subject_show_learn_hint, 144f, 5),
 }

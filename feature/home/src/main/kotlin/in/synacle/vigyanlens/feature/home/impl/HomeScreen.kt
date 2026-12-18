@@ -71,8 +71,8 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 
-private const val YAW_SCALE = 70f
-private const val SHELF_SHIFT_FACTOR = 0.36f
+private const val PAN_DEG = 180f
+private const val WORLD_HALF_FACTOR = 0.9f
 
 @Composable
 fun HomeScreen(
@@ -111,7 +111,7 @@ fun HomeScreen(
       val entries = HomeSubject.entries
       val next = entries[(entries.indexOf(current) + delta + entries.size) % entries.size]
       vm.onFocused(next)
-      look.setLook(next.yawDeg / YAW_SCALE)
+      look.setLook(next.yawDeg / PAN_DEG)
     },
     modifier = modifier,
   )
@@ -151,13 +151,13 @@ internal fun HomeScreenContent(
   BoxWithConstraints(modifier = modifier.fillMaxSize().background(VlColors.Cream)) {
     val w = constraints.maxWidth.toFloat()
     val h = constraints.maxHeight.toFloat()
-    val shelfShift = w * SHELF_SHIFT_FACTOR
+    val worldHalf = w * WORLD_HALF_FACTOR
     val centerX = w / 2f
     val baseY = h * 0.51f
-    val camX = look.yaw * shelfShift
+    val lookDeg = look.yaw * PAN_DEG
     val camY = look.pitch * 36f
 
-    val focusedByLook = nearestSubject(w, baseY, shelfShift, camX, camY, focusRadiusPx)
+    val focusedByLook = nearestSubject(w, baseY, lookDeg, camY, focusRadiusPx)
     LaunchedEffect(focusedByLook) { onFocused(focusedByLook) }
     val active = ui.focused ?: focusedByLook ?: HomeSubject.BIOLOGY
 
@@ -170,25 +170,25 @@ internal fun HomeScreenContent(
             look.nudge(-drag.x / (w * 0.9f), drag.y / (h * 1.2f))
           }
         }
-        .pointerInput(w, h, shelfShift, camX, camY) {
+        .pointerInput(w, h, lookDeg, camY) {
           detectTapGestures { offset ->
-            subjectAt(offset, w, baseY, shelfShift, camX, camY, focusRadiusPx * 1.5f, k)?.let(onSubjectSelected)
+            subjectAt(offset, w, baseY, lookDeg, camY, focusRadiusPx * 1.5f, k)?.let(onSubjectSelected)
           }
         },
     ) {
-      drawRoom(w, h, camX, camY, anim, animateObjects, k)
+      drawRoom(w, h, camY, anim, animateObjects, k)
       active.let { focused ->
-        val fp = subjectPosition(focused, w, baseY, shelfShift, camX, camY)
+        val fp = subjectPosition(focused, w, baseY, lookDeg, camY)
         drawFocusRing(fp.x, fp.y - 79f * k, k)
       }
       for (subject in HomeSubject.entries) {
-        val p = subjectPosition(subject, w, baseY, shelfShift, camX, camY)
+        val p = subjectPosition(subject, w, baseY, lookDeg, camY)
         drawShelf(subject, p.x, p.y, subject == active, anim, animateObjects, k)
       }
     }
 
     for (subject in HomeSubject.entries) {
-      val p = subjectPosition(subject, w, baseY, shelfShift, camX, camY)
+      val p = subjectPosition(subject, w, baseY, lookDeg, camY)
       val isActive = subject == active
       val lift = if (isActive) 8f * k else 0f
       val labelY = p.y + labelLift(subject) * k - lift
@@ -303,8 +303,14 @@ private fun labelLift(subject: HomeSubject): Float = when (subject) {
 
 private data class PlacePos(val x: Float, val y: Float)
 
-private fun subjectPosition(subject: HomeSubject, w: Float, baseY: Float, shelfShift: Float, camX: Float, camY: Float): PlacePos {
-  val yaw = subject.yawDeg / YAW_SCALE
+private fun wrapDeg(value: Float): Float {
+  var v = (value + 540f) % 360f
+  if (v < 0f) v += 360f
+  return v - 180f
+}
+
+private fun subjectPosition(subject: HomeSubject, w: Float, baseY: Float, lookDeg: Float, camY: Float): PlacePos {
+  val delta = wrapDeg(subject.yawDeg - lookDeg)
   val stagger = when (subject) {
     HomeSubject.PHYSICS -> -10f
     HomeSubject.CHEMISTRY -> 12f
@@ -312,15 +318,14 @@ private fun subjectPosition(subject: HomeSubject, w: Float, baseY: Float, shelfS
     HomeSubject.MATHS -> 12f
     HomeSubject.SHOW_LEARN -> -10f
   }
-  return PlacePos(w / 2f + yaw * shelfShift - camX, baseY + stagger - camY * 0.25f)
+  return PlacePos(w / 2f + (delta / 180f) * (w * WORLD_HALF_FACTOR), baseY + stagger - camY * 0.25f)
 }
 
 private fun subjectAt(
   offset: Offset,
   w: Float,
   baseY: Float,
-  shelfShift: Float,
-  camX: Float,
+  lookDeg: Float,
   camY: Float,
   radiusPx: Float,
   k: Float,
@@ -328,7 +333,7 @@ private fun subjectAt(
   var best: HomeSubject? = null
   var bestDistance = radiusPx * radiusPx
   for (subject in HomeSubject.entries) {
-    val p = subjectPosition(subject, w, baseY, shelfShift, camX, camY)
+    val p = subjectPosition(subject, w, baseY, lookDeg, camY)
     val dx = offset.x - p.x
     val dy = offset.y - (p.y - 60f * k)
     val distance = dx * dx + dy * dy
@@ -343,15 +348,14 @@ private fun subjectAt(
 private fun nearestSubject(
   w: Float,
   baseY: Float,
-  shelfShift: Float,
-  camX: Float,
+  lookDeg: Float,
   camY: Float,
   radiusPx: Float,
 ): HomeSubject? {
   var best: HomeSubject? = null
   var bestDx = radiusPx
   for (subject in HomeSubject.entries) {
-    val p = subjectPosition(subject, w, baseY, shelfShift, camX, camY)
+    val p = subjectPosition(subject, w, baseY, lookDeg, camY)
     val dx = abs(p.x - w / 2f)
     if (dx < bestDx) {
       bestDx = dx
@@ -361,7 +365,7 @@ private fun nearestSubject(
   return best
 }
 
-private fun DrawScope.drawRoom(w: Float, h: Float, camX: Float, camY: Float, t: Float, animate: Boolean, k: Float) {
+private fun DrawScope.drawRoom(w: Float, h: Float, camY: Float, t: Float, animate: Boolean, k: Float) {
   drawRect(VlColors.Cream, size = Size(w, h))
 
   val floorTop = h * 0.70f
