@@ -15,14 +15,14 @@ limitations under the License.
 
 syntax = "proto3";
 
-package com.google.ai.edge.gallery.common.metrics;
+package vigyanlens.gallery.metrics;
 
 import "battery_metrics.proto";
 import "memory_metrics.proto";
 import "llm_config.proto";
 
 option java_multiple_files = true;
-option java_package = "com.google.ai.edge.gallery.common.metrics";
+option java_package = "vigyanlens.gallery.metrics";
 
 // Cancellation reason for the inference turn.
 enum CancellationReason {
@@ -59,7 +59,7 @@ message InferenceMetadata {
   // for this inference session (reuses the LlmConfig schema from
   // settings.proto; default_* fields hold the active runtime values rather than
   // static defaults).
-  com.google.ai.edge.gallery.proto.LlmConfig llm_config = 4;
+  vigyanlens.gallery.proto.LlmConfig llm_config = 4;
   // Model initialization duration in milliseconds (ms).
   optional int64 init_duration_ms = 5;
 }

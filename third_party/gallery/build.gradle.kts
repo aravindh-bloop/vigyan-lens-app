@@ -10,7 +10,7 @@ plugins {
 }
 
 android {
-  namespace = "com.google.ai.edge.gallery"
+  namespace = "in.synacle.vigyanlens.gallery"
 }
 
 dependencies {

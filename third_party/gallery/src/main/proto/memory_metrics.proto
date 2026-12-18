@@ -15,10 +15,10 @@ limitations under the License.
 
 syntax = "proto3";
 
-package com.google.ai.edge.gallery.common.metrics;
+package vigyanlens.gallery.metrics;
 
 option java_multiple_files = true;
-option java_package = "com.google.ai.edge.gallery.common.metrics";
+option java_package = "vigyanlens.gallery.metrics";
 
 // Memory consumption metrics during inference.
 message MemoryMetrics {
