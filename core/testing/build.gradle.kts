@@ -19,3 +19,8 @@ dependencies {
   api(project(":ai:router"))
   api(project(":domain:experiments"))
 }
+
+dependencies {
+  api(libs.kotlinx.coroutines.test)
+  api(libs.junit)
+}
