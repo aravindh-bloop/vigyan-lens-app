@@ -635,6 +635,8 @@ class DownloadWorker(context: Context, params: WorkerParameters) :
      * are left to resume or it didn't fail.
      */
     @VisibleForTesting
+    // Modified by VIGYAN LENS: Result.Failure is restricted API in WorkManager; upstream uses it.
+    @SuppressLint("RestrictedApi")
     fun withPartialBytes(
       result: ListenableWorker.Result,
       partialBytes: Long,
