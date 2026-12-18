@@ -83,6 +83,16 @@ private class FakeLlmRuntime(private val scope: CoroutineScope, var chunks: Int 
   }
 }
 
+private class FakeBackends(var ramGb: Float = 8f) : BackendPolicy {
+  val reports = mutableListOf<Pair<LlmBackend, Boolean>>()
+
+  override fun order(model: `in`.synacle.vigyanlens.ai.llm.api.LlmModel) = DeviceBackendPolicy.order(model, ramGb, gpuBad = false)
+
+  override fun report(model: `in`.synacle.vigyanlens.ai.llm.api.LlmModel, backend: LlmBackend, ok: Boolean, loadMs: Long) {
+    reports += backend to ok
+  }
+}
+
 private class FakeMemory : MemoryPressure {
   override val trimLevels = MutableSharedFlow<Int>(extraBufferCapacity = 4)
 }
@@ -96,8 +106,9 @@ class LiteRtTutorEngineTest {
     val thermal = FakeThermalMonitor()
     val memory = FakeMemory()
     val dispatchers = TestAppDispatchers(dispatcher)
+    val backends = FakeBackends()
     val engine =
-      LiteRtTutorEngine(runtime, FakeModelManager(ready = setOf(LlmModels.QWEN35_2B.id)), dispatchers, TestClock(scope.testScheduler), thermal, memory)
+      LiteRtTutorEngine(runtime, FakeModelManager(ready = setOf(LlmModels.QWEN35_2B.id)), backends, dispatchers, TestClock(scope.testScheduler), thermal, memory)
   }
 
   @Test
@@ -117,6 +128,16 @@ class LiteRtTutorEngineTest {
     assertTrue(r.engine.load(model).isOk)
     assertEquals(listOf(LlmBackend.GPU, LlmBackend.CPU), r.runtime.loads)
     assertEquals(LlmBackend.CPU, (r.engine.state.value as LlmLoadState.Loaded).backend)
+    assertEquals(listOf(LlmBackend.GPU to false, LlmBackend.CPU to true), r.backends.reports)
+    r.engine.unload()
+  }
+
+  @Test
+  fun phonesBelow8GbNeverTryGpu() = runTest {
+    val r = Rig(this)
+    r.backends.ramGb = 5.5f
+    assertTrue(r.engine.load(model).isOk)
+    assertEquals(listOf(LlmBackend.CPU), r.runtime.loads)
     r.engine.unload()
   }
 

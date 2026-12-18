@@ -23,4 +23,6 @@ internal abstract class LlmModule {
   @Binds abstract fun memory(impl: AndroidMemoryPressure): MemoryPressure
 
   @Binds abstract fun bench(impl: DefaultLlmBench): LlmBench
+
+  @Binds abstract fun backends(impl: DeviceBackendPolicy): BackendPolicy
 }

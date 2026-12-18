@@ -68,6 +68,7 @@ internal class LiteRtTutorEngine
 constructor(
   private val runtime: LlmRuntime,
   private val modelManager: ModelManager,
+  private val backends: BackendPolicy,
   private val dispatchers: AppDispatchers,
   private val clock: MonotonicClock,
   thermal: ThermalMonitor,
@@ -130,13 +131,16 @@ constructor(
       val thread = dispatchers.dedicated("llm-${model.id}")
       modelThread = thread
       val ctx = if (model.supportsImage) config.maxContextTokensWithImage else config.maxContextTokens
-      val t0 = clock.nowMillis()
-      var backend = model.preferredBackend
-      var error = withContext(thread.dispatcher) { runtime.load(path, backend, model.supportsImage, ctx) }
-      if (error != null && backend != LlmBackend.CPU) {
-        Log.w(TAG, "$backend load failed ($error); retrying on CPU")
-        backend = LlmBackend.CPU
-        error = withContext(thread.dispatcher) { runtime.load(path, backend, model.supportsImage, ctx) }
+      var t0 = clock.nowMillis()
+      var backend = LlmBackend.CPU
+      var error: String? = "no backend"
+      for (candidate in backends.order(model)) {
+        backend = candidate
+        t0 = clock.nowMillis()
+        error = withContext(thread.dispatcher) { runtime.load(path, candidate, model.supportsImage, ctx) }
+        backends.report(model, candidate, ok = error == null, loadMs = clock.nowMillis() - t0)
+        if (error == null) break
+        Log.w(TAG, "$candidate load failed ($error); trying the next backend")
       }
       if (error != null) {
         thread.close()

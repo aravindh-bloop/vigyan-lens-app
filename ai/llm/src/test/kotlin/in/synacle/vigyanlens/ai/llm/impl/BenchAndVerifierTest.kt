@@ -65,3 +65,14 @@ class BenchAndVerifierTest {
     assertEquals("abc123", GalleryModelManager.commitOf("https://huggingface.co/x/y/resolve/abc123/f.litertlm?download=true"))
   }
 }
+
+class BackendPolicyTest {
+  private val m = `in`.synacle.vigyanlens.ai.llm.api.LlmModels.QWEN35_2B
+
+  @Test
+  fun gpuOnlyOnBigPhonesAndNotAfterABadGpu() {
+    assertEquals(listOf(LlmBackend.GPU, LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = false))
+    assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 5.5f, gpuBad = false))
+    assertEquals(listOf(LlmBackend.CPU), DeviceBackendPolicy.order(m, 11.5f, gpuBad = true))
+  }
+}
