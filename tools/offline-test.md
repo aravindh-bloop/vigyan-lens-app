@@ -88,7 +88,7 @@ adb reverse tcp:8080 tcp:8080      # only if you want the PC server again
 | 2 | Run finished | PASS: `finished=true quiz=4`, PDF written (54 KB, plus a JSON) in both runs |
 | 3 | Pre-written line at once in all phases | PASS |
 | 4 | Personalised lines from the device | **Run 1 FAIL, run 2 PASS.** Run 1: ANALYZE/COMPARE/APPLY stayed pre-written, because the prefetch ran while Gemma was still loading, skipped the device and cached "none". Fixed (`TutorLines` now waits for a loading model, D-054). Run 2: all three arrived as `[DEVICE]`, 17 to 24 s each |
-| 5 | Follow-up answered on the device | **Run 1 PASS** (19.5 s, 31 tokens). **Run 2 FAIL**: it timed out at 30 s with an empty answer, so the UI would show "can't answer". Cause not found yet; the follow-up started while a prefetch generation was running. Open bug |
+| 5 | Follow-up answered on the device | **Run 1 PASS** (19.5 s, 31 tokens). **Run 2 FAIL**: it timed out at 30 s with an empty answer, so the UI would show "can't answer". Cause not found (the follow-up started while a prefetch generation was running). **Mitigated, not verified on device:** `TutorLines` now cancels and retries once when no token arrives for 15 s (D-056). Rerun this test to confirm |
 | 6 | Router never chose CLOUD | PASS: every `report` is `used=DEVICE` |
 | 7 | No network request from the app | PASS: no `VL_Cloud` line. The only `UnknownHost` lines are Google Play Services (other processes) |
 | 8 | Speech offline | PASS: `voice=en-in-x-enc-local`, every queued line spoken |

@@ -13,6 +13,10 @@ import `in`.synacle.vigyanlens.ai.router.api.AiTask
 import `in`.synacle.vigyanlens.ai.router.api.Target
 import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.FlowPreview
+import kotlinx.coroutines.TimeoutCancellationException
+import kotlinx.coroutines.flow.timeout
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -22,6 +26,7 @@ import kotlinx.coroutines.withTimeoutOrNull
  * returned final text has passed [NumberGuard] or is null. Every attempt is reported to the
  * router (target, latency, tokens).
  */
+@OptIn(FlowPreview::class)
 internal class TutorLines(
   private val router: AiRouter,
   private val engine: TutorEngine,
@@ -54,10 +59,25 @@ internal class TutorLines(
                   val st = engine.state.first { it !is LlmLoadState.Loading }
                   if (st !is LlmLoadState.Loaded) return@withTimeoutOrNull false
                 }
-                engine.generate(prompt.user, maxTokens).collect {
-                  sb.append(it)
-                  tokens++
-                  onPartial(sb.toString(), target)
+                // A native generation can stall after a cancelled one (seen once on the Redmi: 1 token, then
+                // silence for 30 s). If no token arrives for STALL_MS, cancel, reset and try once more.
+                suspend fun collectDevice(): Boolean =
+                  try {
+                    engine.generate(prompt.user, maxTokens).timeout(STALL_MS.milliseconds).collect {
+                      sb.append(it)
+                      tokens++
+                      onPartial(sb.toString(), target)
+                    }
+                    true
+                  } catch (e: TimeoutCancellationException) {
+                    Log.w(TAG, "device generation stalled after $tokens tokens")
+                    engine.cancel()
+                    false
+                  }
+                if (!collectDevice()) {
+                  sb.clear()
+                  tokens = 0
+                  if (!collectDevice()) return@withTimeoutOrNull false
                 }
               }
               Target.CLOUD ->
@@ -104,5 +124,8 @@ internal class TutorLines(
     /** On-device: a MID phone needs ~5.5 s to the first token + 40 tokens at ~5 tok/s (PERF.md). */
     const val DEVICE_TIMEOUT_MS = 30_000L
     const val CLOUD_TIMEOUT_MS = 10_000L
+
+    /** No token for this long = a stalled native generation (first token takes up to ~11 s on a MID phone). */
+    const val STALL_MS = 15_000L
   }
 }
