@@ -10,4 +10,7 @@ android { namespace = "in.synacle.vigyanlens.ai.router" }
 dependencies {
   api(project(":core:common"))
   implementation(project(":core:perf"))
+  implementation(project(":ai:llm"))
+  implementation(project(":ai:cloud"))
+  implementation(libs.androidx.datastore.preferences)
 }
