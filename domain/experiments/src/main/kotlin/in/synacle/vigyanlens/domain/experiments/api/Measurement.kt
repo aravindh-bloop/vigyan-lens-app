@@ -54,5 +54,17 @@ interface Measurement {
   /** The result so far, or null before enough data. */
   fun result(): MeasurementResult?
 
+  /**
+   * Which choice of the PREDICT phase with [predictionId] is right, decided in code from the
+   * result (e.g. "length_x4" -> index of "about 2 times as long"). Null if unknown.
+   */
+  fun correctChoice(predictionId: String): Int? = null
+
+  /**
+   * Outcome key for [phase]'s pre-written `explanations` (e.g. "milky", "too_few_swings"). Null
+   * means the runtime's own choice: COMPARE uses "correct"/"incorrect", others "default".
+   */
+  fun outcome(phase: PhaseKind): String? = null
+
   fun reset()
 }

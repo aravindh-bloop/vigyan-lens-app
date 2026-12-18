@@ -96,6 +96,8 @@
         "Measure the new length and type it in.",
         "Let the phone swing again, gently, the same way as before."
       ],
+      "sensor": "gyro",
+      "qualityGates": ["maxAmplitude:15deg", "minSwings:4", "swinging"],
       "personalize": true,
       "explanations": {
         "default": "Clocks with pendulums use this idea. To make a pendulum clock run slower, you make its pendulum longer."

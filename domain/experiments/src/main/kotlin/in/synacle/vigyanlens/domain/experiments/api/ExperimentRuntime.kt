@@ -23,6 +23,12 @@ data class RuntimeState(
   val gates: List<GateStatus> = emptyList(),
   val result: MeasurementResult? = null,
   val quizAnswers: Map<Int, Int> = emptyMap(),
+  /** Correct answers so far, once the quiz has started. */
+  val quizScore: Int? = null,
+  /** Whether the prediction was right (COMPARE onwards), or null if not judged. */
+  val predictionCorrect: Boolean? = null,
+  /** Numbers the student typed (SetInput), e.g. "length" = 0.5. */
+  val inputs: Map<String, Double> = emptyMap(),
   val finished: Boolean = false,
   /** Path of the saved lab record (JSON + PDF) once QUIZ_RECORD completes. */
   val labRecordPath: String? = null,

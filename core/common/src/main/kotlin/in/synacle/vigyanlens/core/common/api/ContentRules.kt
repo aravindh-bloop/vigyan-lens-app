@@ -70,14 +70,14 @@ object ContentRules {
           if (n < 2) out += SchemaViolation("$path.choices", "a predict phase needs 2 to 5 choices")
           if (p.str("predictionId") == null) out += SchemaViolation("$path.predictionId", "a predict phase needs a predictionId (the measurement uses it to judge the guess)")
         }
-        "measure" -> {
-          val sensor = p.str("sensor")
-          if (sensor == null) out += SchemaViolation("$path.sensor", "a measure phase must name its sensor")
-          else if (sensor !in inputs) out += SchemaViolation("$path.sensor", "\"$sensor\" is not listed in $.inputs")
-        }
+        "measure" -> if (p.str("sensor") == null) out += SchemaViolation("$path.sensor", "a measure phase must name its sensor")
+      }
+      // Any phase may measure (e.g. a second trial in apply); its sensor must be an input.
+      p.str("sensor")?.let { sensor ->
+        if (sensor !in inputs) out += SchemaViolation("$path.sensor", "\"$sensor\" is not listed in $.inputs")
       }
       p["explanations"]?.let { ex ->
-        if (ex is JsonObject && "default" !in ex) out += SchemaViolation("$path.explanations", "needs a \"default\" entry, used when no other outcome matches")
+        if (ex is JsonObject && ex.isNotEmpty() && "default" !in ex) out += SchemaViolation("$path.explanations", "needs a \"default\" entry, used when no other outcome matches")
       }
       // Every placeholder must name a declared result, so code can always fill it.
       textsOf(p).forEach { (sub, text) -> checkPlaceholders(text, "$path$sub", resultSet, out) }
