@@ -30,14 +30,17 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
 /**
  * [ModelManager] over the reused Gallery downloader (WorkManager worker with HTTP Range resume).
  * Adds what Gallery lacks: Wi-Fi-only by default, a free-space check, and SHA-256 verification.
  *
- * Debug sideload: a file pushed to `<externalFilesDir>/sideload/<fileName>` with the right size is
- * used as is (for gated models such as Gemma 3 1B): see tools/models/sideload.sh.
+ * Debug sideload: adb can only push to external storage, so a file pushed to
+ * `<externalFilesDir>/sideload/<fileName>` with the right size is moved once into internal storage
+ * (`<filesDir>/sideload/`), because loading through FUSE is slow. See tools/models/sideload.sh.
  */
 @Singleton
 internal class GalleryModelManager
@@ -77,17 +80,37 @@ constructor(@ApplicationContext private val context: Context, private val dispat
         ),
     )
 
-  private fun sideloadFile(m: LlmModel): File? = context.getExternalFilesDir("sideload")?.let { File(it, m.fileName) }
+  private fun pushedFile(m: LlmModel): File? = context.getExternalFilesDir("sideload")?.let { File(it, m.fileName) }
+
+  private fun sideloadFile(m: LlmModel): File = File(File(context.filesDir, "sideload").apply { mkdirs() }, m.fileName)
+
+  /** Moves an adb-pushed file from external to internal storage (copy + delete, FUSE can't rename across). */
+  private fun adoptPushed(m: LlmModel) {
+    val pushed = pushedFile(m) ?: return
+    if (!pushed.exists() || pushed.length() != m.sizeBytes) return
+    set(ModelStatus(m.id, ModelInstallState.VERIFYING, 0, m.sizeBytes, sideloaded = true))
+    val target = sideloadFile(m)
+    val t0 = System.nanoTime()
+    pushed.copyTo(target, overwrite = true, bufferSize = 1 shl 20)
+    Log.i(TAG, "moved sideloaded ${m.fileName} to internal storage in ${(System.nanoTime() - t0) / 1_000_000} ms")
+    pushed.delete()
+    pushed.parentFile?.listFiles { f -> f.name.startsWith(m.fileName + "_") }?.forEach { it.delete() }
+  }
 
   private fun downloadedFile(m: LlmModel): File = File(galleryModels.getValue(m.id).getPath(context))
 
   private fun verifiedMarker(f: File) = File(f.parentFile, f.name + ".verified")
 
+  private val refreshLock = Mutex()
+
   override suspend fun refresh() =
-    withContext(dispatchers.io) {
+    withContext(dispatchers.io) { refreshLock.withLock { refreshLocked() } }
+
+  private fun refreshLocked() {
       for (m in catalog) {
+        adoptPushed(m)
         val side = sideloadFile(m)
-        if (side != null && side.exists() && side.length() == m.sizeBytes) {
+        if (side.exists() && side.length() == m.sizeBytes) {
           set(ModelStatus(m.id, ModelInstallState.READY, m.sizeBytes, m.sizeBytes, sideloaded = true))
           continue
         }
@@ -104,13 +127,15 @@ constructor(@ApplicationContext private val context: Context, private val dispat
           }
         )
       }
-    }
+  }
 
   override suspend fun download(modelId: String, allowMobileData: Boolean): Outcome<Unit> {
     val m = LlmModels.byId(modelId) ?: return Outcome.Err(AppError.Invalid("unknown model $modelId"))
     val status = _statuses.value[modelId]
     if (status?.state == ModelInstallState.READY) return Outcome.Unit
-    val needed = m.sizeBytes - (status?.receivedBytes ?: 0)
+    // The download plus the CPU weight cache LiteRT-LM builds next to it on first load
+    // (measured: 765 MB for a 965 MB model, i.e. ~0.8x).
+    val needed = m.sizeBytes - (status?.receivedBytes ?: 0) + (m.sizeBytes * CACHE_FACTOR).toLong()
     val free = withContext(dispatchers.io) { StatFs(getModelStorageDir(context).absolutePath).availableBytes }
     if (free < needed + STORAGE_MARGIN_BYTES) {
       return Outcome.Err(AppError.Unavailable("not enough storage: need ${mb(needed + STORAGE_MARGIN_BYTES)} MB, free ${mb(free)} MB"))
@@ -158,7 +183,12 @@ constructor(@ApplicationContext private val context: Context, private val dispat
         repository.cancelDownloadModel(it)
         storage.deleteDirFromModelsDir(it.normalizedName)
       }
-      sideloadFile(m)?.delete()
+      sideloadFile(m).let { f ->
+        f.delete()
+        deleteRuntimeCaches(f)
+      }
+      pushedFile(m)?.delete()
+      deleteRuntimeCaches(downloadedFile(m))
       set(ModelStatus(m.id, ModelInstallState.NOT_DOWNLOADED, 0, m.sizeBytes))
       Outcome.Unit
     }
@@ -167,8 +197,13 @@ constructor(@ApplicationContext private val context: Context, private val dispat
     val m = LlmModels.byId(modelId) ?: return null
     if (_statuses.value[modelId]?.state != ModelInstallState.READY) return null
     val side = sideloadFile(m)
-    if (side != null && side.exists() && side.length() == m.sizeBytes) return side.absolutePath
+    if (side.exists() && side.length() == m.sizeBytes) return side.absolutePath
     return downloadedFile(m).takeIf { it.exists() }?.absolutePath
+  }
+
+  /** LiteRT-LM writes `<file>_<stamp>_<size>.xnnpack_cache` and `..._mldrift_*.bin` next to the model. */
+  private fun deleteRuntimeCaches(model: File) {
+    model.parentFile?.listFiles { f -> f.name.startsWith(model.name + "_") }?.forEach { it.delete() }
   }
 
   private fun set(status: ModelStatus) = _statuses.update { it + (status.modelId to status) }
@@ -176,6 +211,7 @@ constructor(@ApplicationContext private val context: Context, private val dispat
   companion object {
     private const val TAG = "VL_ModelManager"
     private const val STORAGE_MARGIN_BYTES = 300L * 1024 * 1024
+    private const val CACHE_FACTOR = 0.8
 
     private fun mb(b: Long) = b / (1024 * 1024)
 

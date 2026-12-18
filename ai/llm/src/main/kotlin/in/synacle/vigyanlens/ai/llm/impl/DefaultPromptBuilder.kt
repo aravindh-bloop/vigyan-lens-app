@@ -89,7 +89,7 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
         "- Reply in 2 or 3 short, simple sentences.\n" +
         "- Use only the numbers given in the message. Never invent, estimate or calculate new numbers.\n" +
         "- Explain the science idea behind the student's result in everyday words.\n" +
-        "- If you are not sure, say \"I'm not sure.\"\n" +
+        "- If you do not know the answer, reply only \"I'm not sure.\" Otherwise do not say it.\n" +
         "- No lists, no markdown, no emojis."
 
     /** System prefix for structured (JSON) generations. */

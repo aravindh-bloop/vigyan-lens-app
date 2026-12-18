@@ -630,25 +630,13 @@ fun resolveEffectiveSoc(context: Context? = null, fallbackSoc: String = ""): Str
   }
 
 /**
- * Returns the base directory for storing models. On Pixel 11 with "CD1A" builds and Tensor G5/G6
- * (Pixel 10/11) devices with "CP4A" builds, internal app storage (filesDir) is used to avoid FUSE
- * filesystem issues when loading large model buffers.
+ * Returns the base directory for storing models.
+ *
+ * Modified by VIGYAN LENS: always internal app storage (filesDir). Upstream used it only on some
+ * Pixels "to avoid FUSE filesystem issues when loading large model buffers"; on a Redmi Note 12 a
+ * cached CPU load from external storage still took 72 s, so we avoid FUSE on every phone.
  */
-fun getModelStorageDir(context: Context): File {
-  val buildId = Build.ID
-  val useInternalStorage =
-    when {
-      buildId == null -> false
-      buildId.startsWith("CD1A") -> isPixel11(context)
-      buildId.startsWith("CP4A") -> isTensorG5(context) || isTensorG6(context)
-      else -> false
-    }
-  return if (useInternalStorage) {
-    context.filesDir
-  } else {
-    context.getExternalFilesDir(null) ?: context.filesDir
-  }
-}
+fun getModelStorageDir(context: Context): File = context.filesDir
 
 fun isPixelDevice(): Boolean {
   return Build.MODEL != null && Build.MODEL.lowercase().contains("pixel")
