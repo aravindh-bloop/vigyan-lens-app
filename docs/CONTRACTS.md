@@ -55,6 +55,26 @@ layout), `measuring` (bool), `showPrediction` (bool).
 Per-experiment keys are declared in each spec's `sceneKeys` and listed here when the spec lands
 (Phase 3): `phys-pendulum`, `bio-pulse`, `math-clinometer`, `chem-limewater`.
 
+### `phys-pendulum` (`PendulumScene`; BRAIN: `PendulumMeasurement`)
+
+| Key | Type | Meaning |
+|---|---|---|
+| `phase`, `bench`, `measuring`, `showPrediction` | common | `bench` per phase: `intro`, `predict`, `setup`, `measuring`, `graph`, `result`, `compare`, `apply`, `record` |
+| `angleDeg` | float | Live swing angle from the gyro, degrees (display-smoothed), ~15 Hz while measuring |
+| `swingCount` | int | Full swings timed so far in this trial |
+| `periodS` | float | Latest time for one swing, s (0 until measured) |
+| `lengthM` | float | String length the student typed, m |
+| `trial` | int | 1 = long string (MEASURE), 2 = short string (APPLY) |
+| `gate` | string | `""` when good, else `notSwinging`, `tooFewSwings`, `tooWide`, `twisting` (show the hint) |
+
+StudentActions the pendulum uses:
+- `SetInput("length", metres)`: from the lab UI's length field, in SETUP and APPLY.
+- `Predict(i)`: in PREDICT.
+- `Retry`: restarts the current trial.
+- `Next` / `Back` / `AnswerQuiz` / `Ask`.
+
+No hand actions are needed.
+
 ## Generic AR kit scene ids (for planned lessons)
 
 Listed here in Phase 4, when the planner lands; WORLD provides the matching AR kit scenes.
