@@ -60,6 +60,7 @@ dependencies {
   implementation(project(":ai:cloud"))
   implementation(project(":ai:router"))
   implementation(project(":domain:experiments"))
+  implementation(project(":domain:showlearn"))
   implementation(project(":feature:home"))
   implementation(project(":feature:lab"))
   implementation(project(":feature:heroes"))

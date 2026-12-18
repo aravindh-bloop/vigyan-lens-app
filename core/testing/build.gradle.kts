@@ -18,6 +18,7 @@ dependencies {
   api(project(":ai:cloud"))
   api(project(":ai:router"))
   api(project(":domain:experiments"))
+  api(project(":domain:showlearn"))
 }
 
 dependencies {
