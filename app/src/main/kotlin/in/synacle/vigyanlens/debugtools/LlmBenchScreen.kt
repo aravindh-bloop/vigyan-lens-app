@@ -1,5 +1,6 @@
 package `in`.synacle.vigyanlens.debugtools
 
+import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptKind
 import android.view.WindowManager
 import androidx.activity.compose.LocalActivity
 import androidx.compose.foundation.layout.Arrangement
@@ -40,7 +41,7 @@ import java.util.Locale
  * while it runs so the phone does not sleep in the middle of a measurement.
  */
 @Composable
-fun LlmBenchScreen(autoRunModels: List<String>? = null, vm: LlmBenchViewModel = hiltViewModel()) {
+fun LlmBenchScreen(autoRunModels: List<String>? = null, autoRunKinds: Set<BenchPromptKind>? = null, vm: LlmBenchViewModel = hiltViewModel()) {
   val s by vm.state.collectAsStateWithLifecycle()
   val activity = LocalActivity.current
   DisposableEffect(s.running) {
@@ -49,7 +50,7 @@ fun LlmBenchScreen(autoRunModels: List<String>? = null, vm: LlmBenchViewModel = 
   }
   LaunchedEffect(Unit) {
     vm.onEvent(LlmBenchEvent.Refresh)
-    if (!autoRunModels.isNullOrEmpty()) vm.onEvent(LlmBenchEvent.AutoRun(autoRunModels))
+    if (!autoRunModels.isNullOrEmpty()) vm.onEvent(LlmBenchEvent.AutoRun(autoRunModels, autoRunKinds))
   }
 
   LazyColumn(

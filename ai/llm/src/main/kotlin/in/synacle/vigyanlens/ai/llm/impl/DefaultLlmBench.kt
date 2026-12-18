@@ -62,9 +62,9 @@ constructor(
 ) : LlmBench {
   private val power = context.getSystemService(Context.POWER_SERVICE) as PowerManager
 
-  override fun run(modelIds: List<String>, prompts: List<BenchPrompt>): Flow<BenchEvent> =
+  override fun run(modelIds: List<String>, prompts: List<BenchPrompt>, kinds: Set<BenchPromptKind>): Flow<BenchEvent> =
     flow {
-      val set = prompts.ifEmpty { loadDefaultPrompts() }
+      val set = prompts.ifEmpty { loadDefaultPrompts() }.filter { it.kind in kinds }
       val results = ArrayList<BenchModelResult>()
       for ((i, id) in modelIds.withIndex()) {
         if (i > 0) {

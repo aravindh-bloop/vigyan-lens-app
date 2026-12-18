@@ -1,5 +1,6 @@
 package `in`.synacle.vigyanlens.navigation
 
+import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptKind
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -27,7 +28,9 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
  * core/designsystem when the WORLD side ships it.
  */
 @Composable
-fun VigyanLensNavHost(autoBenchModels: List<String>? = null, autoCloudCheck: Boolean = false) {
+fun VigyanLensNavHost(
+  autoBenchModels: List<String>? = null,
+  autoBenchKinds: Set<BenchPromptKind>? = null, autoCloudCheck: Boolean = false) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
     Surface(modifier = Modifier.fillMaxSize()) {
@@ -41,7 +44,7 @@ fun VigyanLensNavHost(autoBenchModels: List<String>? = null, autoCloudCheck: Boo
         }
         // Developer tools: compiled out of release by R8 (BuildConfig.DEBUG is a constant).
         if (BuildConfig.DEBUG) {
-          composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels) }
+          composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
         }
       }

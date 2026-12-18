@@ -5,6 +5,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import `in`.synacle.vigyanlens.ai.llm.api.BenchEvent
 import `in`.synacle.vigyanlens.ai.llm.api.BenchModelResult
+import `in`.synacle.vigyanlens.ai.llm.api.BenchPromptKind
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBench
 import `in`.synacle.vigyanlens.ai.llm.api.LlmModel
 import `in`.synacle.vigyanlens.ai.llm.api.ModelManager
@@ -44,7 +45,7 @@ sealed interface LlmBenchEvent {
   data object Stop : LlmBenchEvent
 
   /** Select [modelIds] and run once they are READY (debug launch extra). */
-  data class AutoRun(val modelIds: List<String>) : LlmBenchEvent
+  data class AutoRun(val modelIds: List<String>, val kinds: Set<BenchPromptKind>? = null) : LlmBenchEvent
 }
 
 /** Debug-only LLM bench (Phase 1.1). Not reachable in release builds. */
@@ -73,7 +74,7 @@ class LlmBenchViewModel @Inject constructor(private val models: ModelManager, pr
         viewModelScope.launch {
           models.refresh()
           local.update { it.copy(selected = e.modelIds.toSet()) }
-          run()
+          run(e.kinds ?: BenchPromptKind.entries.toSet())
         }
       LlmBenchEvent.Stop -> {
         job?.cancel()
@@ -82,13 +83,13 @@ class LlmBenchViewModel @Inject constructor(private val models: ModelManager, pr
     }
   }
 
-  private fun run() {
+  private fun run(kinds: Set<BenchPromptKind> = BenchPromptKind.entries.toSet()) {
     if (job?.isActive == true) return
     val ids = models.catalog.map { it.id }.filter { it in local.value.selected }
     local.update { it.copy(running = true, results = emptyList(), csvPath = null, progress = "starting") }
     job =
       viewModelScope.launch {
-        bench.run(ids, emptyList()).collect { ev ->
+        bench.run(ids, emptyList(), kinds).collect { ev ->
           when (ev) {
             is BenchEvent.Progress -> local.update { it.copy(progress = "${ev.modelId}: ${ev.message}") }
             is BenchEvent.ModelDone -> local.update { it.copy(results = it.results + ev.result) }

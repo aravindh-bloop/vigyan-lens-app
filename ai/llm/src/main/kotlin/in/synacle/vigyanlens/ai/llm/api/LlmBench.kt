@@ -72,5 +72,10 @@ sealed interface BenchEvent {
 
 /** Debug-only LLM benchmark (Phase 1.1). Implemented by BRAIN. */
 interface LlmBench {
-  fun run(modelIds: List<String>, prompts: List<BenchPrompt>): Flow<BenchEvent>
+  /** Runs [prompts] (or the bundled set when empty), keeping only prompts of [kinds]. */
+  fun run(
+    modelIds: List<String>,
+    prompts: List<BenchPrompt>,
+    kinds: Set<BenchPromptKind> = BenchPromptKind.entries.toSet(),
+  ): Flow<BenchEvent>
 }
