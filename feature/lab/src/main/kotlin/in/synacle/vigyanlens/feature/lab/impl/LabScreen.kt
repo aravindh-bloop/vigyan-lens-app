@@ -17,8 +17,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
@@ -116,6 +116,7 @@ fun LabScreen(
     modifier = modifier
       .fillMaxSize()
       .background(VlColors.Cream)
+      .statusBarsPadding()
       .navigationBarsPadding(),
   ) {
     when (state.status) {
@@ -473,7 +474,14 @@ private fun ResultRow(result: ResultUi) {
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
-    Text(result.label, style = MaterialTheme.typography.bodyLarge, color = VlColors.Ink, modifier = Modifier.weight(1f))
+    Text(
+      result.label,
+      style = MaterialTheme.typography.bodyLarge,
+      color = VlColors.Ink,
+      modifier = Modifier
+        .weight(1f)
+        .padding(end = VlSpacing.sm),
+    )
     Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(VlSpacing.xs)) {
       Text(result.value, style = MaterialTheme.typography.headlineMedium, color = VlColors.SkyDeep)
       if (result.unit.isNotEmpty()) {
@@ -547,6 +555,12 @@ private fun FinishedCard(state: LabUiState) {
   }
 }
 
+/** [LiveValue] carries a raw [Double], so the screen presents it; result rows are never touched. */
+private fun liveText(value: Double): String {
+  val tenth = kotlin.math.round(value * 10.0) / 10.0
+  return if (tenth % 1.0 == 0.0) tenth.toLong().toString() else tenth.toString()
+}
+
 /**
  * The graph. This is the only place [live] is collected, so the ~15 Hz updates recompose this
  * card and nothing else (docs/UI_CONTRACT.md rule 4).
@@ -569,7 +583,7 @@ private fun GraphCard(live: StateFlow<LiveUi>, label: String) {
         ) {
           Text(value.label, style = MaterialTheme.typography.bodyLarge, color = VlColors.Ink)
           Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(VlSpacing.xs)) {
-            Text(value.value.toString(), style = MaterialTheme.typography.titleMedium, color = VlColors.SkyDeep)
+            Text(liveText(value.value), style = MaterialTheme.typography.titleMedium, color = VlColors.SkyDeep)
             if (value.unit.isNotEmpty()) {
               Text(value.unit, style = MaterialTheme.typography.labelMedium, color = VlColors.Muted, modifier = Modifier.padding(bottom = 2.dp))
             }

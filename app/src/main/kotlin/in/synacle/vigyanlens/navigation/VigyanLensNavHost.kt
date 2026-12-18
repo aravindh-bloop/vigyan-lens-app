@@ -20,6 +20,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -101,7 +102,7 @@ private fun BoxScope.DebugToolsMenu(onBench: () -> Unit, onCloud: () -> Unit, on
     modifier = Modifier
       .align(Alignment.BottomStart)
       .navigationBarsPadding()
-      .padding(VlSpacing.screen),
+      .padding(start = VlSpacing.screen, bottom = 130.dp),
   ) {
     VlIconButton(
       label = stringResource(R.string.debug_tools),
