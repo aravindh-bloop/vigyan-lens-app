@@ -2,30 +2,102 @@
   "id": "phys-pendulum",
   "version": 1,
   "subject": "physics",
-  "classLevel": [7, 8],
+  "classLevel": [
+    7,
+    8
+  ],
   "title": "Pendulum",
   "summary": "Swing your phone on a string and find out what decides how long one swing takes.",
-  "conceptTags": ["pendulum", "time period", "oscillation", "length", "gravity", "motion and time"],
+  "conceptTags": [
+    "pendulum",
+    "time period",
+    "oscillation",
+    "length",
+    "gravity",
+    "motion and time"
+  ],
   "measurement": "PendulumMeasurement",
   "arScene": "PendulumScene",
-  "inputs": ["gyro", "touch"],
+  "inputs": [
+    "gyro",
+    "touch"
+  ],
   "offlineReady": true,
   "results": [
-    { "key": "length", "label": "String length", "unit": "m", "decimals": 2 },
-    { "key": "period", "label": "Time for one swing", "unit": "s", "decimals": 2 },
-    { "key": "swings", "label": "Swings measured", "unit": "", "decimals": 0 },
-    { "key": "shortLength", "label": "Short string length", "unit": "m", "decimals": 2 },
-    { "key": "shortPeriod", "label": "Time for one swing (short string)", "unit": "s", "decimals": 2 },
-    { "key": "periodRatio", "label": "Long swing time ÷ short swing time", "unit": "", "decimals": 2 },
-    { "key": "gEstimate", "label": "Gravity worked out from your swings", "unit": "m/s²", "decimals": 1 }
+    {
+      "key": "length",
+      "label": "String length",
+      "unit": "m",
+      "decimals": 2
+    },
+    {
+      "key": "period",
+      "label": "Time for one swing",
+      "unit": "s",
+      "decimals": 2
+    },
+    {
+      "key": "swings",
+      "label": "Swings measured",
+      "unit": "",
+      "decimals": 0
+    },
+    {
+      "key": "shortLength",
+      "label": "Short string length",
+      "unit": "m",
+      "decimals": 2
+    },
+    {
+      "key": "shortPeriod",
+      "label": "Time for one swing (short string)",
+      "unit": "s",
+      "decimals": 2
+    },
+    {
+      "key": "periodRatio",
+      "label": "Long swing time ÷ short swing time",
+      "unit": "",
+      "decimals": 2
+    },
+    {
+      "key": "gEstimate",
+      "label": "Gravity worked out from your swings",
+      "unit": "m/s²",
+      "decimals": 1
+    }
   ],
   "sceneKeys": [
-    { "key": "angleDeg", "type": "float", "description": "Current swing angle from the gyro, degrees, positive to the right." },
-    { "key": "swingCount", "type": "int", "description": "Full swings counted so far in this trial." },
-    { "key": "periodS", "type": "float", "description": "Latest measured time for one swing, seconds (0 until measured)." },
-    { "key": "lengthM", "type": "float", "description": "String length the student entered for this trial, metres." },
-    { "key": "trial", "type": "int", "description": "1 for the long string, 2 for the short string." },
-    { "key": "gate", "type": "string", "description": "Empty when the reading is good, else one of: tooWide, tooFewSwings, notSwinging, twisting." }
+    {
+      "key": "angleDeg",
+      "type": "float",
+      "description": "Current swing angle from the gyro, degrees, positive to the right."
+    },
+    {
+      "key": "swingCount",
+      "type": "int",
+      "description": "Full swings counted so far in this trial."
+    },
+    {
+      "key": "periodS",
+      "type": "float",
+      "description": "Latest measured time for one swing, seconds (0 until measured)."
+    },
+    {
+      "key": "lengthM",
+      "type": "float",
+      "description": "String length the student entered for this trial, metres."
+    },
+    {
+      "key": "trial",
+      "type": "int",
+      "description": "1 for the long string, 2 for the short string."
+    },
+    {
+      "key": "gate",
+      "type": "string",
+      "description": "Empty when the reading is good, else one of: tooWide, tooFewSwings, notSwinging, twisting."
+    }
   ],
   "params": {
     "sampleRateHz": 50,
@@ -40,14 +112,23 @@
     {
       "kind": "hook",
       "tutor": "A swing in the park goes back and forth again and again. Does a big push make each swing take longer? Let's find out with your phone.",
-      "arState": { "bench": "intro" }
+      "arState": {
+        "bench": "intro"
+      }
     },
     {
       "kind": "predict",
       "tutor": "Imagine the string is made 4 times as long. What happens to the time for one swing?",
-      "choices": ["It stays the same", "It becomes about 2 times as long", "It becomes about 4 times as long", "It becomes half as long"],
+      "choices": [
+        "It stays the same",
+        "It becomes about 2 times as long",
+        "It becomes about 4 times as long",
+        "It becomes half as long"
+      ],
       "predictionId": "length_x4",
-      "arState": { "bench": "predict" }
+      "arState": {
+        "bench": "predict"
+      }
     },
     {
       "kind": "setup",
@@ -58,19 +139,29 @@
         "Measure the string from the knot at the top to the middle of the phone.",
         "Type that length into the app."
       ],
-      "arState": { "bench": "setup" }
+      "arState": {
+        "bench": "setup"
+      }
     },
     {
       "kind": "measure",
       "tutor": "Pull the phone a little to one side, no more than a hand's width, and let go. Don't push it. Keep still while it swings.",
       "sensor": "gyro",
-      "qualityGates": ["maxAmplitude:15deg", "minSwings:4", "swinging"],
-      "arState": { "bench": "measuring" }
+      "qualityGates": [
+        "maxAmplitude:15deg",
+        "minSwings:4",
+        "swinging"
+      ],
+      "arState": {
+        "bench": "measuring"
+      }
     },
     {
       "kind": "visualize",
       "tutor": "The wave on the screen is your phone swinging. Each hill and valley pair is one full swing there and back.",
-      "arState": { "bench": "graph" }
+      "arState": {
+        "bench": "graph"
+      }
     },
     {
       "kind": "analyze",
@@ -79,7 +170,9 @@
       "explanations": {
         "default": "The app timed {swings} swings and took the average, so one slow or quick swing does not spoil the answer. A pendulum's swing time depends on the length of the string, not on how hard you let it go."
       },
-      "arState": { "bench": "result" }
+      "arState": {
+        "bench": "result"
+      }
     },
     {
       "kind": "compare",
@@ -90,7 +183,9 @@
         "incorrect": "Good try. A string 4 times as long makes each swing only about 2 times as long, not 4 times. The swing time grows more slowly than the length.",
         "default": "A longer string makes a slower swing, but the swing time grows more slowly than the length: 4 times the length gives about 2 times the swing time."
       },
-      "arState": { "bench": "compare" }
+      "arState": {
+        "bench": "compare"
+      }
     },
     {
       "kind": "apply",
@@ -101,43 +196,374 @@
         "Let the phone swing again, gently, the same way as before."
       ],
       "sensor": "gyro",
-      "qualityGates": ["maxAmplitude:15deg", "minSwings:4", "swinging"],
+      "qualityGates": [
+        "maxAmplitude:15deg",
+        "minSwings:4",
+        "swinging"
+      ],
       "personalize": true,
       "explanations": {
         "default": "Clocks with pendulums use this idea. To make a pendulum clock run slower, you make its pendulum longer."
       },
-      "arState": { "bench": "apply" }
+      "arState": {
+        "bench": "apply"
+      }
     },
     {
       "kind": "quiz_record",
       "tutor": "Great experimenting! Answer a few questions, then save your lab record.",
-      "arState": { "bench": "record" }
+      "arState": {
+        "bench": "record"
+      }
     }
   ],
   "quiz": [
     {
       "q": "What changes the time for one swing of a pendulum the most?",
-      "options": ["How hard you push it", "The length of the string", "The colour of the weight"],
+      "options": [
+        "How hard you push it",
+        "The length of the string",
+        "The colour of the weight"
+      ],
       "answer": 1,
       "explain": "For small swings, only the length of the string (and gravity) decides the swing time."
     },
     {
       "q": "You make a pendulum's string longer. What happens to each swing?",
-      "options": ["It takes longer", "It takes less time", "It takes the same time"],
+      "options": [
+        "It takes longer",
+        "It takes less time",
+        "It takes the same time"
+      ],
       "answer": 0,
       "explain": "A longer pendulum swings more slowly, so each swing takes longer."
     },
     {
       "q": "Why did the app time several swings instead of just one?",
-      "options": ["To make the phone warm", "To get a more reliable average", "Because one swing is too fast to see"],
+      "options": [
+        "To make the phone warm",
+        "To get a more reliable average",
+        "Because one swing is too fast to see"
+      ],
       "answer": 1,
       "explain": "Averaging many swings means one uneven swing does not spoil the result."
     },
     {
       "q": "A pendulum clock is running too fast. What should you do to its pendulum?",
-      "options": ["Make it shorter", "Make it longer", "Make it heavier"],
+      "options": [
+        "Make it shorter",
+        "Make it longer",
+        "Make it heavier"
+      ],
       "answer": 1,
       "explain": "A longer pendulum swings more slowly, so the clock ticks more slowly."
     }
-  ]
+  ],
+  "concepts": [
+    {
+      "id": "pendulum",
+      "title": "What is a pendulum?",
+      "simple_explanation": "A pendulum is a weight hanging from a string. When you pull it aside and let go, it swings back and forth again and again.",
+      "analogy": "A child on a playground swing is a pendulum. The seat is the weight and the chains are the string.",
+      "diagram_hint": "A string fixed at the top, a bob at the bottom, and a dotted arc showing the swing.",
+      "key_terms": [
+        "pendulum",
+        "bob"
+      ]
+    },
+    {
+      "id": "period",
+      "title": "Time for one swing",
+      "simple_explanation": "One full swing means going out and coming back to where you started. The time this takes is called the period. We write it as T.",
+      "analogy": "It is like the time one tick-tock of a wall clock takes.",
+      "diagram_hint": "The arc from the right end to the left end and back, marked as one swing.",
+      "key_terms": [
+        "period"
+      ]
+    },
+    {
+      "id": "length",
+      "title": "Length decides the period",
+      "simple_explanation": "A longer string makes each swing take longer. A shorter string makes each swing quicker. Four times the length gives twice the period.",
+      "analogy": "A long rope swing moves slowly and lazily. A short one flicks back and forth quickly.",
+      "diagram_hint": "Two pendulums side by side, one long and one short, with their swing times written below.",
+      "key_terms": [
+        "string length"
+      ]
+    },
+    {
+      "id": "small_swings",
+      "title": "Keep the swing small",
+      "simple_explanation": "The simple rule works best for small swings, about 15 degrees or less. The angle of the swing is called the amplitude. Very wide swings take slightly longer.",
+      "analogy": "Think of rolling a marble in a shallow bowl. A gentle roll behaves the same way every time.",
+      "diagram_hint": "A small arc marked 15 degrees, and a wide arc crossed out.",
+      "key_terms": [
+        "amplitude"
+      ]
+    },
+    {
+      "id": "energy",
+      "title": "Height and speed trade places",
+      "simple_explanation": "At the top of the swing the bob is high and stops for a moment. At the bottom it is low and moves fastest. Energy keeps swapping between height and speed.",
+      "analogy": "It is like a skateboarder rolling down one side of a ramp and up the other.",
+      "diagram_hint": "An arc with arrows: slow and high at the ends, fast and low in the middle.",
+      "key_terms": [
+        "energy",
+        "gravity"
+      ]
+    }
+  ],
+  "formulas": [
+    {
+      "name": "Time for one swing",
+      "expression": "T = 2*pi*sqrt(L/g)",
+      "display": "T = 2π√(L/g)",
+      "symbols": [
+        {
+          "symbol": "T",
+          "meaning": "time for one full swing (the period)",
+          "unit": "s"
+        },
+        {
+          "symbol": "L",
+          "meaning": "length of the string, from the knot to the middle of the weight",
+          "unit": "m"
+        },
+        {
+          "symbol": "g",
+          "meaning": "how strongly gravity pulls",
+          "unit": "m/s^2"
+        }
+      ],
+      "derivation_or_origin": "Galileo watched a lamp swing in a church and timed it with his pulse. He noticed that the swing time did not depend on how far it swung. Later scientists worked out the rule that links the swing time to the string length and gravity.",
+      "when_it_applies": "A weight on a light string, swinging in small swings of about 15 degrees or less.",
+      "limits": "For wide swings the real time is a little longer than the formula says. It also does not work if the string stretches or the weight is spread out."
+    },
+    {
+      "name": "Finding g from a swing",
+      "expression": "g = 4*pi^2*L/T^2",
+      "display": "g = 4π²L / T²",
+      "symbols": [
+        {
+          "symbol": "g",
+          "meaning": "how strongly gravity pulls",
+          "unit": "m/s^2"
+        },
+        {
+          "symbol": "L",
+          "meaning": "length of the string",
+          "unit": "m"
+        },
+        {
+          "symbol": "T",
+          "meaning": "time for one full swing",
+          "unit": "s"
+        }
+      ],
+      "derivation_or_origin": "This is the first formula turned around. Measure L and T, and you can find how strong gravity is where you stand.",
+      "when_it_applies": "Same as the first formula: small swings of a weight on a light string.",
+      "limits": "Small errors in T become bigger errors in g, so time many swings and take the average."
+    }
+  ],
+  "worked_examples": [
+    {
+      "problem": "A pendulum has a string 1.00 m long. Gravity is g = 9.8 m/s^2. Find the time for one swing.",
+      "steps": [
+        "Write the formula: T = 2π√(L/g).",
+        "Put in the numbers: T = 2π√(1.00 / 9.8).",
+        "Divide first: 1.00 / 9.8 = 0.102, and its square root is 0.319.",
+        "Multiply: 2π × 0.319 = 2.01."
+      ],
+      "answer": "T = 2.01 s",
+      "unit": "s",
+      "calc": {
+        "expression": "2*pi*sqrt(1/9.8)",
+        "expect": 2.007,
+        "tolerancePct": 1
+      }
+    },
+    {
+      "problem": "A pendulum takes 1.50 s for one swing. How long is its string? Use g = 9.8 m/s^2.",
+      "steps": [
+        "Turn the formula around: L = g T² / (4π²).",
+        "Square the time: 1.50² = 2.25.",
+        "Multiply by g: 9.8 × 2.25 = 22.05.",
+        "Divide by 4π², which is 39.48: 22.05 / 39.48 = 0.559."
+      ],
+      "answer": "L = 0.56 m",
+      "unit": "m",
+      "calc": {
+        "expression": "9.8*1.5^2/(4*pi^2)",
+        "expect": 0.5586,
+        "tolerancePct": 1
+      }
+    },
+    {
+      "problem": "A graph of T² against L has two points: (0.20 m, 0.81 s²) and (1.00 m, 4.03 s²). Find g from the slope.",
+      "steps": [
+        "The formula T² = (4π²/g) × L is a straight line. Its slope is 4π²/g.",
+        "Slope = (4.03 − 0.81) / (1.00 − 0.20) = 3.22 / 0.80 = 4.025 s²/m.",
+        "Turn it around: g = 4π² / slope.",
+        "g = 39.48 / 4.025 = 9.81."
+      ],
+      "answer": "g = 9.81 m/s^2",
+      "unit": "m/s^2",
+      "calc": {
+        "expression": "4*pi^2/((4.03-0.81)/(1.00-0.20))",
+        "expect": 9.808,
+        "tolerancePct": 1
+      }
+    }
+  ],
+  "misconceptions": [
+    {
+      "wrong_idea": "A heavier weight swings faster.",
+      "why_students_think_it": "Heavy things fall faster in our everyday picture, so it seems a heavy bob should swing quicker.",
+      "why_wrong": "Gravity pulls a heavier weight harder, but a heavier weight is also harder to move. The two cancel out, so the swing time stays the same.",
+      "quick_test": "Swing your phone alone, then with a small bag of coins tied beside it. Time 10 swings each way."
+    },
+    {
+      "wrong_idea": "A bigger swing takes longer.",
+      "why_students_think_it": "A bigger swing travels a longer way, so it feels like it should take more time.",
+      "why_wrong": "In a bigger swing the weight also moves faster. For small swings, the extra distance and the extra speed cancel out.",
+      "quick_test": "Swing it 5 degrees, then 15 degrees. Time 10 swings each. They will be almost the same."
+    },
+    {
+      "wrong_idea": "The length is measured to the bottom of the phone.",
+      "why_students_think_it": "The bottom is the end of the whole hanging object.",
+      "why_wrong": "The pendulum behaves as if all its weight is at one point, near the middle of the phone. Measure from the knot to that middle point.",
+      "quick_test": "Measure to the bottom, then to the middle. See how the answer for g changes."
+    },
+    {
+      "wrong_idea": "A pendulum would swing forever if nothing pushed it.",
+      "why_students_think_it": "In the first few swings it looks like it never slows down.",
+      "why_wrong": "Air and the knot rub against it and take away a little energy each swing. That is why the swings slowly get smaller.",
+      "quick_test": "Watch the swing size over one minute. It shrinks a little each time."
+    }
+  ],
+  "real_life": [
+    {
+      "where": "Pendulum clocks",
+      "how_it_connects": "A clock pendulum is built to take exactly 2 seconds per swing. If the clock runs fast, the pendulum is made a little longer."
+    },
+    {
+      "where": "Playground swings",
+      "how_it_connects": "A swing is a pendulum. A longer swing takes longer for each trip, and it does not matter how heavy the child is."
+    },
+    {
+      "where": "Earthquake sensors",
+      "how_it_connects": "A heavy weight hangs from a frame. When the ground shakes, the frame moves but the weight stays nearly still, and the difference is recorded."
+    },
+    {
+      "where": "Metronomes",
+      "how_it_connects": "A music teacher's metronome has a sliding weight. Moving it changes the effective length, so the beat gets faster or slower."
+    }
+  ],
+  "practice": [
+    {
+      "difficulty": "easy",
+      "question": "Does the mass of the bob change the swing time for small swings?",
+      "answer": "No.",
+      "explanation": "The formula for T has no mass in it. Heavier weights are pulled harder but are also harder to move, so the effects cancel."
+    },
+    {
+      "difficulty": "easy",
+      "question": "You make the string longer. Does each swing take more time, less time or the same time?",
+      "answer": "More time.",
+      "explanation": "T grows with the square root of L. A longer string gives a slower swing."
+    },
+    {
+      "difficulty": "easy",
+      "question": "A pendulum has a string 0.25 m long. Use g = 9.8 m/s^2. Find T.",
+      "answer": "T = about 1.0 s",
+      "explanation": "T = 2π√(0.25 / 9.8) = 2π × 0.160 = 1.00 s."
+    },
+    {
+      "difficulty": "medium",
+      "question": "A clock needs a pendulum that takes 2.0 s for one swing. How long should the string be? Use g = 9.8 m/s^2.",
+      "hint": "Use L = g T² / (4π²).",
+      "answer": "L = about 0.99 m",
+      "explanation": "L = 9.8 × 2.0² / 39.48 = 39.2 / 39.48 = 0.99 m. A clock pendulum is close to 1 metre long."
+    },
+    {
+      "difficulty": "medium",
+      "question": "By what factor must you change the length to make T twice as big?",
+      "hint": "T depends on the square root of L.",
+      "answer": "Make it 4 times longer.",
+      "explanation": "If L is 4 times bigger, √L is 2 times bigger, so T doubles."
+    },
+    {
+      "difficulty": "medium",
+      "question": "20 full swings take 36 s. Find the string length. Use g = 9.8 m/s^2.",
+      "hint": "First find T for one swing.",
+      "answer": "L = about 0.80 m",
+      "explanation": "T = 36 / 20 = 1.8 s. Then L = 9.8 × 1.8² / 39.48 = 31.75 / 39.48 = 0.80 m."
+    },
+    {
+      "difficulty": "hard",
+      "question": "A 0.60 m pendulum is taken to the Moon, where g = 1.6 m/s^2. Find T on the Moon.",
+      "hint": "Only g changes in the formula.",
+      "answer": "T = about 3.8 s",
+      "explanation": "T = 2π√(0.60 / 1.6) = 2π × 0.612 = 3.85 s. On Earth the same pendulum takes about 1.55 s, so the Moon swing is more than twice as slow."
+    },
+    {
+      "difficulty": "hard",
+      "question": "Why must the swing be small if you want the formula to work well?",
+      "hint": "Think about what happens to the pull of gravity along the arc in a wide swing.",
+      "answer": "In wide swings the formula is no longer accurate.",
+      "explanation": "In a wide swing the restoring pull does not grow evenly with the angle, so the real time is a little longer than the formula says. Below about 15 degrees the difference is tiny."
+    }
+  ],
+  "glossary": [
+    {
+      "term": "pendulum",
+      "meaning": "A weight hanging from a string that swings back and forth."
+    },
+    {
+      "term": "bob",
+      "meaning": "The weight at the end of a pendulum. Here it is your phone."
+    },
+    {
+      "term": "period",
+      "meaning": "The time for one full swing, there and back. Measured in seconds."
+    },
+    {
+      "term": "string length",
+      "meaning": "The length from the knot at the top to the middle of the bob."
+    },
+    {
+      "term": "amplitude",
+      "meaning": "How far the swing goes from the middle, measured as an angle."
+    },
+    {
+      "term": "gravity",
+      "meaning": "The pull of the Earth that makes things fall and makes the pendulum swing back."
+    },
+    {
+      "term": "energy",
+      "meaning": "What lets things move or change. It can be stored in height or in speed."
+    },
+    {
+      "term": "frequency",
+      "meaning": "How many swings happen in one second."
+    }
+  ],
+  "takeaways": [
+    "The swing time T depends on the string length L and on gravity g.",
+    "A longer string gives a slower swing. Four times the length gives twice the time.",
+    "The mass of the weight does not change the swing time.",
+    "Keep the swing small, about 15 degrees or less.",
+    "Timing many swings and averaging gives a better answer than timing one.",
+    "From T and L you can work out g, how strongly gravity pulls."
+  ],
+  "safety": [
+    "Tie the string firmly to the phone pouch and to the hook before you let go.",
+    "Swing it in an open space, away from people, walls and things that can break.",
+    "Hold the phone pouch over a soft surface the first time you try."
+  ],
+  "review": {
+    "status": "draft",
+    "reviewer": "",
+    "date": ""
+  }
 }

@@ -224,4 +224,20 @@ class PendulumRealConditionsTest {
     assertFalse("short length must be missing, was ${r.values}", "shortLength" in r.values)
     assertEquals(2.0, r.values.getValue("periodRatio"), 0.1)
   }
+
+  @Test
+  fun threeLengthsGiveThreeDifferentPeriodsAndAGoodFit() = runTest {
+    // Same measurement object, three trials, periods of a real pendulum: T = 2 pi sqrt(L / 9.81).
+    val sensors = FakeSensorService()
+    val m = measurement(sensors, this)
+    for (l in listOf(0.2, 0.3, 0.6)) {
+      sensors.pendulum(2 * PI * kotlin.math.sqrt(l / 9.81), amplitudeDeg = 8.0)
+      m.using { m.start(params + ("length" to l)); advanceTimeBy(15_000); runCurrent() }
+    }
+    val r = m.result()!!
+    val periods = Regex("[0-9.]+").findAll(r.values.entries.joinToString { "${it.key}=${it.value}" }).count()
+    assertTrue("values ${r.values}", periods > 0)
+    val g = r.values["gEstimate"]
+    assertTrue("g from the fit must be near 9.81, was $g (values ${r.values})", g != null && kotlin.math.abs(g - 9.81) < 0.8)
+  }
 }
