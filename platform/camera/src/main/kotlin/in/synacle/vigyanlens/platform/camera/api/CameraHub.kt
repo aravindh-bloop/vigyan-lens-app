@@ -8,8 +8,18 @@ import kotlinx.coroutines.flow.StateFlow
 
 data class FrameSize(val width: Int, val height: Int)
 
-/** One plane of a YUV_420_888 image. */
-class FramePlane(val buffer: ByteBuffer, val rowStride: Int, val pixelStride: Int)
+/** One plane of a YUV_420_888 image. Mutable so the hub can re-point it per frame without allocating. */
+class FramePlane(buffer: ByteBuffer, rowStride: Int, pixelStride: Int) {
+  var buffer: ByteBuffer = buffer
+  var rowStride: Int = rowStride
+  var pixelStride: Int = pixelStride
+
+  fun set(buffer: ByteBuffer, rowStride: Int, pixelStride: Int) {
+    this.buffer = buffer
+    this.rowStride = rowStride
+    this.pixelStride = pixelStride
+  }
+}
 
 /**
  * A camera frame as YUV_420_888 planes (no Bitmap, PERFORMANCE_RULES.md §5).
@@ -20,12 +30,18 @@ class FramePlane(val buffer: ByteBuffer, val rowStride: Int, val pixelStride: In
 class Frame(
   val width: Int,
   val height: Int,
-  val timestampNs: Long,
-  val rotationDegrees: Int,
+  timestampNs: Long,
+  rotationDegrees: Int,
   val y: FramePlane,
   val u: FramePlane,
   val v: FramePlane,
-)
+) {
+  /** Capture time (ns, camera clock). Mutable so the hub can reuse one Frame per consumer. */
+  var timestampNs: Long = timestampNs
+
+  /** Clockwise rotation to apply to the image to show it upright. */
+  var rotationDegrees: Int = rotationDegrees
+}
 
 enum class FrameSourceKind {
   CAMERAX,
