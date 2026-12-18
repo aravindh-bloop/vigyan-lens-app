@@ -21,7 +21,7 @@ class GeneratorTest {
 
   private val brief: JsonObject =
     buildJsonObject {
-      for (k in listOf("id", "version", "subject", "classLevel", "title", "summary", "conceptTags", "measurement", "arScene", "inputs", "offlineReady", "sceneKeys", "params")) shipped[k]?.let { put(k, it) }
+      for (k in listOf("id", "version", "subject", "classLevel", "title", "summary", "conceptTags", "measurement", "arScene", "inputs", "offlineReady", "results", "sceneKeys", "params")) shipped[k]?.let { put(k, it) }
     }
 
   /** Answers each prompt with the matching part of the shipped lesson. [spoil] may damage a section the first time it is asked. */
@@ -37,7 +37,7 @@ class GeneratorTest {
       asked[key] = n
       if (key == "check") return """{"findings":[{"section":"formulas","item":"T = 2*pi*sqrt(L/g)","verdict":"ok","note":"fine"},{"section":"practice","item":"Q7","verdict":"unsure","note":"check"}]}"""
       spoil(key, n)?.let { return "Sure! Here you go:\n```json\n$it\n```" }
-      val obj = if (key == "core") JsonObject(listOf("phases", "quiz", "results", "inputs", "offlineReady").associateWith { shipped[it]!! }) else JsonObject(mapOf(key to shipped[key]!!))
+      val obj = if (key == "core") JsonObject(listOf("phases", "quiz").associateWith { shipped[it]!! }) else JsonObject(mapOf(key to shipped[key]!!))
       return "```json\n$obj\n```"
     }
   }

@@ -95,6 +95,8 @@ object TeachingRules {
       val dup = symbols.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
       dup.forEach { out += SchemaViolation("$path.symbols", "symbol \"$it\" is defined twice") }
       val expr = (f["expression"] as? JsonPrimitive)?.contentOrNull ?: return@forEachIndexed
+      // A chemical equation ("kind": "chemical") has formulas, not algebra symbols: only the symbols list is checked for duplicates.
+      if ((f["kind"] as? JsonPrimitive)?.contentOrNull == "chemical") return@forEachIndexed
       Regex("[A-Za-z_][A-Za-z0-9_]*").findAll(expr).map { it.value }.filter { it !in FORMULA_WORDS && it !in symbols }.distinct().forEach {
         out += SchemaViolation("$path.expression", "symbol \"$it\" is used in \"$expr\" but not defined in symbols")
       }
@@ -183,8 +185,10 @@ object TeachingRules {
   private fun JsonArray?.orEmpty() = this ?: JsonArray(emptyList())
 }
 
-/** A tiny, safe calculator for worked-example checks: numbers, + - * / ^, brackets, sqrt(), pi. Returns null if it cannot parse. */
+/** A tiny, safe calculator for worked-example checks: numbers, + - * / ^, brackets, sqrt(), pi, and sin()/cos()/tan() that take DEGREES. Returns null if it cannot parse. */
 object Arithmetic {
+  private val TRIG: List<Pair<String, (Double) -> Double>> = listOf("sin" to Math::sin, "cos" to Math::cos, "tan" to Math::tan)
+
   fun eval(expr: String): Double? =
     try {
       val p = Parser(expr.replace(" ", ""))
@@ -223,6 +227,9 @@ object Arithmetic {
       require(i < s.length) { "unexpected end" }
       if (s[i] == '(') { i++; val v = sum(); require(i < s.length && s[i] == ')') { "missing )" }; i++; return v }
       if (s.startsWith("pi", i)) { i += 2; return Math.PI }
+      for ((name, fn) in TRIG) {
+        if (s.startsWith("$name(", i)) { i += name.length + 1; val v = sum(); require(i < s.length && s[i] == ')') { "missing )" }; i++; return fn(Math.toRadians(v)) }
+      }
       if (s.startsWith("sqrt(", i)) { i += 5; val v = sum(); require(i < s.length && s[i] == ')') { "missing )" }; i++; return sqrt(v) }
       val start = i
       while (i < s.length && (s[i].isDigit() || s[i] == '.')) i++

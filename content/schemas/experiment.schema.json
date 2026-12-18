@@ -476,6 +476,13 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 300
+          },
+          "kind": {
+            "enum": [
+              "math",
+              "chemical"
+            ],
+            "description": "chemical = a chemical equation; its symbols are not checked as algebra"
           }
         }
       }

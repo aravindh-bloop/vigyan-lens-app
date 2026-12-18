@@ -78,6 +78,8 @@ data class FormulaCard(
   @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("derivation_or_origin") val origin: String = "",
   @EncodeDefault(EncodeDefault.Mode.NEVER) @SerialName("when_it_applies") val whenItApplies: String = "",
   @EncodeDefault(EncodeDefault.Mode.NEVER) val limits: String = "",
+  /** "math" (default when empty) or "chemical". */
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val kind: String = "",
 )
 
 /** The numbers were re-computed by the validator; draw [steps] and [answer] as written. */

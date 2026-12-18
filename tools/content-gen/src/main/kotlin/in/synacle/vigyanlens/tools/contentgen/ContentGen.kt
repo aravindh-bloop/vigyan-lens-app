@@ -54,7 +54,7 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
     // 1. fixed fields come from the brief verbatim (measurement and AR ids are never invented)
     for (k in BRIEF_FIELDS) brief[k]?.let { doc[k] = it }
     // 2. the 9 phases, results and quiz in one call, then the teaching sections one by one
-    if (only == null || "core" in only) fill(doc, "core", corePrompt(brief), 3500, listOf("phases", "quiz", "results", "inputs", "offlineReady"))
+    if (only == null || "core" in only) fill(doc, "core", corePrompt(brief), 3500, listOf("phases", "quiz"))
     for (name in SECTION_ORDER) {
       if (sections[name] == null || (only != null && name !in only)) continue
       fill(doc, name, sectionPrompt(brief, name, sections[name]!!.jsonObject, doc), 2200, listOf(name))
@@ -94,10 +94,10 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
   }
 
   private fun corePrompt(brief: JsonObject): String =
-    "Experiment brief:\n$brief\n\nWrite the object {\"phases\": [...], \"quiz\": [...], \"results\": [...], \"inputs\": [...], \"offlineReady\": true}.\n" +
+    "Experiment brief:\n$brief\n\nWrite the object {\"phases\": [...], \"quiz\": [...]}. The brief's results, inputs and AR/measurement ids are fixed and are NOT yours to change.\n" +
       "phases: exactly 9 objects with kind in this order: ${ContentRules.PHASE_ORDER.joinToString()}. Each has \"tutor\" (the line the tutor says, 1 to 3 short sentences; use {key} placeholders only for keys in results). " +
       "predict has \"choices\" (3 strings) and \"predictionId\"; measure and any phase that measures has \"sensor\" (one of the brief's inputs); setup and apply have \"steps\". " +
-      "quiz: 4 questions {q, options (exactly 3), answer (0-2), explain}. results: the keys the brief lists, as {key, label, unit, decimals}. " +
+      "quiz: 4 questions {q, options (exactly 3), answer (0-2), explain}. " +
       "Use only numbers from the brief."
 
   private fun sectionPrompt(brief: JsonObject, name: String, rule: JsonObject, doc: Map<String, JsonElement>): String {
@@ -105,8 +105,8 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
     val context = doc.filterKeys { it in SECTION_ORDER }.mapValues { summarise(it.value) }
     return "Experiment brief:\n$brief\n\nAlready written (stay consistent with it): $context\n\n" +
       "Write the object {\"$name\": [...]} with $range.\nGuidance: ${rule["guidance"]?.jsonPrimitive?.contentOrNull}\n" +
-      (if (name == "worked_examples") "Each example must carry calc {expression, expect, tolerancePct}: expression uses only numbers, + - * / ^, brackets, sqrt() and pi; expect is the value it gives; the answer text must contain that number. Use g = 9.8 only if the brief says so.\n" else "") +
-      (if (name == "formulas") "expression is ASCII (pi, sqrt, ^); every symbol in it must be listed in symbols with meaning and unit, and every listed symbol must be used.\n" else "") +
+      (if (name == "worked_examples") "Each example must carry calc {expression, expect, tolerancePct}: expression uses only numbers, + - * / ^, brackets, sqrt(), pi and sin()/cos()/tan() that take DEGREES; expect is the value it gives; the answer text must contain that number. Use g = 9.8 only if the brief says so.\n" else "") +
+      (if (name == "formulas") "expression is ASCII (pi, sqrt, ^); every symbol in it must be listed in symbols with meaning and unit, and every listed symbol must be used. For a chemical equation set \"kind\": \"chemical\" and list the reacting substances in symbols.\n" else "") +
       (if (name == "practice") "Mix easy, medium and hard. Medium and hard need a hint.\n" else "") +
       (if (name == "glossary") "Include every key term used in concepts.\n" else "")
   }
@@ -115,7 +115,7 @@ class Generator(private val model: TextModel, private val schema: JsonSchemaLite
 
   companion object {
     /** Copied from the brief as they are: the generator never invents these. */
-    val BRIEF_FIELDS = listOf("id", "version", "subject", "classLevel", "title", "summary", "conceptTags", "assetPack", "measurement", "arScene", "inputs", "offlineReady", "sceneKeys", "params")
+    val BRIEF_FIELDS = listOf("id", "version", "subject", "classLevel", "title", "summary", "conceptTags", "assetPack", "measurement", "arScene", "inputs", "offlineReady", "results", "sceneKeys", "params")
 
     /** "$.practice[2].hint" -> "practice". */
     fun sectionOf(path: String): String? = path.removePrefix("$.").takeIf { it != path }?.substringBefore('[')?.substringBefore('.')
