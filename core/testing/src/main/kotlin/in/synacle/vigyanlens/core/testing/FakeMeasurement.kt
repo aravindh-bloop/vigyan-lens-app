@@ -2,6 +2,8 @@ package `in`.synacle.vigyanlens.core.testing
 
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import `in`.synacle.vigyanlens.domain.experiments.api.GateStatus
+import `in`.synacle.vigyanlens.domain.experiments.api.GraphSpec
+import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementInput
 import `in`.synacle.vigyanlens.domain.experiments.api.Measurement
 import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementResult
 import `in`.synacle.vigyanlens.domain.experiments.api.PhaseKind
@@ -20,6 +22,8 @@ class FakeMeasurement(
   var resultAfterTrial: (trials: Int) -> MeasurementResult? = { null },
   var correctChoices: Map<String, Int> = emptyMap(),
   var outcomes: Map<PhaseKind, String> = emptyMap(),
+  override val inputs: List<MeasurementInput> = emptyList(),
+  override val graph: GraphSpec? = null,
 ) : Measurement {
   override val readings = MutableSharedFlow<Reading>(extraBufferCapacity = 64)
   override val gates = MutableStateFlow<List<GateStatus>>(emptyList())

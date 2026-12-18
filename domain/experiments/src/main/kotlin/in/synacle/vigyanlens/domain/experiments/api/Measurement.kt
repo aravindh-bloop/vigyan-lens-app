@@ -10,8 +10,25 @@ import kotlinx.coroutines.flow.StateFlow
  */
 data class Reading(val timestampMs: Long, val values: Map<String, Double>)
 
-/** A quality gate's live status, e.g. id "minSwings:4", passed false, "2 of 4 swings". */
-data class GateStatus(val id: String, val passed: Boolean, val detail: String)
+/**
+ * A quality gate's live status, e.g. id "minSwings:4", passed false, "2 of 4 swings". [label] and
+ * [fix] are what the student reads ("Swing size" / "Let go from a hand's width to the side");
+ * [blocking] gates must pass before the measuring phase can end.
+ */
+data class GateStatus(
+  val id: String,
+  val passed: Boolean,
+  val detail: String,
+  val label: String = "",
+  val fix: String = "",
+  val blocking: Boolean = false,
+)
+
+/** A number the student types for this measurement (e.g. the string length in metres). */
+data class MeasurementInput(val key: String, val label: String, val unit: String, val min: Double, val max: Double)
+
+/** The reading to plot while measuring, and a fixed axis for it. */
+data class GraphSpec(val key: String, val label: String, val unit: String, val axisMin: Double, val axisMax: Double, val windowSeconds: Float = 10f)
 
 /**
  * The computed result of a measurement. All numbers come from plain tested code, never from an AI
@@ -40,6 +57,14 @@ interface Measurement {
   val readings: Flow<Reading>
 
   val gates: StateFlow<List<GateStatus>>
+
+  /** Numbers the student must/may type, e.g. the pendulum's string length. */
+  val inputs: List<MeasurementInput>
+    get() = emptyList()
+
+  /** Which reading to plot live, or null for no graph. */
+  val graph: GraphSpec?
+    get() = null
 
   /** Scene keys this measurement updates live (merged into the runtime's SceneState). */
   val scene: StateFlow<SceneState>
