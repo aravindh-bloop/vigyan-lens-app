@@ -41,7 +41,12 @@ class MainActivity : ComponentActivity() {
       else null
     // Debug only: `--es cloud_check all` opens Cloud check and runs health, tutor and vision.
     val cloudCheck = if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_CLOUD_CHECK) else null
-    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null) }
+    // Debug only: `--es lab_debug phys-pendulum [--ez lab_demo true]` opens the debug lab.
+    val lab = if (BuildConfig.DEBUG) intent?.getStringExtra(EXTRA_LAB_DEBUG) else null
+    val labDemo = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_DEMO, false) == true
+    // `--ez lab_autoplay true` plays the experiment's demo script and logs every phase (VL_DebugLab).
+    val labAutoplay = BuildConfig.DEBUG && intent?.getBooleanExtra(EXTRA_LAB_AUTOPLAY, false) == true
+    setContent { VigyanLensNavHost(autoBenchModels = benchModels, autoBenchKinds = benchKinds, autoCloudCheck = cloudCheck != null, autoLab = lab, labDemo = labDemo, labAutoplay = labAutoplay) }
   }
 
   private fun speechCheck() {
@@ -60,6 +65,9 @@ class MainActivity : ComponentActivity() {
 
   companion object {
     const val EXTRA_SPEECH_CHECK = "speech_check"
+    const val EXTRA_LAB_DEBUG = "lab_debug"
+    const val EXTRA_LAB_DEMO = "lab_demo"
+    const val EXTRA_LAB_AUTOPLAY = "lab_autoplay"
     const val EXTRA_BENCH_MODELS = "bench_models"
     const val EXTRA_BENCH_KINDS = "bench_kinds"
     const val EXTRA_CLOUD_CHECK = "cloud_check"

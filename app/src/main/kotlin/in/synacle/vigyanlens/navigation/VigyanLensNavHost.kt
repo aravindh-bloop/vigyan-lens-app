@@ -22,6 +22,7 @@ import `in`.synacle.vigyanlens.BuildConfig
 import `in`.synacle.vigyanlens.R
 import `in`.synacle.vigyanlens.debugtools.CloudCheckScreen
 import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
+import `in`.synacle.vigyanlens.feature.heroes.debug.DebugLabScreen
 
 /**
  * App navigation. Destinations are added as feature modules land; the theme moves to
@@ -30,22 +31,33 @@ import `in`.synacle.vigyanlens.debugtools.LlmBenchScreen
 @Composable
 fun VigyanLensNavHost(
   autoBenchModels: List<String>? = null,
-  autoBenchKinds: Set<BenchPromptKind>? = null, autoCloudCheck: Boolean = false) {
+  autoBenchKinds: Set<BenchPromptKind>? = null,
+  autoCloudCheck: Boolean = false,
+  autoLab: String? = null,
+  labDemo: Boolean = false,
+  labAutoplay: Boolean = false,
+) {
   val navController = rememberNavController()
   MaterialTheme(colorScheme = darkColorScheme()) {
     Surface(modifier = Modifier.fillMaxSize()) {
       NavHost(navController = navController, startDestination = when {
           autoBenchModels != null -> Routes.LLM_BENCH
           autoCloudCheck -> Routes.CLOUD_CHECK
+          autoLab != null -> Routes.DEBUG_LAB
           else -> Routes.HOME
         }) {
         composable(Routes.HOME) {
-          ShellHome(onBench = { navController.navigate(Routes.LLM_BENCH) }, onCloud = { navController.navigate(Routes.CLOUD_CHECK) })
+          ShellHome(
+            onBench = { navController.navigate(Routes.LLM_BENCH) },
+            onCloud = { navController.navigate(Routes.CLOUD_CHECK) },
+            onLab = { navController.navigate(Routes.DEBUG_LAB) },
+          )
         }
         // Developer tools: compiled out of release by R8 (BuildConfig.DEBUG is a constant).
         if (BuildConfig.DEBUG) {
           composable(Routes.LLM_BENCH) { LlmBenchScreen(autoRunModels = autoBenchModels, autoRunKinds = autoBenchKinds) }
           composable(Routes.CLOUD_CHECK) { CloudCheckScreen(autoRun = autoCloudCheck) }
+          composable(Routes.DEBUG_LAB) { DebugLabScreen(experimentId = autoLab ?: "phys-pendulum", demo = labDemo, autoplay = labAutoplay) }
         }
       }
     }
@@ -56,10 +68,11 @@ object Routes {
   const val HOME = "home"
   const val LLM_BENCH = "debug/llm-bench"
   const val CLOUD_CHECK = "debug/cloud-check"
+  const val DEBUG_LAB = "debug/lab"
 }
 
 @Composable
-private fun ShellHome(onBench: () -> Unit, onCloud: () -> Unit) {
+private fun ShellHome(onBench: () -> Unit, onCloud: () -> Unit, onLab: () -> Unit) {
   Column(
     modifier = Modifier.fillMaxSize().safeDrawingPadding().padding(24.dp),
     verticalArrangement = Arrangement.spacedBy(16.dp),
@@ -70,6 +83,7 @@ private fun ShellHome(onBench: () -> Unit, onCloud: () -> Unit) {
     if (BuildConfig.DEBUG) {
       OutlinedButton(onClick = onBench) { Text(stringResource(R.string.debug_tools) + ": LLM Bench") }
       OutlinedButton(onClick = onCloud) { Text(stringResource(R.string.debug_tools) + ": Cloud check") }
+      OutlinedButton(onClick = onLab) { Text(stringResource(R.string.debug_tools) + ": Pendulum lab") }
     }
   }
 }
