@@ -1,6 +1,7 @@
 package `in`.synacle.vigyanlens.ai.llm.impl
 
 import android.content.Context
+import android.content.pm.ApplicationInfo
 import android.graphics.Bitmap
 import android.os.SystemClock
 import android.util.Log
@@ -23,6 +24,7 @@ import `in`.synacle.vigyanlens.gallery.data.ModelDownloadInfo
 import `in`.synacle.vigyanlens.gallery.data.createLlmChatConfigs
 import `in`.synacle.vigyanlens.gallery.ui.llmchat.LlmChatModelHelper
 import `in`.synacle.vigyanlens.gallery.ui.llmchat.LlmModelInstance
+import java.io.File
 import java.util.concurrent.Executors
 import javax.inject.Inject
 import kotlinx.coroutines.CancellationException
@@ -44,6 +46,7 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
   private var sampler: SamplerConfig? = null
   private val bases = HashMap<String, Conversation>()
   private var prefix: Conversation? = null
+  private var prefixSpec: Pair<String, Boolean>? = null
   private var structured = false
 
   private val lock = Any() // a cancel racing a close crashes natively
@@ -95,26 +98,35 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
     }
     model = m
     engine = instance.engine
+    val debuggable = (context.applicationInfo.flags and ApplicationInfo.FLAG_DEBUGGABLE) != 0
+    reusePrefix = !(debuggable && File(context.filesDir, "debug_no_prefix_reuse").exists())
+    Log.i(TAG, "prefix reuse ${if (reusePrefix) "on" else "OFF (debug A/B switch)"}")
     sampler =
       if (backend == LlmBackend.NPU) null
       else SamplerConfig(topK = TOP_K, topP = TOP_P.toDouble(), temperature = TEMPERATURE.toDouble())
     return null
   }
 
+  /**
+   * Debug A/B switch for measuring prefix reuse (D-032): in a debuggable build, the file
+   * `files/debug_no_prefix_reuse` makes every turn a fresh conversation that prefills the prefix
+   * again (the pre-D-032 behaviour). Read once per model load.
+   */
+  private var reusePrefix = true
+
   override fun usePrefix(systemPrompt: String, structured: Boolean) {
     val e = engine ?: return
+    if (!reusePrefix) {
+      prefixSpec = systemPrompt to structured
+      prefix = null
+      this.structured = structured
+      return
+    }
     val key = (if (structured) "J|" else "T|") + systemPrompt
     prefix =
       bases.getOrPut(key) {
         val t0 = SystemClock.elapsedRealtime()
-        e.createConversation(
-            ConversationConfig(
-              systemInstruction = Contents.of(systemPrompt),
-              samplerConfig = sampler,
-              prefillPrefaceOnInit = true,
-              enableResponseFormat = structured,
-            )
-          )
+        newConversation(e, systemPrompt, structured, prefill = true)
           .also {
             // Measured prefix size and prefill time, for PERF.md (logcat VL_LlmRuntime).
             Log.i(TAG, "prefix prefilled: ${runCatching { it.getTokenCount() }.getOrDefault(-1)} tokens in ${SystemClock.elapsedRealtime() - t0} ms (structured=$structured)")
@@ -123,13 +135,29 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
     this.structured = structured
   }
 
+  private fun newConversation(e: Engine, systemPrompt: String, structured: Boolean, prefill: Boolean): Conversation =
+    e.createConversation(
+      ConversationConfig(
+        systemInstruction = Contents.of(systemPrompt),
+        samplerConfig = sampler,
+        prefillPrefaceOnInit = prefill,
+        enableResponseFormat = structured,
+      )
+    )
+
   override fun send(text: String, image: Bitmap?, maxOutputTokens: Int, jsonSchema: String?, listener: LlmRuntime.Listener) {
-    val base = prefix ?: return listener.onError("model not loaded")
     val turn =
       try {
-        base.clone()
+        val base = prefix
+        val spec = prefixSpec
+        val e = engine
+        when {
+          base != null -> base.clone()
+          !reusePrefix && spec != null && e != null -> newConversation(e, spec.first, spec.second, prefill = false)
+          else -> return listener.onError("model not loaded")
+        }
       } catch (e: Exception) {
-        return listener.onError("clone failed: ${e.message}")
+        return listener.onError("conversation failed: ${e.message}")
       }
     active = turn
     val contents = ArrayList<Content>(2)
@@ -189,6 +217,7 @@ internal class GalleryLlmRuntime @Inject constructor(@ApplicationContext private
     }
     bases.clear()
     prefix = null
+    prefixSpec = null
     engine = null
     val m = model ?: return
     LlmChatModelHelper.cleanUp(m) {}
