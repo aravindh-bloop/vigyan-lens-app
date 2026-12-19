@@ -727,6 +727,364 @@
         "minLength": 1,
         "maxLength": 160
       }
+    },
+    "journey": {
+      "type": "array",
+      "minItems": 10,
+      "maxItems": 10,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "title",
+          "subtitle"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "learn",
+              "predict",
+              "setup",
+              "measure",
+              "ghost",
+              "discover",
+              "explore",
+              "why",
+              "quiz",
+              "record"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "subtitle": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 90
+          }
+        }
+      },
+      "description": "The 10 stages of the chapter hub, in this order: learn, predict, setup, measure, ghost, discover, explore, why, quiz, record."
+    },
+    "predictions": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "direction",
+        "period"
+      ],
+      "properties": {
+        "direction": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "choices",
+            "answer",
+            "explain"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 160
+            },
+            "choices": {
+              "type": "array",
+              "minItems": 3,
+              "maxItems": 3,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 60
+              }
+            },
+            "answer": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 2
+            },
+            "explain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        },
+        "period": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "lengthM",
+            "unit",
+            "min",
+            "max",
+            "expect",
+            "explain"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "lengthM": {
+              "type": "number",
+              "minimum": 0.05,
+              "maximum": 3
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 10
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "tolerancePct": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "expect": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression",
+                "expect"
+              ],
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "expect": {
+                  "type": "number"
+                },
+                "tolerancePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            "explain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
+        }
+      },
+      "description": "The two guesses the student makes before measuring. The period verdict is decided in code from expect."
+    },
+    "setup_guide": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,23}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "tip": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      }
+    },
+    "explore": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 8,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "title",
+          "idea",
+          "fact",
+          "try_it",
+          "go_deeper"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,23}$"
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "idea": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "fact": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "try_it": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "go_deeper": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "problem",
+              "steps",
+              "answer"
+            ],
+            "properties": {
+              "problem": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "steps": {
+                "type": "array",
+                "minItems": 2,
+                "maxItems": 6,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 200
+                }
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 80
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 20
+              },
+              "calc": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "expression",
+                  "expect"
+                ],
+                "properties": {
+                  "expression": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 120
+                  },
+                  "expect": {
+                    "type": "number"
+                  },
+                  "tolerancePct": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 10
+                  }
+                }
+              },
+              "qualitative": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "aim",
+        "apparatus",
+        "theory",
+        "procedure",
+        "precautions",
+        "sources_of_error"
+      ],
+      "properties": {
+        "aim": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "apparatus": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "theory": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "procedure": {
+          "type": "array",
+          "minItems": 4,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "precautions": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 6,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        },
+        "sources_of_error": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
+          }
+        }
+      },
+      "description": "The fixed parts of the school-style lab record; observations, graph, calculation and result are filled from the student's own trials."
     }
   }
 }
