@@ -16,13 +16,13 @@ journey pages are drawn from these sections plus the phases.
 
 | Section | Fields |
 |---|---|
-| `concepts` (3-6) | `id`, `title`, `simple_explanation`, `analogy`, `diagram_hint`, `key_terms[]` |
+| `concepts` (3-8) | `id`, `title`, `simple_explanation`, `analogy`, `diagram_hint`, `key_terms[]` |
 | `formulas` | `name`, `expression` (ASCII), `display` (pretty), `symbols[{symbol, meaning, unit}]`, `derivation_or_origin`, `when_it_applies`, `limits` |
 | `worked_examples` (2-3) | `problem`, `steps[]`, `answer`, `unit`, `calc{expression, expect, tolerancePct}` or `qualitative: true` |
 | `misconceptions` (2-5) | `wrong_idea`, `why_students_think_it`, `why_wrong`, `quick_test` |
 | `real_life` (2-5) | `where`, `how_it_connects` |
 | `practice` (6-8) | `difficulty` (easy / medium / hard), `question`, `hint`, `answer`, `explanation` |
-| `glossary` (4-24) | `term`, `meaning` |
+| `glossary` (4-30) | `term`, `meaning` |
 | `takeaways` (4-6) | one-line strings |
 | `safety` | short imperative strings |
 | `journey` (physics, exactly 10) | `kind` (learn, predict, setup, measure, ghost, discover, explore, why, quiz, record in this order), `title`, `subtitle` |

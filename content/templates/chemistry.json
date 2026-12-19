@@ -18,19 +18,19 @@
     "concepts": {
       "required": true,
       "min": 3,
-      "max": 6,
+      "max": 8,
       "guidance": "One idea per card. simple_explanation in 2-3 short sentences; analogy from everyday life; diagram_hint says what a picture should show."
     },
     "misconceptions": {
       "required": true,
       "min": 2,
-      "max": 5,
+      "max": 6,
       "guidance": "State the wrong idea the way a student would say it; say why it feels true; say why it is wrong; give a quick test the student can do."
     },
     "real_life": {
       "required": true,
       "min": 2,
-      "max": 5,
+      "max": 6,
       "guidance": "Things a 6th-7th standard student has seen. Say how the idea connects."
     },
     "practice": {
@@ -42,7 +42,7 @@
     "glossary": {
       "required": true,
       "min": 4,
-      "max": 24,
+      "max": 30,
       "guidance": "Every technical word used anywhere in the lesson, defined in one short sentence."
     },
     "takeaways": {

@@ -355,7 +355,7 @@
     "concepts": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 6,
+      "maxItems": 8,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -558,7 +558,7 @@
     "misconceptions": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 5,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -593,7 +593,7 @@
     "real_life": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 5,
+      "maxItems": 6,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -662,7 +662,7 @@
     "glossary": {
       "type": "array",
       "minItems": 0,
-      "maxItems": 24,
+      "maxItems": 30,
       "items": {
         "type": "object",
         "additionalProperties": false,
@@ -917,6 +917,16 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 200
+          },
+          "why_it_matters": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "common_mistake": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 240
           }
         }
       }
@@ -1022,6 +1032,48 @@
                 "type": "boolean"
               }
             }
+          },
+          "more": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 600
+          },
+          "quick_check": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "question",
+              "options",
+              "answer",
+              "explain"
+            ],
+            "properties": {
+              "question": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 160
+              },
+              "options": {
+                "type": "array",
+                "minItems": 3,
+                "maxItems": 3,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 60
+                }
+              },
+              "answer": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 2
+              },
+              "explain": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 240
+              }
+            }
           }
         }
       }
@@ -1108,6 +1160,155 @@
         "maximum": 300
       },
       "description": "The three string lengths the student measures, in order"
+    },
+    "textbook": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "paragraphs",
+        "key_idea"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60
+        },
+        "page_label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        },
+        "paragraphs": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 8,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 520
+          }
+        },
+        "key_idea": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "diagram_hint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        }
+      },
+      "description": "The 'textbook page' of the Learn stage: a few paragraphs, then the key idea."
+    },
+    "why": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "big_idea",
+        "direction_right",
+        "direction_wrong",
+        "period_close",
+        "period_high",
+        "period_low",
+        "remember"
+      ],
+      "properties": {
+        "big_idea": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 500
+        },
+        "direction_right": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "direction_wrong": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 400
+        },
+        "period_close": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "period_high": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "period_low": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "remember": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 5,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          }
+        }
+      },
+      "description": "Pre-written 'Why?' explanation; the tutor may personalise it, but the verdict (right or wrong) is decided in code."
+    },
+    "sensors": {
+      "type": "array",
+      "minItems": 0,
+      "maxItems": 5,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "sensor",
+          "title",
+          "what_it_measures",
+          "how_we_use_it",
+          "try_it"
+        ],
+        "properties": {
+          "sensor": {
+            "enum": [
+              "gyro",
+              "accel",
+              "rotation",
+              "gravity",
+              "touch",
+              "camera",
+              "mic",
+              "torch"
+            ]
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "what_it_measures": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "how_we_use_it": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 400
+          },
+          "try_it": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        }
+      },
+      "description": "'Your phone's sensors' cards: what each sensor measures and how this experiment uses it."
     }
   }
 }

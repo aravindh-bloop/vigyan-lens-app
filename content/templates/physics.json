@@ -16,19 +16,19 @@
     "concepts": {
       "required": true,
       "min": 3,
-      "max": 6,
+      "max": 8,
       "guidance": "One idea per card. simple_explanation in 2-3 short sentences; analogy from everyday life; diagram_hint says what a picture should show."
     },
     "misconceptions": {
       "required": true,
       "min": 2,
-      "max": 5,
+      "max": 6,
       "guidance": "State the wrong idea the way a student would say it; say why it feels true; say why it is wrong; give a quick test the student can do."
     },
     "real_life": {
       "required": true,
       "min": 2,
-      "max": 5,
+      "max": 6,
       "guidance": "Things a 6th-7th standard student has seen. Say how the idea connects."
     },
     "practice": {
@@ -40,7 +40,7 @@
     "glossary": {
       "required": true,
       "min": 4,
-      "max": 24,
+      "max": 30,
       "guidance": "Every technical word used anywhere in the lesson, defined in one short sentence."
     },
     "takeaways": {
@@ -96,6 +96,24 @@
       "min": 1,
       "max": 1,
       "guidance": "The fixed parts of the school-style lab record: aim, apparatus, theory, procedure steps, precautions, sources of error. Observations, graph, calculation and result are filled in code from the student's own trials."
+    },
+    "textbook": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "The textbook page of the Learn stage: 3-8 short paragraphs (what, why, how it works, the formula in words, a bit of history), then one key idea."
+    },
+    "why": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "Pre-written Why? text: the big idea, a line for a right and a wrong direction guess, a line for each period verdict (close, too high, too low), and 3-5 things to remember."
+    },
+    "sensors": {
+      "required": true,
+      "min": 3,
+      "max": 5,
+      "guidance": "Cards for the phone's sensors used: what each measures, how this experiment uses it, and something to try."
     }
   },
   "review": {
@@ -198,7 +216,9 @@
         "id": "step_one",
         "title": "",
         "text": "",
-        "tip": ""
+        "tip": "",
+        "why_it_matters": "",
+        "common_mistake": ""
       }
     ],
     "explore": [
@@ -221,6 +241,17 @@
             "expect": 0,
             "tolerancePct": 1
           }
+        },
+        "more": "",
+        "quick_check": {
+          "question": "",
+          "options": [
+            "",
+            "",
+            ""
+          ],
+          "answer": 0,
+          "explain": ""
         }
       }
     ],
@@ -269,6 +300,39 @@
         "",
         ""
       ]
-    }
+    },
+    "textbook": {
+      "title": "",
+      "page_label": "",
+      "paragraphs": [
+        "",
+        "",
+        ""
+      ],
+      "key_idea": "",
+      "diagram_hint": ""
+    },
+    "why": {
+      "big_idea": "",
+      "direction_right": "",
+      "direction_wrong": "",
+      "period_close": "",
+      "period_high": "",
+      "period_low": "",
+      "remember": [
+        "",
+        "",
+        ""
+      ]
+    },
+    "sensors": [
+      {
+        "sensor": "gyro",
+        "title": "",
+        "what_it_measures": "",
+        "how_we_use_it": "",
+        "try_it": ""
+      }
+    ]
   }
 }
