@@ -99,6 +99,34 @@ Subject journeys (which pages, in which order) are in `content/templates/<subjec
 quiz/record are unchanged. `FakeLabViewModel` fills `lesson` with a short made-up Pendulum lesson so you can build the pages
 without the content file; the real content is `content/experiments/phys-pendulum.json`.
 
+## The chapter hub and its 10 stages: `JourneyController` (new)
+
+Opening a chapter (Physics, then Simple Pendulum) shows a **hub**, as in the reference app: a chapter tag, the title, a summary, chips
+(`15 min`, `Motion sensor`, `AR`), a progress bar, the list of 10 stages, and a big **Continue: <stage>** button. Get it with
+`hiltViewModel<JourneyViewModel>()`, start it with `open("phys-pendulum")`, collect `state: StateFlow<JourneyUiState>`. Test it with
+`FakeJourneyViewModel(doneStages = 0..10, badTrials = false)`. All logic (unlocking, verdicts, the fit, record text) is in code.
+
+**Hub:** `chapter`, `title`, `summary`, `chips`, `progress` (0..1), `stages[]` (`kind`, `number`, `title`, `subtitle`, `status`), `continueLabel`, `current`.
+Stage circle: `DONE` = green tick, `CURRENT` = yellow with its number and a highlighted row, `AVAILABLE` = openable (done earlier), `LOCKED` = grey and not tappable.
+The Continue button calls `openStage(state.current)`; when `current == null` all 10 are done and the label is "Review the chapter".
+
+| # | `StageKind` | What the page shows | Actions (all in the controller) |
+|---|---|---|---|
+| 1 | `LEARN` | `lesson`: concept cards, the formula card, glossary. No AR. Opening ticks it. | `openStage(LEARN)` |
+| 2 | `PREDICT` | `prediction.direction` (3 choices) then the number question for `trialLengthsCm[0]`. After answering: `correct`, `explain`; after the guess: `periodVerdict` (`CLOSE` / `TOO_HIGH` / `TOO_LOW`), `expectedS`, `periodExplain`. Never show the answers before the student answers. | `answerDirection(i)`, `guessPeriod(s)`, then `completeStage(PREDICT)` |
+| 3 | `SETUP` | `setupGuide[]` as steps (title, text, tip). The AR walkthrough over the camera is the AR owner's screen; this text is its script. | `completeStage(SETUP)` |
+| 4 | `MEASURE` | `trialLengthsCm`, `nextTrialLengthCm`, `trials[]` as dots and result cards. The sensor run is `LabController` (MEASURE phase); **each finished trial is submitted here**. | `submitTrial(lengthM, periodS, swings, uncertaintyS)`, `completeStage(MEASURE)` after 3 |
+| 5 | `GHOST` | The Prediction Ghost in AR (the AR owner's screen): measured pendulum vs the student's guess. Uses `prediction.periodGuessS` and the trials. | `completeStage(GHOST)` |
+| 6 | `DISCOVER` | `fit`: the graph of T against √L (`points`, `lineEnd` from the origin), `slope`, `rSquared`, `g`, `errorPercent`. **If `fit.warning != null` show it prominently** and do not celebrate the g. Opening ticks it. | `openStage(DISCOVER)` |
+| 7 | `EXPLORE` | `explore[]` as tabs: `idea`, `fact`, `tryIt`, "go deeper" = `goDeeper` (a worked example). Live simulations per tab are WORLD's. | `completeStage(EXPLORE)` |
+| 8 | `WHY` | The tutor explains using the student's prediction and trials (the tutor call is `LabController.ask`; the right/wrong verdict is already in `prediction`). | `openStage(WHY)` |
+| 9 | `QUIZ` | The lab's quiz (`LabUiState.quiz`). | `completeStage(QUIZ)` |
+| 10 | `RECORD` | `record`: school-style practical record: aim, apparatus, theory, procedure, observation table (`observations`), `predictionLine`, graph (`graph`), calculation lines, result, precautions and sources of error. `date` is the **real date**. `plainText` is for Share; the PDF is written by `LabController.finish()`. | `openStage(RECORD)` |
+
+`startAgain()` clears the trials, guesses and ticks. Progress is saved by the controller and comes back next visit.
+The numbers in `trials`, `fit` and `record` are formatted by code (periods as `1.452 ± 0.028`); never reformat or recompute them. A bad measurement
+(for example three nearly equal periods for three different lengths, which the reference app printed as `r² = 0.000, g = 7.02`) gives a `fit.warning` and the result text carries a "Note:".
+
 ## `LabController` actions
 
 `start(id, demo)`, `next()`, `back()`, `retry()`, `setLength(metres)`, `answerPrediction(choice)`,
