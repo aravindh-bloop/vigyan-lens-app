@@ -41,7 +41,7 @@ Basic parameters only, as asked; the full performance pass still waits until the
 | Parameter | Result | Notes |
 |---|---|---|
 | Cold start, `am start -W` TotalTime, 5 runs | 2079, 2056, 2194, 1863, 1796 ms (median 2056 ms) | process killed before each run; debug build |
-| Memory (PSS) on Home | about 138 MB at first screen (Java heap 25 MB, native 10 MB, graphics 47 MB) | `TOTAL PSS` in the chapter hub: 168.9 MB |
+| Memory (PSS) on Home and in the chapter hub | Home: parts only (Java heap 25 MB, native heap 10 MB, graphics 47 MB; total not captured). Chapter hub: `TOTAL PSS` 168.9 MB (RSS 283.7 MB) | |
 | Memory (PSS) on the AR screen (camera + 2 pendulums) | 238.5 MB (RSS 355.7 MB) | no LLM loaded |
 | Chapter hub scrolling, 790 frames | 12 ms median, 17 ms p90, 20 ms p95, 36 ms p99; janky 5.44 % (Android's current rule) | scripted swipes; debug build |
 | AR screen, 20 s, 1205 frames | 23 ms median, 28 ms p90, 29 ms p95, 32 ms p99; janky 0.08 % | CameraX preview + Canvas overlay + game rotation vector; hand tracking off |
