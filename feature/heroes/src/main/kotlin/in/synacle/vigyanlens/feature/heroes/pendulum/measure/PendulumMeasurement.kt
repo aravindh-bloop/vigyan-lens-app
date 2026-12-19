@@ -30,7 +30,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 
 /** One measured trial (string length from the student, period from the gyro). */
-data class PendulumTrial(val lengthM: Double?, val analysis: PendulumAnalysis, val gatesPassed: Boolean)
+data class PendulumTrial(val lengthM: Double?, val analysis: PendulumAnalysis, val gatesPassed: Boolean, val accel: AccelAnalysis = AccelAnalysis.NONE)
 
 /**
  * Pendulum (phys-pendulum): the phone swings on a string; the gyro at ~50 Hz gives the period
@@ -53,6 +53,9 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
   private var scope: CoroutineScope? = null
   private var job: Job? = null
   private var analyzer = PendulumAnalyzer()
+  private var accelAnalyzer = AccelAnalyzer()
+  private var accelJob: Job? = null
+  @Volatile private var lastAccelMs2 = 0f
   private val trials = ArrayList<PendulumTrial>()
   private var currentLength: Double? = null
   private var params: Map<String, Double> = emptyMap()
@@ -75,6 +78,7 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     params["length"]?.let { l -> currentLength = if (trials.isNotEmpty() && trials.last().lengthM?.let { abs(it - l) < 0.001 } == true) null else l }
     val rate = (params["sampleRateHz"] ?: 50.0).toInt()
     analyzer = PendulumAnalyzer(capacity = rate * 60, sampleRateHz = rate.toFloat())
+    accelAnalyzer = AccelAnalyzer(capacity = rate * 60, sampleRateHz = rate.toFloat())
     lastAnalysis = null
     angleRad = 0.0
     lastTs = 0L
@@ -102,11 +106,33 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
           if (now >= nextReading) {
             nextReading = now + READING_INTERVAL_MS
             val a = lastAnalysis
-            readings.tryEmit(Reading(now, mapOf("angle_deg" to Math.toDegrees(angleRad), "swings" to (a?.swings ?: 0).toDouble(), "period_s" to (a?.periodS ?: Double.NaN))))
+            readings.tryEmit(
+              Reading(
+                now,
+                mapOf(
+                  "angle_deg" to Math.toDegrees(angleRad),
+                  "swings" to (a?.swings ?: 0).toDouble(),
+                  "period_s" to (a?.periodS ?: Double.NaN),
+                  // standard error of the period: spread of single-swing times / sqrt(number of swings)
+                  "period_se_s" to if (a == null || a.periodS.isNaN() || a.swings < 2) Double.NaN else a.periodJitter * a.periodS / sqrt(a.swings.toDouble()),
+                  "accel_ms2" to lastAccelMs2.toDouble(),
+                ),
+              ),
+            )
             publishScene(a)
           }
         }
       }
+    // The accelerometer is a second, independent view of the same swing (period, and how hard the string pulls at the bottom).
+    if (sensors.isAvailable(SensorType.ACCELEROMETER)) {
+      accelJob =
+        s.launch {
+          sensors.stream(SensorType.ACCELEROMETER, rate).collect { e ->
+            accelAnalyzer.add(e.values[0], e.values[1], e.values[2], e.timestampNs)
+            lastAccelMs2 = sqrt(e.values[0] * e.values[0] + e.values[1] * e.values[1] + e.values[2] * e.values[2])
+          }
+        }
+    }
     Log.i(TAG, "trial ${trials.size + 1} started at $rate Hz, length=$currentLength")
     return Outcome.Unit
   }
@@ -116,11 +142,15 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     s.cancel()
     scope = null
     job = null
+    accelJob?.cancel()
+    accelJob = null
     val a = analyzer.analyze()
     update(a)
     if (analyzer.size > 0) {
       val passed = gates.value.all { it.passed }
-      trials += PendulumTrial(currentLength, a, passed)
+      val acc = accelAnalyzer.analyze()
+      trials += PendulumTrial(currentLength, a, passed, acc)
+      if (acc.usable) Log.i(TAG, "accelerometer: T=${acc.periodS} s, bottom=${acc.bottomMs2} m/s2, top=${acc.topMs2} m/s2 over ${acc.halfSwings} half swings (gyro T=${a.periodS} s)")
       Log.i(TAG, "trial ${trials.size}: T=${a.periodS} s over ${a.swings} swings (total ${a.totalSwings}, missed ${a.missedCrossings}), amp=${a.amplitudeDeg} deg, twist=${a.twistRatio}, jitter=${a.periodJitter}, wobble=${a.wobbleRatio}, gates=$passed ${gates.value.filter { !it.passed }.map { it.id }}")
     }
   }
@@ -208,8 +238,14 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
       values["periodRatio"] = first.analysis.periodS / second.analysis.periodS
     }
     gEstimate(listOfNotNull(first, second))?.let { values["gEstimate"] = it }
+    if (first.accel.usable) {
+      values["accelPeriod"] = first.accel.periodS
+      values["bottomAccel"] = first.accel.bottomMs2
+      values["topAccel"] = first.accel.topMs2
+    }
     val trusted = first.gatesPassed && (second?.gatesPassed ?: true)
-    val notes = trials.filter { it.analysis.estimatesDisagree }.map { "estimates_disagree" } + trials.filter { !it.gatesPassed }.map { "gates_failed" }
+    val sensorsDisagree = trials.filter { it.accel.usable && !it.analysis.periodS.isNaN() && abs(it.accel.periodS - it.analysis.periodS) / it.analysis.periodS > SENSOR_AGREE_TOL }.map { "sensors_disagree" }
+    val notes = trials.filter { it.analysis.estimatesDisagree }.map { "estimates_disagree" } + trials.filter { !it.gatesPassed }.map { "gates_failed" } + sensorsDisagree
     return MeasurementResult(values, UNITS, trusted, notes)
   }
 
@@ -262,6 +298,8 @@ constructor(private val sensors: SensorService, private val dispatchers: AppDisp
     const val MAX_WOBBLE = 0.8
     private val DEFAULT_FACTORS = listOf(1.0, 2.0, 4.0, 0.5)
     private const val FACTOR_PREFIX = "factor_length_x4_"
-    private val UNITS = mapOf("length" to "m", "period" to "s", "shortLength" to "m", "shortPeriod" to "s", "gEstimate" to "m/s²")
+    /** The gyro period and the accelerometer period must agree within this fraction. */
+    const val SENSOR_AGREE_TOL = 0.05
+    private val UNITS = mapOf("length" to "m", "period" to "s", "shortLength" to "m", "shortPeriod" to "s", "gEstimate" to "m/s²", "accelPeriod" to "s", "bottomAccel" to "m/s²", "topAccel" to "m/s²")
   }
 }

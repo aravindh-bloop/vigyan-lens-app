@@ -10,6 +10,9 @@ import `in`.synacle.vigyanlens.domain.experiments.api.JourneyUiState
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
 import `in`.synacle.vigyanlens.domain.experiments.api.LessonContent
 import `in`.synacle.vigyanlens.domain.experiments.api.PredictionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.QuizQuestionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.QuizUi
+import `in`.synacle.vigyanlens.domain.experiments.api.WhyUi
 import `in`.synacle.vigyanlens.domain.experiments.api.RecordUi
 import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import `in`.synacle.vigyanlens.domain.experiments.api.StageStatus
@@ -32,6 +35,7 @@ data class JourneyProgress(
   val direction: Int? = null,
   val guessS: Double? = null,
   val trials: List<Trial> = emptyList(),
+  val quiz: Map<Int, Int> = emptyMap(),
 )
 
 /** T = k √L through the origin, g = 4π²/k². Pure maths, no AI. */
@@ -112,6 +116,13 @@ object JourneyEngine {
     else if (kind == StageKind.DISCOVER) complete(spec, progress, kind)
     else progress
 
+  fun withQuizAnswer(spec: ExperimentSpec, progress: JourneyProgress, question: Int, choice: Int): JourneyProgress {
+    val q = spec.quiz.getOrNull(question) ?: return progress
+    if (choice !in q.options.indices || question in progress.quiz || !isOpenable(progress, StageKind.QUIZ)) return progress
+    val next = progress.copy(quiz = progress.quiz + (question to choice))
+    return if (next.quiz.size == spec.quiz.size) complete(spec, next, StageKind.QUIZ) else next
+  }
+
   fun withTrial(spec: ExperimentSpec, progress: JourneyProgress, t: Trial): JourneyProgress =
     if (progress.trials.size >= trialCount(spec) || t.periodS <= 0.0 || t.lengthM <= 0.0) progress else progress.copy(trials = progress.trials + t)
 
@@ -161,6 +172,10 @@ object JourneyEngine {
       fit = fit?.let { fitUi(progress.trials, it) },
       record = record(spec, progress, fit, today),
       lesson = lesson(spec),
+      textbook = spec.textbook,
+      sensors = spec.sensors,
+      why = why(spec, progress),
+      quiz = quiz(spec, progress),
     )
   }
 
@@ -175,6 +190,31 @@ object JourneyEngine {
   private fun lesson(spec: ExperimentSpec): LessonContent? =
     if (spec.concepts.isEmpty() && spec.formulas.isEmpty()) null
     else LessonContent(spec.concepts, spec.formulas, spec.workedExamples, spec.misconceptions, spec.realLife, spec.practice, spec.glossary, spec.takeaways, spec.safety, spec.review?.status ?: "draft")
+
+  private fun quiz(spec: ExperimentSpec, p: JourneyProgress): QuizUi? {
+    if (spec.quiz.isEmpty()) return null
+    val qs = spec.quiz.mapIndexed { i, q ->
+      val chosen = p.quiz[i]
+      QuizQuestionUi(i, q.q, q.options, chosen, if (chosen != null) q.answer else null, if (chosen != null) q.explain else null)
+    }
+    return QuizUi(qs, p.quiz.size, p.quiz.count { (i, c) -> spec.quiz.getOrNull(i)?.answer == c }, p.quiz.size == spec.quiz.size)
+  }
+
+  /** The Why? text: pre-written, chosen by the verdicts that code has already decided. */
+  private fun why(spec: ExperimentSpec, p: JourneyProgress): WhyUi? {
+    val w = spec.why ?: return null
+    val pred = spec.predictions
+    val direction = if (pred != null && p.direction != null) (if (p.direction == pred.direction.answer) w.directionRight else w.directionWrong) else null
+    val period =
+      if (pred != null && p.guessS != null)
+        when (PeriodGuess.verdict(p.guessS, pred.period.expect.expect, pred.period.tolerancePct)) {
+          GuessVerdict.CLOSE -> w.periodClose
+          GuessVerdict.TOO_HIGH -> w.periodHigh
+          GuessVerdict.TOO_LOW -> w.periodLow
+        }
+      else null
+    return WhyUi(w.bigIdea, direction, period, w.remember)
+  }
 
   private fun trialUi(no: Int, t: Trial) =
     TrialUi(no, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3))

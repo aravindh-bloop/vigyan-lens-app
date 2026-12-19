@@ -15,7 +15,14 @@ import `in`.synacle.vigyanlens.domain.experiments.api.SetupStep
 import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import `in`.synacle.vigyanlens.domain.experiments.api.StageStatus
 import `in`.synacle.vigyanlens.domain.experiments.api.StageUi
+import `in`.synacle.vigyanlens.domain.experiments.api.QuizQuestionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.QuizUi
+import `in`.synacle.vigyanlens.domain.experiments.api.SensorCard
+import `in`.synacle.vigyanlens.domain.experiments.api.TextbookPage
+import `in`.synacle.vigyanlens.domain.experiments.api.TiltUi
+import `in`.synacle.vigyanlens.domain.experiments.api.TrialRunUi
 import `in`.synacle.vigyanlens.domain.experiments.api.TrialUi
+import `in`.synacle.vigyanlens.domain.experiments.api.WhyUi
 import `in`.synacle.vigyanlens.domain.experiments.api.WorkedExample
 import `in`.synacle.vigyanlens.domain.experiments.journey.LengthSweep
 import `in`.synacle.vigyanlens.domain.experiments.journey.Trial
@@ -38,6 +45,10 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
   private var guess: Double? = if (doneStages >= 2) 1.2 else null
   private val trials = mutableListOf<Trial>().apply { if (doneStages >= 4) addAll(sample()) }
   val actions = mutableListOf<String>()
+  private val quiz = mutableMapOf<Int, Int>()
+  private var run = TrialRunUi()
+  private var tilt = TiltUi()
+
   private val _state = MutableStateFlow(build())
   override val state: StateFlow<JourneyUiState> = _state
 
@@ -61,7 +72,25 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
     actions += "submitTrial($lengthM)"; if (trials.size < 3) trials += Trial(lengthM, periodS, swings, uncertaintyS); publish()
   }
 
-  override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); direction = null; guess = null; publish() }
+  override fun answerQuiz(question: Int, choice: Int) { actions += "answerQuiz($question,$choice)"; quiz[question] = choice; if (quiz.size >= 4) done += StageKind.QUIZ.name; publish() }
+
+  override fun startTrial(demo: Boolean) {
+    actions += "startTrial($demo)"
+    val l = listOf(0.30, 0.20, 0.60).getOrNull(trials.size) ?: return
+    trials += Trial(l, if (badTrials) 1.45 + l * 0.05 else 2 * PI * sqrt(l / 9.8), 6, 0.03)
+    run = TrialRunUi(message = "Trial saved (fake).", swings = 6, periodS = trials.last().periodS)
+    publish()
+  }
+
+  override fun stopTrial() { actions += "stopTrial" }
+
+  override fun startTilt() { actions += "startTilt"; tilt = TiltUi(true, 6.5f, true, true, 15); publish() }
+
+  override fun stopTilt() { actions += "stopTilt"; tilt = TiltUi(); publish() }
+
+  override fun calibrateHang() { actions += "calibrateHang"; tilt = TiltUi(true, 0f, true, true, 15); publish() }
+
+  override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); publish() }
 
   private fun current() = StageKind.entries.indexOfFirst { it.name !in done }.let { if (it < 0) 10 else it }
 
@@ -101,7 +130,11 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
       continueLabel = if (cur >= 10) "Review the chapter" else "Continue: ${titles[cur]}", prediction = prediction,
       setupGuide = listOf(SetupStep("pouch", "Put the phone in a pouch", "Slide the phone into a cloth pouch and tie two strings in a V.", "A tight pouch stops twisting."), SetupStep("length", "Choose the string length", "Use 30 cm, then 20 cm, then 60 cm.", "")),
       explore = listOf(ExploreTab("weight", "Weight does not matter", "A heavier bob does not swing faster.", "A feather and a cannonball fall together in a vacuum.", "Time 10 swings with and without extra coins.", WorkedExample("A 0.2 kg and a 1 kg bob on 0.50 m. Find T.", listOf("T = 2π√(0.50 / 9.8)", "= 1.42"), "T = 1.42 s for both", "s"))),
-      trialLengthsCm = listOf(30, 20, 60), trials = rows, nextTrialLengthCm = listOf(30, 20, 60).getOrNull(trials.size), fit = fitUi, record = record, lesson = null,
+      trialLengthsCm = listOf(30, 20, 60), trials = rows, nextTrialLengthCm = listOf(30, 20, 60).getOrNull(trials.size), fit = fitUi, record = record, lesson = null, run = run, tilt = tilt,
+      textbook = TextbookPage("The Simple Pendulum", "Chapter: Motion and time", listOf("A pendulum is a weight hanging from a string.", "One full swing is called the period, T.", "T = 2π√(L/g)."), "T depends on L and g only."),
+      sensors = listOf(SensorCard("gyro", "Gyroscope", "How fast the phone turns.", "Times every swing.", "Rock the phone.")),
+      why = WhyUi("Gravity pulls the bob back; a longer string means a slower swing.", direction?.let { if (it == 1) "You were right." else "A longer string swings more slowly." }, g?.let { "The formula gives about 1.10 s." }, listOf("T depends on L and g.", "Mass does not matter.", "Keep swings small.")),
+      quiz = QuizUi(List(4) { i -> QuizQuestionUi(i, "Fake question ${i + 1}?", listOf("A", "B", "C"), quiz[i], if (quiz[i] != null) 1 else null, if (quiz[i] != null) "Because." else null) }, quiz.size, quiz.count { it.value == 1 }, quiz.size == 4),
     )
   }
 }

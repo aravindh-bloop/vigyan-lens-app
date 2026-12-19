@@ -1,6 +1,9 @@
 package `in`.synacle.vigyanlens.domain.experiments.journey
 
 import `in`.synacle.vigyanlens.core.testing.FakeJourneyViewModel
+import `in`.synacle.vigyanlens.core.testing.FakeSensorService
+import `in`.synacle.vigyanlens.core.testing.TestAppDispatchers
+import kotlinx.coroutines.test.StandardTestDispatcher
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
 import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import `in`.synacle.vigyanlens.domain.experiments.impl.DefaultSpecValidator
@@ -26,6 +29,9 @@ class JourneyViewModelTest {
       DefaultSpecValidator { File("../../content/schemas/experiment.schema.json").readText() },
       store,
       { day },
+      FakeSensorService(),
+      { _, _, _ -> null },
+      TestAppDispatchers(StandardTestDispatcher()),
     )
 
   @Test

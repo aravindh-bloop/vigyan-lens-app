@@ -39,6 +39,7 @@ import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
 import `in`.synacle.vigyanlens.platform.ar.ui.ArStageScreen
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
 import `in`.synacle.vigyanlens.feature.home.impl.SubjectLessonsScreen
+import `in`.synacle.vigyanlens.feature.lab.impl.ChapterRoute
 import `in`.synacle.vigyanlens.feature.lab.impl.LabRoute
 
 @Composable
@@ -67,6 +68,7 @@ fun VigyanLensNavHost(
           val tools =
             if (BuildConfig.DEBUG)
               listOf(
+                HomeToolAction("Old 9-phase lab (debug)", "The previous lab screen") { navController.navigate(Routes.lab("phys-pendulum")) },
                 HomeToolAction("AR stage", "ARCore virtual lab with vessels and liquids") { navController.navigate(Routes.AR_STAGE) },
                 HomeToolAction("LLM bench", "Measure the on-device models") { navController.navigate(Routes.LLM_BENCH) },
                 HomeToolAction("Cloud check", "Test the server connection") { navController.navigate(Routes.CLOUD_CHECK) },
@@ -82,13 +84,21 @@ fun VigyanLensNavHost(
             toolActions = tools,
           )
         }
+        composable(Routes.CHAPTER) { entry ->
+          ChapterRoute(
+            experimentId = entry.arguments?.getString("id") ?: "phys-pendulum",
+            onBack = { navController.popBackStack() },
+            onOpenAr = { navController.navigate(Routes.AR_STAGE) },
+            debug = BuildConfig.DEBUG,
+          )
+        }
         composable(Routes.AR_STAGE) { ArStageScreen(onClose = { navController.popBackStack() }, allowDebugOverlay = BuildConfig.DEBUG) }
         composable(Routes.SUBJECT) { entry ->
           val subject = HomeSubject.entries.firstOrNull { it.name == entry.arguments?.getString("id") } ?: HomeSubject.PHYSICS
           SubjectLessonsScreen(
             subject = subject,
             onBack = { navController.popBackStack() },
-            onOpenChapter = { chapter -> chapter.experimentId?.let { navController.navigate(Routes.lab(it)) } },
+            onOpenChapter = { chapter -> chapter.experimentId?.let { navController.navigate(Routes.chapter(it)) } },
           )
         }
         composable(Routes.LAB) { entry -> LabRoute(experimentId = entry.arguments?.getString("id") ?: "phys-pendulum") }
@@ -105,6 +115,7 @@ fun VigyanLensNavHost(
 object Routes {
   const val HOME = "home"
   const val AR_STAGE = "ar/stage"
+  const val CHAPTER = "chapter/{id}"
   const val SUBJECT = "subject/{id}"
   const val LAB = "lab/{id}"
   const val LLM_BENCH = "debug/llm-bench"
@@ -114,4 +125,6 @@ object Routes {
   fun subject(name: String) = "subject/$name"
 
   fun lab(experimentId: String) = "lab/$experimentId"
+
+  fun chapter(experimentId: String) = "chapter/$experimentId"
 }

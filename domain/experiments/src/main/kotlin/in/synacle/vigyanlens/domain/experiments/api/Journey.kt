@@ -73,6 +73,30 @@ data class RecordUi(
   val plainText: String,
 )
 
+/** The "Why?" page text, chosen in code from the student's own answers. */
+data class WhyUi(val bigIdea: String, val directionLine: String?, val periodLine: String?, val remember: List<String>)
+
+/** A live trial on the Measure stage. */
+data class TrialRunUi(
+  val running: Boolean = false,
+  /** Swing angle in degrees (positive to the right). */
+  val angleDeg: Float = 0f,
+  val swings: Int = 0,
+  val periodS: Double? = null,
+  /** Size of the acceleration the phone feels, m/s² (about 9.8 at rest, a little more at the bottom of a swing). */
+  val accelMs2: Float = 0f,
+  val secondsLeft: Int = 0,
+  /** The checks with the reason and the fix for each failing one. */
+  val checks: List<CheckUi> = emptyList(),
+  /** The last ~10 s of swing angle, oldest first, for the graph. */
+  val graph: List<Float> = emptyList(),
+  /** "Trial saved: T = 1.10 s" or why it was not saved. */
+  val message: String? = null,
+)
+
+/** How far the hanging phone is tilted from its resting (hanging) position, from the accelerometer. */
+data class TiltUi(val active: Boolean = false, val angleDeg: Float? = null, val calibrated: Boolean = false, /** Under the small-angle limit. */ val ok: Boolean = false, val maxDeg: Int = 15)
+
 data class JourneyUiState(
   val status: LabStatus = LabStatus.LOADING,
   val error: LabError? = null,
@@ -102,6 +126,12 @@ data class JourneyUiState(
   val record: RecordUi? = null,
   /** Concept cards, formula, worked examples, ... for the Learn stage. */
   val lesson: LessonContent? = null,
+  val textbook: TextbookPage? = null,
+  val sensors: List<SensorCard> = emptyList(),
+  val why: WhyUi? = null,
+  val quiz: QuizUi? = null,
+  val run: TrialRunUi = TrialRunUi(),
+  val tilt: TiltUi = TiltUi(),
 )
 
 /**
@@ -127,6 +157,26 @@ interface JourneyController {
 
   /** One finished measurement. [uncertaintyS] is the spread of the swing times. Ignored once all trials are in. */
   fun submitTrial(lengthM: Double, periodS: Double, swings: Int, uncertaintyS: Double)
+
+  /** Answers one question of the Quiz stage; the stage is ticked when all are answered. */
+  fun answerQuiz(question: Int, choice: Int)
+
+  /**
+   * Starts the next trial: the phone's sensors time the swing for the next string length. It stops by itself after a set time, or
+   * with [stopTrial]. A good trial is saved automatically (no need to call [submitTrial]); a bad one is not, and [TrialRunUi.message] says why.
+   * [demo] plays a simulated swing (debug builds, no sensors needed).
+   */
+  fun startTrial(demo: Boolean = false)
+
+  fun stopTrial()
+
+  /** Starts the live tilt reading (Set up and Measure pages). Stop it when the page closes. */
+  fun startTilt()
+
+  fun stopTilt()
+
+  /** "The phone is hanging still now": takes the current position as the zero for the tilt. */
+  fun calibrateHang()
 
   /** "Start again": clears the trials, guesses and ticks. */
   fun startAgain()
