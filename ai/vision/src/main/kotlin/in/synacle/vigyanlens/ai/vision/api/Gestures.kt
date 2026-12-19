@@ -46,9 +46,9 @@ class GestureRecognizer {
     smoothRoll=if(changed) roll else smoothRoll+angleAlpha*(((roll-smoothRoll+540f)%360f)-180f)
     smoothTilt=if(changed) tilt else smoothTilt+angleAlpha*(tilt-smoothTilt)
     if (changed) return GestureSample(last,GesturePhase.CANCELLED,x,y,roll,tilt)
-    if (!armed && ratio > .55f) armed=true
+    if (!armed && ratio > .5f) armed=true
     var phase = if(pinched) GesturePhase.PINCH_HOLD else GesturePhase.OPEN
-    val threshold = if(pinched) ratio > .55f else armed && ratio < .3f
+    val threshold = if(pinched) ratio > .6f else armed && ratio < .4f
     if (threshold) {
       if(candidate<0) candidate=last
       if(last-candidate>=70) {

@@ -247,16 +247,32 @@ private class Rig(val lengthM: Float, val measured: Float, val guess: Float?, va
   private var handGrab = false
   private var handTarget = 0f // hand results arrive only a few times a second, so the held ball eases towards the latest one
 
+  var handNear = false; private set
+  private var handLostAt = -1f
+
+  /**
+   * Forgiving grab. A pinch that starts anywhere near a ball, or that is already closed when it moves onto one, takes the nearest ball.
+   * Losing the hand for a moment (the camera only sees it a few times a second) does not drop the ball; only opening the fingers
+   * or a long loss does.
+   */
   fun hand(phase: PinchPhase, p: Offset, t: Float) {
+    if (phase != PinchPhase.CANCEL) handLostAt = -1f
     when (phase) {
-      PinchPhase.START -> { val hit = hitBob(p, t, 90f * density); if (hit != null) { handGrab = true; holding = true; grabIndex = hit; heldAngle = angleAt(hit, p); handTarget = heldAngle } }
-      PinchPhase.HOLD -> if (handGrab) handTarget = angleAt(grabIndex, p)
-      PinchPhase.RELEASE, PinchPhase.CANCEL -> if (handGrab) { handGrab = false; letGo(t) }
-      PinchPhase.OPEN -> Unit
+      PinchPhase.START, PinchPhase.HOLD -> {
+        if (!handGrab) {
+          val hit = hitBob(p, t, 130f * density) ?: nearestBelowBar(p, t)
+          if (hit != null) { handGrab = true; holding = true; grabIndex = hit; heldAngle = angleAt(hit, p); handTarget = heldAngle }
+        } else handTarget = angleAt(grabIndex, p)
+      }
+      PinchPhase.RELEASE -> if (handGrab) { handGrab = false; letGo(t) }
+      PinchPhase.CANCEL -> if (handGrab && handLostAt < 0f) handLostAt = t
+      PinchPhase.OPEN -> handNear = hitBob(p, t, 130f * density) != null
     }
+    if (phase != PinchPhase.OPEN) handNear = handGrab || hitBob(p, t, 130f * density) != null
   }
 
   fun recordTrails(t: Float, frameNs: Long) {
+    if (handGrab && handLostAt >= 0f && t - handLostAt > 0.8f) { handGrab = false; letGo(t) }
     if (handGrab && holding) heldAngle += (handTarget - heldAngle) * 0.3f
     if (paused || frameNs == lastFrameNs) return
     lastFrameNs = frameNs
@@ -410,8 +426,9 @@ private fun Overlay(lengthM: Float, measured: Float, guess: Float?, hands: Hands
       if (handsOn && cmd != null && cmd.phase != PinchPhase.CANCEL) {
         val p = Offset(cmd.x * rig.vw, cmd.y * rig.vh)
         val pinching = cmd.phase == PinchPhase.START || cmd.phase == PinchPhase.HOLD
-        drawCircle(Color.White.copy(alpha = if (pinching) 0.85f else 0.25f), 26f, p)
-        drawCircle(if (pinching) Palette.copper else Color.White, 26f, p, style = Stroke(5f))
+        val ringR = if (rig.handNear && !pinching) 40f else 28f
+        drawCircle(Color.White.copy(alpha = if (pinching) 0.85f else 0.25f), ringR, p)
+        drawCircle(if (pinching) Palette.copper else if (rig.handNear) Color(0xFF58CC02) else Color.White, ringR, p, style = Stroke(if (rig.handNear) 7f else 5f))
       }
     }
     Column(Modifier.fillMaxSize().safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.SpaceBetween) {
@@ -427,7 +444,7 @@ private fun Overlay(lengthM: Float, measured: Float, guess: Float?, hands: Hands
               handsOn && handStatus == HandsStatus.PAUSED_HOT -> "Hand tracking paused: Android says the phone is too warm. Use your finger for now."
               handsOn && handStatus == HandsStatus.UNAVAILABLE -> "Hand tracking could not start. Use your finger."
               handsOn && handStatus == HandsStatus.LOADING -> "Getting ready to see your hand…"
-              handsOn && handStatus != HandsStatus.TRACKING -> "Show your hand to the camera, then pinch a ball."
+              handsOn && handStatus != HandsStatus.TRACKING -> "Show your hand to the camera. When the ring turns green, pinch."
               else -> "Pull a ball back and let go. Turn the phone: they stay put."
             },
             fontWeight = FontWeight.Bold, color = Ink, fontSize = 14.sp,

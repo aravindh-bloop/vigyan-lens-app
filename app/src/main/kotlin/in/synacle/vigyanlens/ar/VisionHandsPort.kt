@@ -43,7 +43,7 @@ class VisionHandsPort(context: Context) : HandsPort {
     if (on == (job != null)) return
     if (on) {
       mutableStatus.value = HandsStatus.LOADING
-      tracker.start(HandTrackingConfig(maxHz = 15))
+      tracker.start(HandTrackingConfig(maxHz = 20, detectionThreshold = .4f, presenceThreshold = .4f, trackingThreshold = .4f))
       job = scope.launch {
         tracker.state.collect { s ->
           mutableStatus.value = when (s.status) {
