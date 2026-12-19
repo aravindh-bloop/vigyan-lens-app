@@ -45,6 +45,7 @@ internal class TutorLines(
   ): Pair<String, Target>? {
     val decision = router.decide(task)
     val prompt = prompts.build(request)
+    Log.d(TAG, "prompt (${prompt.estimatedTotalTokens} tok): ${prompt.user.replace("\n", " / ")}")
     for (target in listOf(decision.target) + decision.fallbacks) {
       if (target == Target.PREWRITTEN) return null
       val t0 = clock.nowMillis()

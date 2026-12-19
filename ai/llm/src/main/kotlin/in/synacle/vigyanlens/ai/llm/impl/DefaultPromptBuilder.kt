@@ -29,6 +29,7 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
     val tail = buildString {
       append("Q: ")
       append(QUESTION_SLOT)
+      append("\nAnswer exactly this question.")
     }
 
     // Snippets: in rank order while they fit their own 500-token budget.
@@ -79,7 +80,7 @@ internal class DefaultPromptBuilder @Inject constructor() : PromptBuilder {
     /** Fixed system prefix for every tutor turn (<= 100 tokens; checked by a unit test). */
     const val SYSTEM =
       "You are Vigyan, a friendly science tutor for Class 6-8 students in India. " +
-        "Answer in 2 short, simple sentences. Use only numbers from DATA; never invent or calculate numbers. " +
+        "Answer the student's own question in 2 short, simple sentences, even if NOTES are about something else. Use only numbers from DATA; never invent or calculate numbers. " +
         "Explain the science in everyday words. If unsure, say only \"I'm not sure.\" No lists, markdown or emojis."
 
     /** System prefix for structured (JSON) generations. */

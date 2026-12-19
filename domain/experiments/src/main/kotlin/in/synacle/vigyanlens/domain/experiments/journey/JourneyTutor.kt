@@ -59,8 +59,13 @@ constructor(
       if (fit != null) { add(MeasuredValue("g from the student's graph", f(fit.g, 2), "m/s^2")); add(MeasuredValue("error compared with 9.8", f(fit.errorPercent, 1), "%")) }
     }
     val allowed = measured.map { it.value } + lessonNumbers(spec)
-    val snippets = runCatching { lessons.search("${spec.title} $question", 3) }.getOrDefault(emptyList()).map { LessonSnippet(it.chunk.source, it.chunk.text) }
-    val request = TutorRequest(spec.title, spec.subject.name.lowercase(), "analyze", measured, snippets, question)
+    // The student's own words decide what is looked up: adding the title ("Pendulum") only pulled in the lesson's main topic, so a
+    // question about weight got three notes about string length. A matching misconception note goes first: it is the best answer to "isn't it..." questions.
+    val snippets = runCatching { lessons.search(question, 10) }.getOrDefault(emptyList())
+      .sortedByDescending { it.chunk.source.contains("misconception") }.take(3).map { LessonSnippet(it.chunk.source, it.chunk.text) }
+    // Their measurements go in only when the question is about them (or for the automatic feedback); otherwise a 2B model answers about the data.
+    val aboutData = task is AiTask.ExplainResult || ABOUT_DATA.containsMatchIn(question)
+    val request = TutorRequest(spec.title, spec.subject.name.lowercase(), "analyze", if (aboutData) measured else emptyList(), snippets, question)
     return lines.generate(task, request, maxTokens, NumberGuard(spec, allowed), onPartial)
   }
 
@@ -76,6 +81,10 @@ constructor(
       spec.predictions?.let { append(it.period.explain).append(' ').append(f(it.period.expect.expect, 2)) }
     }
     return Regex("\\d+(?:\\.\\d+)?").findAll(text).map { it.value }.toList()
+  }
+
+  private companion object {
+    val ABOUT_DATA = Regex("(?i)\\b(my|mine|our|measure\\w*|result\\w*|trial\\w*|graph\\w*|data|error|accura\\w*|g)\\b")
   }
 
   private fun f(v: Double, d: Int) = String.format(Locale.US, "%.${d}f", v)
