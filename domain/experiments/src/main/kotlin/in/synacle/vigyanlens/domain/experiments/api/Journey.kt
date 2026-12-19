@@ -21,6 +21,8 @@ data class TrialUi(
   val period: String,
   /** T squared in s^2, 3 decimals. */
   val periodSquared: String,
+  /** The measured period in seconds, for drawing (a pendulum that swings with this period). */
+  val periodS: Double = 0.0,
 )
 
 /** A point for the T against √L graph (plot x = [sqrtLength] in √m, y = [periodS] in s). */
@@ -76,9 +78,20 @@ data class RecordUi(
 /** The "Why?" page text, chosen in code from the student's own answers. */
 data class WhyUi(val bigIdea: String, val directionLine: String?, val periodLine: String?, val remember: List<String>)
 
+/** Where a trial is: hang the phone and wait until it is still, pull it aside, then it swings and is timed. */
+enum class RunPhase { IDLE, HANG, PULL, SWING }
+
+/** The AI tutor in the chapter: [answer] fills in as it streams; [source] says where it came from (the device works offline). */
+data class TutorUi(val question: String? = null, val answer: String = "", val streaming: Boolean = false, val source: AiSource? = null, val failed: Boolean = false)
+
 /** A live trial on the Measure stage. */
 data class TrialRunUi(
   val running: Boolean = false,
+  val phase: RunPhase = RunPhase.IDLE,
+  /** How far the hanging phone is pulled aside right now (from the tilt sensor), degrees; null until the hanging position is set. */
+  val preAngleDeg: Float? = null,
+  /** 0..1: how long the phone has been still while hanging (1 = ready). */
+  val stillness: Float = 0f,
   /** Swing angle in degrees (positive to the right). */
   val angleDeg: Float = 0f,
   val swings: Int = 0,
@@ -132,6 +145,7 @@ data class JourneyUiState(
   val quiz: QuizUi? = null,
   val run: TrialRunUi = TrialRunUi(),
   val tilt: TiltUi = TiltUi(),
+  val tutor: TutorUi = TutorUi(),
 )
 
 /**
@@ -177,6 +191,14 @@ interface JourneyController {
 
   /** "The phone is hanging still now": takes the current position as the zero for the tilt. */
   fun calibrateHang()
+
+  /** Asks the AI tutor a question about this chapter. The answer streams into [JourneyUiState.tutor]; it works offline (on-device) and never blocks. */
+  fun askTutor(question: String)
+
+  /** Reads [text] aloud (offline voice). Mute and skip follow the phone's voice settings. */
+  fun speak(text: String)
+
+  fun stopSpeaking()
 
   /** "Start again": clears the trials, guesses and ticks. */
   fun startAgain()

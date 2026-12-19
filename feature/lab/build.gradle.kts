@@ -18,6 +18,11 @@ dependencies {
   implementation(libs.androidx.lifecycle.runtime.compose)
   implementation(libs.hilt.navigation.compose)
   implementation(libs.androidx.activity.compose)
+  implementation(libs.androidx.core.ktx)
+  implementation(libs.camerax.core)
+  implementation(libs.camerax.camera2)
+  implementation(libs.camerax.lifecycle)
+  implementation(libs.camerax.view)
   // FakeLabViewModel for previews and the debug screenshot activity (UI_CONTRACT.md).
   debugImplementation(project(":core:testing"))
 }

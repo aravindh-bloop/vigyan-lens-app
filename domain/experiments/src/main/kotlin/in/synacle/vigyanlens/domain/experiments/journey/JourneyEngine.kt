@@ -217,7 +217,7 @@ object JourneyEngine {
   }
 
   private fun trialUi(no: Int, t: Trial) =
-    TrialUi(no, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3))
+    TrialUi(no, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3), t.periodS)
 
   private fun expected(spec: ExperimentSpec) = spec.predictions?.period?.expect?.expect
 

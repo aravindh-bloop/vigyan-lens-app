@@ -9,7 +9,7 @@ import kotlin.math.sqrt
  * direction of that reading is "down". The first steady samples (or [calibrate]) fix the hanging direction; after that the angle
  * between the current reading and the hanging direction is the tilt. Pure code, no allocation per sample.
  */
-class TiltTracker(private val steadySamples: Int = 15) {
+class TiltTracker(private val steadySamples: Int = 15, private val autoCalibrate: Boolean = true) {
   private var rx = 0f; private var ry = 0f; private var rz = 0f
   private var haveRef = false
   private var ax = 0f; private var ay = 0f; private var az = 0f
@@ -31,6 +31,7 @@ class TiltTracker(private val steadySamples: Int = 15) {
     ay = if (ax == 0f && ay == 0f && az == 0f) y else ay + 0.3f * (y - ay)
     az = if (ax == 0f && ay == 0f && az == 0f) z else az + 0.3f * (z - az)
     if (!haveRef) {
+      if (!autoCalibrate) return
       // steady = close to 1 g; collect a run of steady samples to define "hanging"
       if (abs(m - G) < 0.6f) { cx += x; cy += y; cz += z; count++ } else { count = 0; cx = 0f; cy = 0f; cz = 0f }
       if (count >= steadySamples) setRef(cx, cy, cz)

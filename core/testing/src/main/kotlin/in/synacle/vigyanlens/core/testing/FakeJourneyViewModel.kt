@@ -21,6 +21,8 @@ import `in`.synacle.vigyanlens.domain.experiments.api.SensorCard
 import `in`.synacle.vigyanlens.domain.experiments.api.TextbookPage
 import `in`.synacle.vigyanlens.domain.experiments.api.TiltUi
 import `in`.synacle.vigyanlens.domain.experiments.api.TrialRunUi
+import `in`.synacle.vigyanlens.domain.experiments.api.AiSource
+import `in`.synacle.vigyanlens.domain.experiments.api.TutorUi
 import `in`.synacle.vigyanlens.domain.experiments.api.TrialUi
 import `in`.synacle.vigyanlens.domain.experiments.api.WhyUi
 import `in`.synacle.vigyanlens.domain.experiments.api.WorkedExample
@@ -90,6 +92,14 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
 
   override fun calibrateHang() { actions += "calibrateHang"; tilt = TiltUi(true, 0f, true, true, 15); publish() }
 
+  override fun askTutor(question: String) { actions += "askTutor($question)"; tutor = TutorUi(question, "A longer string means a slower swing, because gravity pulls the bob back more gently along a longer path. (fake answer)", false, AiSource.DEVICE); publish() }
+
+  override fun speak(text: String) { actions += "speak" }
+
+  override fun stopSpeaking() { actions += "stopSpeaking" }
+
+  private var tutor = TutorUi()
+
   override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); publish() }
 
   private fun current() = StageKind.entries.indexOfFirst { it.name !in done }.let { if (it < 0) 10 else it }
@@ -109,7 +119,7 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
     val subs = listOf("The page, the idea and T = 2π√(L/g)", "Faster or slower? Guess the period", "Step by step: pouch, 30 cm, hang, small angle", "Your phone is the pendulum: it times every swing", "The Prediction Ghost, in AR", "3 lengths · T against √L · find g", "Weight, swing size, length, gravity, energy, real life", "Your tutor explains, using your own numbers", "Four questions", "A practical record, ready to hand in")
     val cur = current()
     val stages = StageKind.entries.mapIndexed { i, k -> StageUi(k, i + 1, titles[i], subs[i], when { k.name in done -> StageStatus.DONE; i == cur -> StageStatus.CURRENT; i < cur -> StageStatus.AVAILABLE; else -> StageStatus.LOCKED }) }
-    val rows = trials.mapIndexed { i, t -> TrialUi(i + 1, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3)) }
+    val rows = trials.mapIndexed { i, t -> TrialUi(i + 1, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3), t.periodS) }
     val fit = if (trials.size >= 3) LengthSweep.fit(trials) else null
     val pts = trials.map { GraphPoint(sqrt(it.lengthM).toFloat(), it.periodS.toFloat()) }
     val fitUi = fit?.let { FitUi(f(it.k, 3), f(it.rSquared, 3), f(it.g, 2), f(it.errorPercent, 1), pts, GraphPoint(0.85f, (it.k * 0.85).toFloat()), it.trusted, it.warning) }
@@ -130,7 +140,7 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
       continueLabel = if (cur >= 10) "Review the chapter" else "Continue: ${titles[cur]}", prediction = prediction,
       setupGuide = listOf(SetupStep("pouch", "Put the phone in a pouch", "Slide the phone into a cloth pouch and tie two strings in a V.", "A tight pouch stops twisting."), SetupStep("length", "Choose the string length", "Use 30 cm, then 20 cm, then 60 cm.", "")),
       explore = listOf(ExploreTab("weight", "Weight does not matter", "A heavier bob does not swing faster.", "A feather and a cannonball fall together in a vacuum.", "Time 10 swings with and without extra coins.", WorkedExample("A 0.2 kg and a 1 kg bob on 0.50 m. Find T.", listOf("T = 2π√(0.50 / 9.8)", "= 1.42"), "T = 1.42 s for both", "s"))),
-      trialLengthsCm = listOf(30, 20, 60), trials = rows, nextTrialLengthCm = listOf(30, 20, 60).getOrNull(trials.size), fit = fitUi, record = record, lesson = null, run = run, tilt = tilt,
+      trialLengthsCm = listOf(30, 20, 60), trials = rows, nextTrialLengthCm = listOf(30, 20, 60).getOrNull(trials.size), fit = fitUi, record = record, lesson = null, run = run, tilt = tilt, tutor = tutor,
       textbook = TextbookPage("The Simple Pendulum", "Chapter: Motion and time", listOf("A pendulum is a weight hanging from a string.", "One full swing is called the period, T.", "T = 2π√(L/g)."), "T depends on L and g only."),
       sensors = listOf(SensorCard("gyro", "Gyroscope", "How fast the phone turns.", "Times every swing.", "Rock the phone.")),
       why = WhyUi("Gravity pulls the bob back; a longer string means a slower swing.", direction?.let { if (it == 1) "You were right." else "A longer string swings more slowly." }, g?.let { "The formula gives about 1.10 s." }, listOf("T depends on L and g.", "Mass does not matter.", "Keep swings small.")),
