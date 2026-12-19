@@ -205,6 +205,14 @@ private class Rig(val lengthM: Float, val measured: Float, val guess: Float?, va
     return (0 until count).firstOrNull { i -> hypot(toScreen(c, bobRig(i, t)).x - p.x, toScreen(c, bobRig(i, t)).y - p.y) < slop }
   }
 
+  /** A touch anywhere in the open space under the bar grabs the nearest ball, so a moving ball is easy to catch. */
+  fun nearestBelowBar(p: Offset, t: Float): Int? {
+    val c = centreOnScreen() ?: return null
+    val q = toRig(c, p)
+    if (q.y < 24f * density || hypot(q.x, q.y - lengthPx * 0.6f) > lengthPx * 1.3f + 120f * density) return null
+    return (0 until count).minByOrNull { i -> val b = bobRig(i, t); hypot(b.x - q.x, b.y - q.y) }
+  }
+
   /** The angle of a point on the screen as seen from pendulum [i]'s pin, in radians (0 = straight down). */
   fun angleAt(i: Int, p: Offset): Float {
     val c = centreOnScreen() ?: return 0f
@@ -213,7 +221,7 @@ private class Rig(val lengthM: Float, val measured: Float, val guess: Float?, va
   }
 
   fun touchDown(p: Offset, t: Float) {
-    val hit = hitBob(p, t, 70f * density)
+    val hit = hitBob(p, t, 70f * density) ?: nearestBelowBar(p, t)
     if (hit != null) { mode = Mode.BOB; holding = true; heldAngle = angleAt(hit, p); grabIndex = hit }
     else { mode = Mode.MOVE; grabOffset = centreOnScreen()?.let { it - p } ?: Offset.Zero }
   }
@@ -237,17 +245,19 @@ private class Rig(val lengthM: Float, val measured: Float, val guess: Float?, va
   // ---- hand input ----
 
   private var handGrab = false
+  private var handTarget = 0f // hand results arrive only a few times a second, so the held ball eases towards the latest one
 
   fun hand(phase: PinchPhase, p: Offset, t: Float) {
     when (phase) {
-      PinchPhase.START -> { val hit = hitBob(p, t, 90f * density); if (hit != null) { handGrab = true; holding = true; grabIndex = hit; heldAngle = angleAt(hit, p) } }
-      PinchPhase.HOLD -> if (handGrab) heldAngle = angleAt(grabIndex, p)
+      PinchPhase.START -> { val hit = hitBob(p, t, 90f * density); if (hit != null) { handGrab = true; holding = true; grabIndex = hit; heldAngle = angleAt(hit, p); handTarget = heldAngle } }
+      PinchPhase.HOLD -> if (handGrab) handTarget = angleAt(grabIndex, p)
       PinchPhase.RELEASE, PinchPhase.CANCEL -> if (handGrab) { handGrab = false; letGo(t) }
       PinchPhase.OPEN -> Unit
     }
   }
 
   fun recordTrails(t: Float, frameNs: Long) {
+    if (handGrab && holding) heldAngle += (handTarget - heldAngle) * 0.3f
     if (paused || frameNs == lastFrameNs) return
     lastFrameNs = frameNs
     for (i in 0 until count) { val tr = trails[i]; tr.addLast(bobRig(i, t)); if (tr.size > 26) tr.removeFirst() }

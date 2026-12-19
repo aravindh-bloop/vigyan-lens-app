@@ -424,7 +424,7 @@ private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, on
     }
     Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
       H("The same, in your room")
-      P("Two real-size pendulums hang in the air in front of you: the orange ball is what your phone measured, the blue cube is your guess. No table needed. Pull a ball back and let go, carry them around, and walk around them.")
+      P("Your camera shows the room, and two pendulums hang in it: the copper ball swings as your phone measured, the blue glass ball swings as you guessed. Touch a ball, or pinch it with your fingers in front of the camera, pull it back and let go. Turn the phone and they stay where they are.")
       VlPrimaryButton("See it in AR", { onOpenAr((measured?.lengthCm?.toFloatOrNull() ?: 30f) / 100f, (measured?.periodS ?: 1.1).toFloat(), guess ?: 0f) }, Modifier.fillMaxWidth(), enabled = measured != null, containerColor = VlColors.SkyDeep)
     }
   }

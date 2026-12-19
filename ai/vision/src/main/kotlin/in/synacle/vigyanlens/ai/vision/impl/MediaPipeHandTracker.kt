@@ -105,8 +105,8 @@ internal class MediaPipeHandTracker(private val context: Context, private val mo
               val now = SystemClock.uptimeMillis()
               val thermal = if (Build.VERSION.SDK_INT >= 29)
                 (context.getSystemService(Context.POWER_SERVICE) as PowerManager).currentThermalStatus else 0
-              gate.limitHz(if (thermal >= PowerManager.THERMAL_STATUS_MODERATE) minOf(config.maxHz, 5) else config.maxHz)
-              if (thermal >= PowerManager.THERMAL_STATUS_SEVERE) {
+              gate.limitHz(if (thermal >= PowerManager.THERMAL_STATUS_SEVERE) minOf(config.maxHz, 10) else config.maxHz)
+              if (thermal >= PowerManager.THERMAL_STATUS_CRITICAL) {
                 gate.stop()
                 destroyNative()
                 mutable.value = mutable.value.copy(status = HandTrackingStatus.UNAVAILABLE, hands = emptyList(), error = "THERMAL_PAUSED")
