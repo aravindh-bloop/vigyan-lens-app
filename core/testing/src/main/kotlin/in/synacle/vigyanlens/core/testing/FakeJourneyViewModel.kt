@@ -1,0 +1,107 @@
+package `in`.synacle.vigyanlens.core.testing
+
+import androidx.lifecycle.ViewModel
+import `in`.synacle.vigyanlens.domain.experiments.api.DirectionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.ExploreTab
+import `in`.synacle.vigyanlens.domain.experiments.api.FitUi
+import `in`.synacle.vigyanlens.domain.experiments.api.GraphPoint
+import `in`.synacle.vigyanlens.domain.experiments.api.GuessVerdict
+import `in`.synacle.vigyanlens.domain.experiments.api.JourneyController
+import `in`.synacle.vigyanlens.domain.experiments.api.JourneyUiState
+import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
+import `in`.synacle.vigyanlens.domain.experiments.api.PredictionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.RecordUi
+import `in`.synacle.vigyanlens.domain.experiments.api.SetupStep
+import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
+import `in`.synacle.vigyanlens.domain.experiments.api.StageStatus
+import `in`.synacle.vigyanlens.domain.experiments.api.StageUi
+import `in`.synacle.vigyanlens.domain.experiments.api.TrialUi
+import `in`.synacle.vigyanlens.domain.experiments.api.WorkedExample
+import `in`.synacle.vigyanlens.domain.experiments.journey.LengthSweep
+import `in`.synacle.vigyanlens.domain.experiments.journey.Trial
+import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.sqrt
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+/**
+ * For the UI developer: the Pendulum chapter hub with no sensors, content file or storage. [doneStages] opens the hub with
+ * that many stages already ticked (0 to 10), so you can build every state; actions behave like the real controller
+ * (sequential unlock, 3 trials, fit and record appear). **Every number here is made up** (periods follow the formula for
+ * 20, 30 and 60 cm), so never present them as a student's measurement. [badTrials] = the three periods are almost equal
+ * (the case the fit must warn about).
+ */
+class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean = false) : ViewModel(), JourneyController {
+  private val done = StageKind.entries.take(doneStages.coerceIn(0, 10)).map { it.name }.toMutableSet()
+  private var direction: Int? = if (doneStages >= 2) 1 else null
+  private var guess: Double? = if (doneStages >= 2) 1.2 else null
+  private val trials = mutableListOf<Trial>().apply { if (doneStages >= 4) addAll(sample()) }
+  val actions = mutableListOf<String>()
+  private val _state = MutableStateFlow(build())
+  override val state: StateFlow<JourneyUiState> = _state
+
+  private fun sample() = listOf(0.30, 0.20, 0.60).map { l -> Trial(l, if (badTrials) 1.45 + l * 0.05 else 2 * PI * sqrt(l / 9.8), 6, 0.03) }
+
+  override fun open(experimentId: String) { actions += "open($experimentId)"; publish() }
+
+  override fun openStage(kind: StageKind) {
+    actions += "openStage($kind)"
+    if (kind.ordinal <= current() && kind in setOf(StageKind.LEARN, StageKind.WHY, StageKind.RECORD, StageKind.DISCOVER) && canTick(kind)) done += kind.name
+    publish()
+  }
+
+  override fun completeStage(kind: StageKind) { actions += "completeStage($kind)"; if (kind.ordinal <= current() && canTick(kind)) done += kind.name; publish() }
+
+  override fun answerDirection(choice: Int) { actions += "answerDirection($choice)"; if (choice in 0..2) direction = choice; publish() }
+
+  override fun guessPeriod(seconds: Double) { actions += "guessPeriod($seconds)"; if (seconds in 0.2..5.0) guess = seconds; publish() }
+
+  override fun submitTrial(lengthM: Double, periodS: Double, swings: Int, uncertaintyS: Double) {
+    actions += "submitTrial($lengthM)"; if (trials.size < 3) trials += Trial(lengthM, periodS, swings, uncertaintyS); publish()
+  }
+
+  override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); direction = null; guess = null; publish() }
+
+  private fun current() = StageKind.entries.indexOfFirst { it.name !in done }.let { if (it < 0) 10 else it }
+
+  private fun canTick(kind: StageKind) = when (kind) {
+    StageKind.PREDICT -> direction != null && guess != null
+    StageKind.MEASURE, StageKind.DISCOVER, StageKind.WHY, StageKind.RECORD -> trials.size >= 3
+    else -> true
+  }
+
+  private fun publish() { _state.value = build() }
+
+  private fun f(v: Double, d: Int) = String.format(Locale.US, "%.${d}f", v)
+
+  private fun build(): JourneyUiState {
+    val titles = listOf("Learn from the textbook", "Predict", "Set up, with AR", "Measure", "See your prediction", "Discover the law", "Explore the ideas", "Why?", "Quiz", "Lab record")
+    val subs = listOf("The page, the idea and T = 2π√(L/g)", "Faster or slower? Guess the period", "Step by step: pouch, 30 cm, hang, small angle", "Your phone is the pendulum: it times every swing", "The Prediction Ghost, in AR", "3 lengths · T against √L · find g", "Weight, swing size, length, gravity, energy, real life", "Your tutor explains, using your own numbers", "Four questions", "A practical record, ready to hand in")
+    val cur = current()
+    val stages = StageKind.entries.mapIndexed { i, k -> StageUi(k, i + 1, titles[i], subs[i], when { k.name in done -> StageStatus.DONE; i == cur -> StageStatus.CURRENT; i < cur -> StageStatus.AVAILABLE; else -> StageStatus.LOCKED }) }
+    val rows = trials.mapIndexed { i, t -> TrialUi(i + 1, f(t.lengthM * 100, 0), f(sqrt(t.lengthM), 3), t.swings, "${f(t.periodS, 3)} ± ${f(t.uncertaintyS, 3)}", f(t.periodS * t.periodS, 3)) }
+    val fit = if (trials.size >= 3) LengthSweep.fit(trials) else null
+    val pts = trials.map { GraphPoint(sqrt(it.lengthM).toFloat(), it.periodS.toFloat()) }
+    val fitUi = fit?.let { FitUi(f(it.k, 3), f(it.rSquared, 3), f(it.g, 2), f(it.errorPercent, 1), pts, GraphPoint(0.85f, (it.k * 0.85).toFloat()), it.trusted, it.warning) }
+    val g = guess
+    val prediction = PredictionUi(
+      DirectionUi("You make the string longer. Does the pendulum swing faster, slower or the same?", listOf("Faster", "Slower", "The same"), direction, direction?.let { it == 1 }, if (direction != null) 1 else null, if (direction != null) "A longer string means each swing takes longer." else null),
+      g, g?.let { if (kotlin.math.abs(it - 1.10) / 1.10 <= 0.15) GuessVerdict.CLOSE else if (it > 1.10) GuessVerdict.TOO_HIGH else GuessVerdict.TOO_LOW }, if (g != null) "1.10" else null, if (g != null) "The formula gives about 1.10 s for 30 cm." else null,
+    )
+    val record = RecordUi(
+      "Simple Pendulum", "19 December 2026", "To study how the time period of a simple pendulum depends on its length, and to find g.", "A smartphone, a string, a rigid support, a measuring tape and the VIGYAN LENS app.",
+      "For small swings, T = 2π√(L/g).", listOf("Hang the phone from the support.", "Pull it a little and let go.", "The app records T.", "Repeat for three lengths."), rows, null, pts,
+      fit?.let { listOf("Slope of the T–√L line: k = ${f(it.k, 3)} s/√m (r² = ${f(it.rSquared, 3)}).", "g = 4π² / k² = ${f(4 * PI * PI, 2)} / ${f(it.k * it.k, 3)} = ${f(it.g, 2)} m/s².", "Percentage error = ${f(it.errorPercent, 1)}%.") }.orEmpty(),
+      fit?.let { "The value of g found is ${f(it.g, 2)} m/s², within ${f(it.errorPercent, 1)}% of 9.8 m/s²." }, listOf("Keep the swing small.", "Measure L to the middle of the phone.", "Let go gently."), listOf("The phone is not a point mass.", "Air resistance."), "Fake record (made-up numbers)",
+    )
+    return JourneyUiState(
+      status = LabStatus.READY, experimentId = "phys-pendulum", title = "The Simple Pendulum", summary = "Your phone becomes the pendulum. Predict, measure it for real, see the physics in AR, and discover T = 2π√(L/g) yourself.",
+      chapter = "Motion and time", chips = listOf("15 min", "Motion sensor", "AR"), progress = done.size / 10f, stages = stages, current = StageKind.entries.getOrNull(cur),
+      continueLabel = if (cur >= 10) "Review the chapter" else "Continue: ${titles[cur]}", prediction = prediction,
+      setupGuide = listOf(SetupStep("pouch", "Put the phone in a pouch", "Slide the phone into a cloth pouch and tie two strings in a V.", "A tight pouch stops twisting."), SetupStep("length", "Choose the string length", "Use 30 cm, then 20 cm, then 60 cm.", "")),
+      explore = listOf(ExploreTab("weight", "Weight does not matter", "A heavier bob does not swing faster.", "A feather and a cannonball fall together in a vacuum.", "Time 10 swings with and without extra coins.", WorkedExample("A 0.2 kg and a 1 kg bob on 0.50 m. Find T.", listOf("T = 2π√(0.50 / 9.8)", "= 1.42"), "T = 1.42 s for both", "s"))),
+      trialLengthsCm = listOf(30, 20, 60), trials = rows, nextTrialLengthCm = listOf(30, 20, 60).getOrNull(trials.size), fit = fitUi, record = record, lesson = null,
+    )
+  }
+}
