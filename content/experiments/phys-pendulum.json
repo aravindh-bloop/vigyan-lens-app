@@ -311,6 +311,37 @@
         "energy",
         "gravity"
       ]
+    },
+    {
+      "id": "restoring_force",
+      "title": "What pulls it back",
+      "simple_explanation": "Gravity pulls the bob toward the lowest point. This pull is the restoring force. It is strongest when the bob is far from the middle and zero in the middle.",
+      "analogy": "A marble in a bowl rolls back to the bottom for the same reason.",
+      "diagram_hint": "The bob at one end with an arrow pulling it toward the middle.",
+      "key_terms": [
+        "restoring force"
+      ]
+    },
+    {
+      "id": "frequency",
+      "title": "Swings per second",
+      "simple_explanation": "Frequency tells how many full swings happen in one second. It is one divided by the period: f = 1 / T. It is measured in hertz (Hz). A pendulum with T = 2 s has a frequency of 0.5 Hz.",
+      "analogy": "Your heartbeat has a frequency too: about one or two beats every second.",
+      "diagram_hint": "A timeline with each full swing marked and counted for one second.",
+      "key_terms": [
+        "frequency",
+        "hertz"
+      ]
+    },
+    {
+      "id": "many_swings",
+      "title": "Why time many swings",
+      "simple_explanation": "Every timing has a small error. If the error is 0.1 s and you time one swing of 1.1 s, you are off by about 9%. If you time ten swings of 11 s, the same 0.1 s error is only about 1%. The app times many swings and takes the average.",
+      "analogy": "It is like measuring the width of a book by measuring a stack of ten books and dividing by ten.",
+      "diagram_hint": "One long bar split into many equal swings with a small error at the end.",
+      "key_terms": [
+        "uncertainty"
+      ]
     }
   ],
   "formulas": [
@@ -439,6 +470,12 @@
       "why_students_think_it": "In the first few swings it looks like it never slows down.",
       "why_wrong": "Air and the knot rub against it and take away a little energy each swing. That is why the swings slowly get smaller.",
       "quick_test": "Watch the swing size over one minute. It shrinks a little each time."
+    },
+    {
+      "wrong_idea": "At the bottom of the swing, nothing pulls the bob.",
+      "why_students_think_it": "At the lowest point the bob is moving fast and it seems to be just gliding.",
+      "why_wrong": "At the bottom the string pulls harder than at any other point, because the bob is turning a corner at its fastest speed. Your phone's accelerometer reads its highest value there.",
+      "quick_test": "Watch the accelerometer reading while the phone swings. It peaks at the bottom of each swing."
     }
   ],
   "real_life": [
@@ -457,6 +494,14 @@
     {
       "where": "Metronomes",
       "how_it_connects": "A music teacher's metronome has a sliding weight. Moving it changes the effective length, so the beat gets faster or slower."
+    },
+    {
+      "where": "Foucault's pendulum",
+      "how_it_connects": "In 1851 Léon Foucault hung a very long pendulum in Paris. Its swing direction slowly turned during the day, which showed that the Earth itself is turning."
+    },
+    {
+      "where": "Tall buildings",
+      "how_it_connects": "Some skyscrapers, such as Taipei 101, have a huge hanging weight near the top. When wind makes the building sway, the weight swings the other way and calms it, just like a pendulum."
     }
   ],
   "practice": [
@@ -546,6 +591,30 @@
     {
       "term": "frequency",
       "meaning": "How many swings happen in one second."
+    },
+    {
+      "term": "restoring force",
+      "meaning": "A pull that brings something back toward its middle position."
+    },
+    {
+      "term": "hertz",
+      "meaning": "The unit of frequency. One hertz is one full swing every second."
+    },
+    {
+      "term": "oscillation",
+      "meaning": "A motion that goes back and forth again and again."
+    },
+    {
+      "term": "uncertainty",
+      "meaning": "How much a measured number could be off. It is written after the plus-or-minus sign."
+    },
+    {
+      "term": "accelerometer",
+      "meaning": "A phone sensor that measures the pushes you feel on the phone, including the pull of gravity."
+    },
+    {
+      "term": "gyroscope",
+      "meaning": "A phone sensor that measures how fast the phone is turning."
     }
   ],
   "takeaways": [
@@ -649,31 +718,41 @@
       "id": "pouch",
       "title": "Put the phone in a pouch",
       "text": "Slide the phone into a cloth pouch or bag. Tie two strings to the pouch so they make a V. The phone hangs flat and steady.",
-      "tip": "A tight pouch stops the phone from twisting."
+      "tip": "A tight pouch stops the phone from twisting.",
+      "why_it_matters": "A phone that slips or twists in a loose pouch spoils the timing, because it changes how the weight hangs.",
+      "common_mistake": "Using a loose bag, so the phone slides to one end."
     },
     {
       "id": "length",
       "title": "Choose the string length",
       "text": "Measure from the knot at the top to the middle of the phone. You will use three lengths: 20 cm, 30 cm and 60 cm. At 20 cm the swing time is about 0.90 s, at 30 cm about 1.10 s, and at 60 cm about 1.55 s.",
-      "tip": "Measure to the middle of the phone, not the bottom."
+      "tip": "Measure to the middle of the phone, not the bottom.",
+      "why_it_matters": "The formula uses the length to the middle of the weight, and the graph needs three different lengths to show the law.",
+      "common_mistake": "Measuring to the bottom of the phone, or forgetting to change the length between trials."
     },
     {
       "id": "hang",
       "title": "Hang it from a firm support",
       "text": "Tie the string to a rod, a hook or a door handle. A broom across two chairs works well. The phone must swing freely without touching anything.",
-      "tip": "The support must not move when the phone swings."
+      "tip": "The support must not move when the phone swings.",
+      "why_it_matters": "If the support moves, it takes energy from the swing and shakes the phone. A firm support keeps the swing clean.",
+      "common_mistake": "Tying the string to something that wobbles, such as a thin hook or a loose handle."
     },
     {
       "id": "small_angle",
       "title": "Keep the swing small",
       "text": "Pull the phone gently to one side, less than 15 degrees, about a hand's width. Then let go. Do not push it.",
-      "tip": "The app tells you if the swing is too wide."
+      "tip": "The app tells you if the swing is too wide.",
+      "why_it_matters": "The formula only works well for small swings. A wide swing takes a little longer than the formula says.",
+      "common_mistake": "Pulling the phone too far to one side, or pushing it as it is released."
     },
     {
       "id": "hands_free",
       "title": "Hang it and let the app listen",
       "text": "Tap Start, then hang the phone and stay still. The app waits until the phone is still, then it starts timing when you let it swing.",
-      "tip": "Stand back so you do not bump the string."
+      "tip": "Stand back so you do not bump the string.",
+      "why_it_matters": "When your hands are away, they cannot disturb the swing. The app can then measure a clean, steady motion.",
+      "common_mistake": "Standing too close and bumping the string, or letting go while the phone is still turning."
     }
   ],
   "explore": [
@@ -692,6 +771,17 @@
         ],
         "answer": "Because the middle is where the weight acts.",
         "qualitative": true
+      },
+      "more": "The pivot is the point the string hangs from. The string should be light and not stretch. The bob should be heavy compared with the string, so that it behaves like one point of weight. The line from the pivot straight down is called the vertical, and angles of the swing are measured from it.",
+      "quick_check": {
+        "question": "Which part of the pendulum does the length L stop at?",
+        "options": [
+          "The bottom of the bob",
+          "The middle of the bob",
+          "The top of the string"
+        ],
+        "answer": 1,
+        "explain": "L is measured from the pivot to the middle of the bob, where the weight acts."
       }
     },
     {
@@ -715,6 +805,17 @@
           "expect": 1.4192,
           "tolerancePct": 1
         }
+      },
+      "more": "A heavier bob has more pull from gravity, but it also has more inertia, which is the stubbornness of a thing to change its motion. Both grow together with the mass, so they cancel exactly. That is why a big stone and a small pebble on equal strings swing in step. Air and string rub can still change a very light bob a little.",
+      "quick_check": {
+        "question": "A 2 kg bob and a 200 g bob hang on strings of the same length. What can you say about T?",
+        "options": [
+          "The heavy one is faster",
+          "The two are equal",
+          "The light one is faster"
+        ],
+        "answer": 1,
+        "explain": "Mass cancels out of T = 2π√(L/g), so equal lengths give equal periods."
       }
     },
     {
@@ -738,6 +839,17 @@
           "expect": 2.0157,
           "tolerancePct": 1
         }
+      },
+      "more": "This is the surprise Galileo noticed. A swing of 5 degrees and a swing of 15 degrees take almost the same time, because a wider swing starts higher up, so gravity speeds the bob up more along the way. The extra distance and the extra speed nearly cancel. Beyond about 20 degrees the cancelling fails and the swing becomes slower.",
+      "quick_check": {
+        "question": "Your swing slowly gets smaller as the phone swings. What happens to T?",
+        "options": [
+          "It gets much shorter",
+          "It stays almost the same",
+          "It gets much longer"
+        ],
+        "answer": 1,
+        "explain": "For small swings T hardly depends on the size of the swing, so T stays almost the same as the swing dies down."
       }
     },
     {
@@ -759,6 +871,17 @@
           "expect": 2,
           "tolerancePct": 1
         }
+      },
+      "more": "Because T depends on the square root of L, the graph of T against L is a curve, but the graph of T against √L is a straight line through the origin. A straight line is easy to read, and its slope gives g. That is the law you will discover in the next stage. Doubling the length does not double T. It multiplies T by about 1.4.",
+      "quick_check": {
+        "question": "You make the string 9 times longer. By what factor does T change?",
+        "options": [
+          "3 times",
+          "9 times",
+          "81 times"
+        ],
+        "answer": 0,
+        "explain": "T grows with √L. The square root of 9 is 3, so T becomes 3 times longer."
       }
     },
     {
@@ -782,6 +905,17 @@
           "expect": 4.9673,
           "tolerancePct": 1
         }
+      },
+      "more": "The pull of gravity is not exactly the same everywhere on Earth. It is about 9.78 m/s² at the equator and 9.83 m/s² at the poles, because the Earth is slightly flattened and spinning. A 1 m pendulum takes 2.0092 s at the equator and 2.0040 s at the poles. This tiny difference was used to learn the shape of the Earth. On the Moon, g is 1.6 m/s², so everything swings much more slowly.",
+      "quick_check": {
+        "question": "A pendulum is taken to a planet where g is 4 times larger. What happens to T?",
+        "options": [
+          "T is 4 times larger",
+          "T is half as big",
+          "T stays the same"
+        ],
+        "answer": 1,
+        "explain": "T goes with 1/√g. The square root of 4 is 2, so T becomes half as big."
       }
     },
     {
@@ -804,6 +938,17 @@
           "expect": 0.8172,
           "tolerancePct": 1
         }
+      },
+      "more": "At the top, the bob has stored energy because of its height, and no motion. At the bottom, all that stored energy has become energy of motion. In between, they share it. In real life a little energy goes to air and the string at each swing, so the swing slowly shrinks. Your phone can feel this: at the bottom, where it moves fastest, the accelerometer reads about 10.5 m/s² for a 15 degree swing. At the ends it reads about 9.5 m/s².",
+      "quick_check": {
+        "question": "Where does the phone's accelerometer read its highest value?",
+        "options": [
+          "At the top of the swing",
+          "At the bottom of the swing",
+          "It is the same everywhere"
+        ],
+        "answer": 1,
+        "explain": "At the bottom the phone moves fastest and the string pulls hardest, so the reading is highest."
       }
     },
     {
@@ -826,6 +971,17 @@
           "expect": 0.9929,
           "tolerancePct": 1
         }
+      },
+      "more": "Engineers use the same idea whenever something must repeat with a steady beat. A pendulum clock keeps time well because T does not change when the swing gets smaller. Seismologists hang heavy weights so the ground can move while the weight stays still. Dancers, swing-ride makers and bridge builders all use the same maths.",
+      "quick_check": {
+        "question": "A pendulum clock is slow, losing time each day. What should you do?",
+        "options": [
+          "Make the pendulum shorter",
+          "Make the pendulum longer",
+          "Add more weight"
+        ],
+        "answer": 0,
+        "explain": "A slow clock takes too long for each swing. A shorter pendulum swings faster, so the clock catches up."
       }
     }
   ],
@@ -858,5 +1014,65 @@
     30,
     20,
     60
+  ],
+  "textbook": {
+    "title": "The Simple Pendulum",
+    "page_label": "Chapter: Motion and time",
+    "paragraphs": [
+      "A pendulum is a weight hanging from a fixed point on a string. Pull it to one side and let go, and it swings back and forth again and again. A child on a swing, the weight in an old clock and a hanging lamp are all pendulums.",
+      "One full swing means going out and coming back to the place where you started. The time for one full swing is called the period. We write it as T and measure it in seconds. A motion that repeats like this is called an oscillation.",
+      "Two things decide the period of a pendulum: the length of the string, L, and how strongly gravity pulls, g. The mass of the weight does not matter. For small swings, the size of the swing does not matter either.",
+      "The rule is T = 2π√(L/g). In words: divide the length by g, take the square root, and multiply by 2π. On Earth, g is about 9.8 metres per second per second. A longer string gives a larger T, so the swing is slower.",
+      "Why does it swing? Gravity pulls the weight toward the lowest point. This pull is called the restoring force, because it tries to restore the weight to the middle. The weight is moving fast when it reaches the middle, so it carries on past it. Then gravity pulls it back again.",
+      "Galileo studied swinging lamps more than 400 years ago. In 1656, Christiaan Huygens used the idea to build the first pendulum clock. For about 300 years, the best clocks in the world were pendulum clocks.",
+      "You can turn the rule around. If you measure L and T, you can work out g. In this chapter your phone is the weight. Its motion sensor times every swing, and you will find g yourself."
+    ],
+    "key_idea": "The swing time T depends only on the string length L and on gravity g. It does not depend on the mass, and for small swings it does not depend on the swing size.",
+    "diagram_hint": "A pendulum with the support, the string of length L, the bob, and the arc of one full swing marked."
+  },
+  "why": {
+    "big_idea": "Gravity is the only thing that pulls the pendulum back to the middle. A longer string makes the path longer and the pull along it gentler, so each swing takes more time. That is why T grows with the square root of L, and why the mass cancels out: gravity pulls a heavy bob harder, but a heavy bob also needs a harder pull to move.",
+    "direction_right": "You were right: a longer string swings more slowly. Your own measurements show it too. The 60 cm pendulum took longer for each swing than the 20 cm one.",
+    "direction_wrong": "Many people guess that a longer string swings faster. It feels like a longer string gives more room to speed up. But the pull that brings the weight back is gentler along a longer path, so each swing takes more time. Your own measurements show it: the longer the string, the longer the swing.",
+    "period_close": "Good guess. You were close to the value from the formula. Your feeling for how fast a small pendulum swings is good.",
+    "period_high": "Your guess was higher than the formula's value. Short pendulums swing quickly. A 30 cm pendulum takes only about one second for a full swing.",
+    "period_low": "Your guess was lower than the formula's value. A 30 cm pendulum is a bit slower than it looks. It takes about one second for a full swing, not less.",
+    "remember": [
+      "T depends on L and g only: T = 2π√(L/g).",
+      "Four times the length gives twice the swing time.",
+      "The mass of the bob does not change T.",
+      "Keep swings small, under 15 degrees.",
+      "Timing many swings gives a better answer than timing one."
+    ]
+  },
+  "sensors": [
+    {
+      "sensor": "gyro",
+      "title": "Gyroscope",
+      "what_it_measures": "How fast the phone is turning, in radians per second, about 50 times every second.",
+      "how_we_use_it": "A swinging phone turns back and forth. The app finds the swing direction, watches the turning rate cross zero at the ends of each swing, and times many swings to get the period T. The size of the turning rate also tells the size of the swing.",
+      "try_it": "Hold the phone and rock it slowly. The live swing angle on the screen follows you."
+    },
+    {
+      "sensor": "accel",
+      "title": "Accelerometer",
+      "what_it_measures": "The push you feel on the phone, in metres per second per second. Even when still, it reads about 9.8 because of gravity.",
+      "how_we_use_it": "At the bottom of a swing the phone moves fastest and the string pulls harder, so the reading goes up. At the ends of the swing it goes down. The app uses these ups and downs as a second, independent way to find T, and checks that the two sensors agree.",
+      "try_it": "Let the phone swing and watch the reading: it is highest at the bottom and lowest at the ends."
+    },
+    {
+      "sensor": "gravity",
+      "title": "Tilt, from gravity",
+      "what_it_measures": "Which way is down for the phone. Gravity points the same way all the time, so the phone can tell how far it is tilted.",
+      "how_we_use_it": "Before you let go, the app compares the phone's tilt with its hanging position. It turns the tilt into the release angle and shows green when it is under 15 degrees, so you start with a small swing.",
+      "try_it": "Hang the phone still, then pull it to one side. Watch the angle rise, and stop before it passes 15 degrees."
+    },
+    {
+      "sensor": "touch",
+      "title": "You: the length",
+      "what_it_measures": "The one thing a phone cannot sense: how long the string is.",
+      "how_we_use_it": "You measure the string with a tape and type it in. The app combines your length with the phone's timing to draw the graph and work out g.",
+      "try_it": "Measure from the knot to the middle of the phone. A one centimetre mistake matters at 20 cm."
+    }
   ]
 }

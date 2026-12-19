@@ -63,6 +63,9 @@ data class ExperimentSpec(
   @SerialName("setup_guide") val setupGuide: List<SetupStep> = emptyList(),
   val explore: List<ExploreTab> = emptyList(),
   val record: RecordSpec? = null,
+  val textbook: TextbookPage? = null,
+  val why: WhyText? = null,
+  val sensors: List<SensorCard> = emptyList(),
 )
 
 /** [kind] is one of learn, predict, setup, measure, ghost, discover, explore, why, quiz, record. */
@@ -84,10 +87,62 @@ data class PeriodQuestion(
 
 @Serializable data class PredictionsSpec(val direction: DirectionQuestion, val period: PeriodQuestion)
 
-@Serializable data class SetupStep(val id: String, val title: String, val text: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val tip: String = "")
+@Serializable
+data class SetupStep(
+  val id: String,
+  val title: String,
+  val text: String,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val tip: String = "",
+  @SerialName("why_it_matters") @EncodeDefault(EncodeDefault.Mode.NEVER) val whyItMatters: String = "",
+  @SerialName("common_mistake") @EncodeDefault(EncodeDefault.Mode.NEVER) val commonMistake: String = "",
+)
+
+/** The textbook page of the Learn stage. */
+@Serializable
+data class TextbookPage(
+  val title: String,
+  @SerialName("page_label") @EncodeDefault(EncodeDefault.Mode.NEVER) val pageLabel: String = "",
+  val paragraphs: List<String>,
+  @SerialName("key_idea") val keyIdea: String,
+  @SerialName("diagram_hint") @EncodeDefault(EncodeDefault.Mode.NEVER) val diagramHint: String = "",
+)
+
+/** Pre-written Why? text. The right-or-wrong verdict is decided in code; this is what to say about it. */
+@Serializable
+data class WhyText(
+  @SerialName("big_idea") val bigIdea: String,
+  @SerialName("direction_right") val directionRight: String,
+  @SerialName("direction_wrong") val directionWrong: String,
+  @SerialName("period_close") val periodClose: String,
+  @SerialName("period_high") val periodHigh: String,
+  @SerialName("period_low") val periodLow: String,
+  val remember: List<String>,
+)
+
+/** [sensor] is one of gyro, accel, rotation, gravity, touch, camera, mic, torch. */
+@Serializable
+data class SensorCard(
+  val sensor: String,
+  val title: String,
+  @SerialName("what_it_measures") val whatItMeasures: String,
+  @SerialName("how_we_use_it") val howWeUseIt: String,
+  @SerialName("try_it") val tryIt: String,
+)
 
 @Serializable
-data class ExploreTab(val id: String, val title: String, val idea: String, val fact: String, @SerialName("try_it") val tryIt: String, @SerialName("go_deeper") val goDeeper: WorkedExample)
+data class QuickCheck(val question: String, val options: List<String>, val answer: Int, val explain: String)
+
+@Serializable
+data class ExploreTab(
+  val id: String,
+  val title: String,
+  val idea: String,
+  val fact: String,
+  @SerialName("try_it") val tryIt: String,
+  @SerialName("go_deeper") val goDeeper: WorkedExample,
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val more: String = "",
+  @SerialName("quick_check") val quickCheck: QuickCheck? = null,
+)
 
 /** The fixed parts of the school-style lab record. Observations, graph, calculation and result are built in code. */
 @Serializable
