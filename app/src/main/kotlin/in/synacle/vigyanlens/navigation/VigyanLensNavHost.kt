@@ -95,7 +95,11 @@ fun VigyanLensNavHost(
         }
         composable(Routes.AR_PENDULUM) { entry ->
           val a = entry.arguments
+          val ctx = androidx.compose.ui.platform.LocalContext.current
+          val hands = androidx.compose.runtime.remember { `in`.synacle.vigyanlens.ar.VisionHandsPort(ctx) }
+          androidx.compose.runtime.DisposableEffect(Unit) { onDispose { hands.close() } }
           PendulumArScreen(
+            hands = hands,
             lengthM = a?.getString("l")?.toFloatOrNull() ?: 0.3f,
             measuredPeriodS = a?.getString("t")?.toFloatOrNull() ?: 1.1f,
             guessPeriodS = a?.getString("g")?.toFloatOrNull()?.takeIf { it > 0f },
