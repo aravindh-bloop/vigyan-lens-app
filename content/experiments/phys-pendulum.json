@@ -565,5 +565,298 @@
     "status": "draft",
     "reviewer": "",
     "date": ""
-  }
+  },
+  "journey": [
+    {
+      "kind": "learn",
+      "title": "Learn from the textbook",
+      "subtitle": "The page, the idea and T = 2π√(L/g)"
+    },
+    {
+      "kind": "predict",
+      "title": "Predict",
+      "subtitle": "Faster or slower? Guess the period"
+    },
+    {
+      "kind": "setup",
+      "title": "Set up, with AR",
+      "subtitle": "Step by step: pouch, 30 cm, hang, small angle"
+    },
+    {
+      "kind": "measure",
+      "title": "Measure",
+      "subtitle": "Your phone is the pendulum: it times every swing"
+    },
+    {
+      "kind": "ghost",
+      "title": "See your prediction",
+      "subtitle": "The Prediction Ghost, in AR"
+    },
+    {
+      "kind": "discover",
+      "title": "Discover the law",
+      "subtitle": "3 lengths · T against √L · find g"
+    },
+    {
+      "kind": "explore",
+      "title": "Explore the ideas",
+      "subtitle": "Weight, swing size, length, gravity, energy, real life"
+    },
+    {
+      "kind": "why",
+      "title": "Why?",
+      "subtitle": "Your tutor explains, using your own numbers"
+    },
+    {
+      "kind": "quiz",
+      "title": "Quiz",
+      "subtitle": "Four questions"
+    },
+    {
+      "kind": "record",
+      "title": "Lab record",
+      "subtitle": "A practical record, ready to hand in"
+    }
+  ],
+  "predictions": {
+    "direction": {
+      "question": "You make the string longer. Does the pendulum swing faster, slower or the same?",
+      "choices": [
+        "Faster",
+        "Slower",
+        "The same"
+      ],
+      "answer": 1,
+      "explain": "A longer string means a bigger arc to cover and a gentler pull back, so each swing takes longer."
+    },
+    "period": {
+      "question": "Guess the time for one full swing (there and back) of a pendulum with a 30 cm string. Answer in seconds.",
+      "lengthM": 0.3,
+      "unit": "s",
+      "min": 0.2,
+      "max": 5,
+      "tolerancePct": 15,
+      "expect": {
+        "expression": "2*pi*sqrt(0.30/9.8)",
+        "expect": 1.0993,
+        "tolerancePct": 1
+      },
+      "explain": "The formula T = 2π√(L/g) gives about 1.10 s for 30 cm. Short pendulums swing quickly."
+    }
+  },
+  "setup_guide": [
+    {
+      "id": "pouch",
+      "title": "Put the phone in a pouch",
+      "text": "Slide the phone into a cloth pouch or bag. Tie two strings to the pouch so they make a V. The phone hangs flat and steady.",
+      "tip": "A tight pouch stops the phone from twisting."
+    },
+    {
+      "id": "length",
+      "title": "Choose the string length",
+      "text": "Measure from the knot at the top to the middle of the phone. You will use three lengths: 20 cm, 30 cm and 60 cm. At 20 cm the swing time is about 0.90 s, at 30 cm about 1.10 s, and at 60 cm about 1.55 s.",
+      "tip": "Measure to the middle of the phone, not the bottom."
+    },
+    {
+      "id": "hang",
+      "title": "Hang it from a firm support",
+      "text": "Tie the string to a rod, a hook or a door handle. A broom across two chairs works well. The phone must swing freely without touching anything.",
+      "tip": "The support must not move when the phone swings."
+    },
+    {
+      "id": "small_angle",
+      "title": "Keep the swing small",
+      "text": "Pull the phone gently to one side, less than 15 degrees, about a hand's width. Then let go. Do not push it.",
+      "tip": "The app tells you if the swing is too wide."
+    },
+    {
+      "id": "hands_free",
+      "title": "Hang it and let the app listen",
+      "text": "Tap Start, then hang the phone and stay still. The app waits until the phone is still, then it starts timing when you let it swing.",
+      "tip": "Stand back so you do not bump the string."
+    }
+  ],
+  "explore": [
+    {
+      "id": "parts",
+      "title": "Parts of a pendulum",
+      "idea": "A pendulum has a fixed support at the top, a string, and a weight called the bob at the bottom. Here your phone is the bob. The string length is measured from the support to the middle of the bob.",
+      "fact": "Galileo studied swinging lamps in a church in Pisa, more than 400 years ago.",
+      "try_it": "Hang your phone and name its three parts: support, string and bob.",
+      "go_deeper": {
+        "problem": "Why is the length measured to the middle of the phone and not to its bottom?",
+        "steps": [
+          "A phone is not a single point.",
+          "Its weight is balanced around its middle.",
+          "So the whole phone swings as if all its weight were at the middle."
+        ],
+        "answer": "Because the middle is where the weight acts.",
+        "qualitative": true
+      }
+    },
+    {
+      "id": "weight",
+      "title": "Weight does not matter",
+      "idea": "A heavier bob does not swing faster or slower. Gravity pulls a heavy bob harder, but a heavy bob is also harder to move. The two effects cancel.",
+      "fact": "A feather and a cannonball fall together in a vacuum for the same reason.",
+      "try_it": "Swing the phone alone, then with a small bag of coins tied next to it. Time 10 swings each way.",
+      "go_deeper": {
+        "problem": "A 0.2 kg bob and a 1 kg bob both hang on a 0.50 m string. Find T for each. Use g = 9.8 m/s^2.",
+        "steps": [
+          "The formula T = 2π√(L/g) has no mass in it.",
+          "Put in L = 0.50: T = 2π√(0.50 / 9.8).",
+          "0.50 / 9.8 = 0.0510 and its square root is 0.226.",
+          "2π × 0.226 = 1.42."
+        ],
+        "answer": "T = 1.42 s for both bobs",
+        "unit": "s",
+        "calc": {
+          "expression": "2*pi*sqrt(0.5/9.8)",
+          "expect": 1.4192,
+          "tolerancePct": 1
+        }
+      }
+    },
+    {
+      "id": "swing_size",
+      "title": "Swing size",
+      "idea": "For small swings, the time for one swing stays almost the same, however far you pull the bob. This is called isochronism. In very wide swings the time becomes a little longer.",
+      "fact": "This is why a pendulum clock keeps good time even as its swings slowly get smaller.",
+      "try_it": "Time 10 swings from 5 degrees and 10 swings from 15 degrees. The two times will be almost the same.",
+      "go_deeper": {
+        "problem": "A 1.00 m pendulum swings through 15 degrees. A better formula is T = T0 (1 + θ²/16), with θ in radians. How much longer is T than T0 = 2.01 s?",
+        "steps": [
+          "Change 15 degrees to radians: 15 × π / 180 = 0.262.",
+          "θ² = 0.0685, and θ² / 16 = 0.00428.",
+          "T = 2.007 × (1 + 0.00428) = 2.02 s.",
+          "That is only about 0.4% longer."
+        ],
+        "answer": "T = 2.02 s, only about 0.4% longer",
+        "unit": "s",
+        "calc": {
+          "expression": "2*pi*sqrt(1/9.8)*(1+(15*pi/180)^2/16)",
+          "expect": 2.0157,
+          "tolerancePct": 1
+        }
+      }
+    },
+    {
+      "id": "length_idea",
+      "title": "Length",
+      "idea": "Length is the one thing you can change that really changes the swing time. T grows with the square root of L. Four times the length makes the swing take twice as long.",
+      "fact": "A grandfather clock pendulum is about 1 metre long, so each swing takes about 2 seconds.",
+      "try_it": "Measure T at 20 cm and at 80 cm. The 80 cm swing should take about twice as long.",
+      "go_deeper": {
+        "problem": "Compare a 0.25 m pendulum with a 1.00 m pendulum. How many times longer is the swing of the long one? Use g = 9.8 m/s^2.",
+        "steps": [
+          "T for 0.25 m: 2π√(0.25 / 9.8) = 1.00 s.",
+          "T for 1.00 m: 2π√(1.00 / 9.8) = 2.01 s.",
+          "Divide: 2.01 / 1.00 = 2."
+        ],
+        "answer": "2 times longer",
+        "calc": {
+          "expression": "sqrt(1.00/0.25)",
+          "expect": 2,
+          "tolerancePct": 1
+        }
+      }
+    },
+    {
+      "id": "gravity",
+      "title": "Gravity",
+      "idea": "The pull of gravity is part of the formula. If gravity is weaker, the pendulum swings more slowly. On the Moon, gravity is about one sixth as strong as on Earth.",
+      "fact": "Astronauts on the Moon saw pendulums swing much more slowly than on Earth.",
+      "try_it": "Think: on which planet would your 30 cm pendulum swing faster, one with strong gravity or weak gravity?",
+      "go_deeper": {
+        "problem": "A 1.00 m pendulum is on the Moon, where g = 1.6 m/s^2. Find T.",
+        "steps": [
+          "Use T = 2π√(L/g).",
+          "Put in L = 1.00 and g = 1.6: T = 2π√(1.00 / 1.6).",
+          "1.00 / 1.6 = 0.625 and its square root is 0.791.",
+          "2π × 0.791 = 4.97."
+        ],
+        "answer": "T = 4.97 s",
+        "unit": "s",
+        "calc": {
+          "expression": "2*pi*sqrt(1.00/1.6)",
+          "expect": 4.9673,
+          "tolerancePct": 1
+        }
+      }
+    },
+    {
+      "id": "energy",
+      "title": "Energy",
+      "idea": "At the top of the swing the bob is high and stops for a moment. At the bottom it is low and moves fastest. Energy of height turns into energy of motion and back again. A little is lost to air each swing.",
+      "fact": "Energy is never used up here. It changes form, and some leaks away as a tiny bit of heat.",
+      "try_it": "Watch the phone: where does it move fastest, and where does it stop for a moment?",
+      "go_deeper": {
+        "problem": "A 1.00 m pendulum is pulled 15 degrees and let go. How fast is it at the bottom? Use v = √(2 g h) with h = L (1 − cos 15°) and g = 9.8 m/s^2.",
+        "steps": [
+          "cos 15° = 0.966, so h = 1.00 × (1 − 0.966) = 0.0341 m.",
+          "2 g h = 2 × 9.8 × 0.0341 = 0.668.",
+          "The square root of 0.668 is 0.817."
+        ],
+        "answer": "v = 0.82 m/s",
+        "unit": "m/s",
+        "calc": {
+          "expression": "sqrt(2*9.8*1*(1-cos(15)))",
+          "expect": 0.8172,
+          "tolerancePct": 1
+        }
+      }
+    },
+    {
+      "id": "real_life_tab",
+      "title": "Real life",
+      "idea": "Pendulums keep time in clocks, they set the beat in metronomes, and they hang in earthquake sensors. The same simple idea is used again and again.",
+      "fact": "Christiaan Huygens built the first pendulum clock in 1656.",
+      "try_it": "Look for a swing, a clock or a hanging lamp near you. Is it a pendulum?",
+      "go_deeper": {
+        "problem": "How long must a clock pendulum be if one swing takes 2.0 s? Use g = 9.8 m/s^2.",
+        "steps": [
+          "Turn the formula around: L = g T² / (4π²).",
+          "T² = 4.0, so g T² = 39.2.",
+          "4π² = 39.48, so L = 39.2 / 39.48 = 0.99."
+        ],
+        "answer": "L = 0.99 m",
+        "unit": "m",
+        "calc": {
+          "expression": "9.8*2^2/(4*pi^2)",
+          "expect": 0.9929,
+          "tolerancePct": 1
+        }
+      }
+    }
+  ],
+  "record": {
+    "aim": "To study how the time period of a simple pendulum depends on its length, and to find the acceleration due to gravity, g.",
+    "apparatus": "A smartphone with a motion sensor (used as the bob), a strong string, a rigid support, a measuring tape, and the VIGYAN LENS app.",
+    "theory": "For small swings (less than 15°), the time period is T = 2π√(L/g). So T is proportional to √L, and a graph of T against √L is a straight line through the origin with slope k = 2π/√g, which gives g = 4π²/k².",
+    "procedure": [
+      "Tie the phone in a pouch to the string and hang it from the support. Measure L from the support to the middle of the phone.",
+      "Pull it a little to one side (less than 15°) and let go without pushing.",
+      "The app records the swings from the motion sensor and gives T with its uncertainty.",
+      "Repeat for three different lengths."
+    ],
+    "precautions": [
+      "The swing must be small (less than 15°); wider swings are slower than 2π√(L/g).",
+      "Measure L to the middle of the phone.",
+      "Let go gently and do not push the phone.",
+      "Hang the string from a firm support that does not move."
+    ],
+    "sources_of_error": [
+      "L is measured to the middle of the phone, but the phone is not a point mass, so the effective length is uncertain by about a centimetre.",
+      "The phone can twist or swing in an ellipse instead of one plane; the app rejects swings that are too uneven.",
+      "The string stretches a little and the support may move; air resistance slowly reduces the swing.",
+      "The motion sensor's timing is good to about 1/50 s per swing; counting many swings reduces this error."
+    ]
+  },
+  "chapter": "Motion and time",
+  "minutes": 15,
+  "trial_lengths_cm": [
+    30,
+    20,
+    60
+  ]
 }

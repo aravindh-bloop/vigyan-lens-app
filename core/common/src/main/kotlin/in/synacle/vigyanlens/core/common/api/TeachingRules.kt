@@ -22,7 +22,7 @@ object TeachingRules {
   /** Required sections per subject, with counts. */
   val REQUIRED: Map<String, Map<String, Pair<Int, Int>>> =
     mapOf(
-      "physics" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3)),
+      "physics" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3), "journey" to (10 to 10), "setup_guide" to (3 to 6), "explore" to (5 to 7), "predictions" to (1 to 1), "record" to (1 to 1)),
       "chemistry" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3), "safety" to (2 to 6)),
       "biology" to COMMON,
       "maths" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3)),
@@ -43,6 +43,8 @@ object TeachingRules {
     if (strict) requiredSections(spec, subject, out)
     formulas(spec, out)
     workedExamples(spec, out)
+    journey(spec, out)
+    predictions(spec, out)
     practice(spec, out)
     glossary(spec, out)
     longSentences(spec, out)
@@ -78,7 +80,7 @@ object TeachingRules {
   private fun requiredSections(spec: JsonObject, subject: String?, out: MutableList<SchemaViolation>) {
     val req = REQUIRED[subject] ?: return
     for ((name, range) in req) {
-      val n = (spec[name] as? JsonArray)?.size ?: 0
+      val n = (spec[name] as? JsonArray)?.size ?: if (spec[name] is JsonObject) 1 else 0 // predictions and record are single objects
       if (n == 0) out += SchemaViolation("$.$name", "required for $subject lessons (${range.first} to ${range.second} items)")
       else if (n < range.first || n > range.second) out += SchemaViolation("$.$name", "needs ${range.first} to ${range.second} items, has $n")
     }
@@ -106,25 +108,53 @@ object TeachingRules {
     }
   }
 
-  // ---- worked examples ----
+  // ---- journey and predictions ----
+
+  /** The 10 stages of the chapter hub, in this order (docs/UI_CONTRACT.md). */
+  val JOURNEY_KINDS = listOf("learn", "predict", "setup", "measure", "ghost", "discover", "explore", "why", "quiz", "record")
+
+  private fun journey(spec: JsonObject, out: MutableList<SchemaViolation>) {
+    val kinds = (spec["journey"] as? JsonArray)?.mapNotNull { ((it as? JsonObject)?.get("kind") as? JsonPrimitive)?.contentOrNull } ?: return
+    if (kinds != JOURNEY_KINDS) out += SchemaViolation("$.journey", "stages must be exactly ${JOURNEY_KINDS.joinToString()} in this order, found ${kinds.joinToString()}")
+  }
+
+  private fun predictions(spec: JsonObject, out: MutableList<SchemaViolation>) {
+    val p = (spec["predictions"] as? JsonObject)?.get("period") as? JsonObject ?: return
+    val min = (p["min"] as? JsonPrimitive)?.doubleOrNull
+    val max = (p["max"] as? JsonPrimitive)?.doubleOrNull
+    if (min != null && max != null && min >= max) out += SchemaViolation("$.predictions.period", "min must be below max")
+    val calc = p["expect"] as? JsonObject ?: return
+    val expression = (calc["expression"] as? JsonPrimitive)?.contentOrNull ?: return
+    val expect = (calc["expect"] as? JsonPrimitive)?.doubleOrNull ?: return
+    val tol = ((calc["tolerancePct"] as? JsonPrimitive)?.doubleOrNull ?: 1.0) / 100.0
+    val v = Arithmetic.eval(expression)
+    if (v == null) out += SchemaViolation("$.predictions.period.expect.expression", "cannot be evaluated: \"$expression\"")
+    else if (abs(v - expect) > abs(expect) * tol + 1e-12) out += SchemaViolation("$.predictions.period.expect", "\"$expression\" is ${"%.6g".format(v)} but the lesson says ${"%.6g".format(expect)}")
+    if (min != null && max != null && expect !in min..max) out += SchemaViolation("$.predictions.period", "the expected value ${"%.4g".format(expect)} is outside min..max")
+  }
+
+  // ---- worked examples (the Worked examples section and each Explore tab's "go deeper") ----
 
   private fun workedExamples(spec: JsonObject, out: MutableList<SchemaViolation>) {
-    (spec["worked_examples"] as? JsonArray)?.forEachIndexed { i, el ->
-      val w = el as? JsonObject ?: return@forEachIndexed
-      val path = "$.worked_examples[$i]"
+    (spec["worked_examples"] as? JsonArray)?.forEachIndexed { i, el -> (el as? JsonObject)?.let { checkExample(it, "$.worked_examples[$i]", out) } }
+    (spec["explore"] as? JsonArray)?.forEachIndexed { i, el -> ((el as? JsonObject)?.get("go_deeper") as? JsonObject)?.let { checkExample(it, "$.explore[$i].go_deeper", out) } }
+  }
+
+  private fun checkExample(w: JsonObject, path: String, out: MutableList<SchemaViolation>) {
+    run {
       val qualitative = (w["qualitative"] as? JsonPrimitive)?.contentOrNull == "true"
       val calc = w["calc"] as? JsonObject
       if (calc == null) {
         if (!qualitative) out += SchemaViolation("$path.calc", "a numeric worked example needs calc {expression, expect} so it can be re-computed (or set qualitative: true)")
-        return@forEachIndexed
+        return@run
       }
-      val expression = (calc["expression"] as? JsonPrimitive)?.contentOrNull ?: return@forEachIndexed
-      val expect = (calc["expect"] as? JsonPrimitive)?.doubleOrNull ?: return@forEachIndexed
+      val expression = (calc["expression"] as? JsonPrimitive)?.contentOrNull ?: return@run
+      val expect = (calc["expect"] as? JsonPrimitive)?.doubleOrNull ?: return@run
       val tol = ((calc["tolerancePct"] as? JsonPrimitive)?.doubleOrNull ?: 1.0) / 100.0
       val value = Arithmetic.eval(expression)
       if (value == null) {
         out += SchemaViolation("$path.calc.expression", "cannot be evaluated: \"$expression\" (use numbers, + - * / ^, sqrt(), pi, brackets)")
-        return@forEachIndexed
+        return@run
       }
       if (abs(value - expect) > abs(expect) * tol + 1e-12) {
         out += SchemaViolation("$path.calc", "\"$expression\" is ${"%.6g".format(value)} but the lesson says ${"%.6g".format(expect)}")

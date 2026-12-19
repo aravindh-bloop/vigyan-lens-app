@@ -1,17 +1,14 @@
 {
   "template": "physics",
   "journey": [
-    "Hook",
-    "Concept",
+    "Learn from the textbook",
     "Predict",
-    "Setup",
+    "Set up (with AR)",
     "Measure",
-    "Discover the law (graph)",
-    "Formula and origin",
-    "Worked examples",
-    "Misconceptions",
-    "Real life",
-    "Practice",
+    "See your prediction (AR ghost)",
+    "Discover the law (graph and fit)",
+    "Explore the ideas",
+    "Why? (tutor explains)",
     "Quiz",
     "Lab record"
   ],
@@ -69,6 +66,36 @@
       "min": 2,
       "max": 6,
       "guidance": "What could go wrong and how to stay safe, as short imperative sentences."
+    },
+    "journey": {
+      "required": true,
+      "min": 10,
+      "max": 10,
+      "guidance": "Exactly 10 stages in this order: learn, predict, setup, measure, ghost, discover, explore, why, quiz, record. Each has a short title and a one-line subtitle for the chapter hub."
+    },
+    "setup_guide": {
+      "required": true,
+      "min": 3,
+      "max": 6,
+      "guidance": "3-6 steps that teach how to set up the experiment (what, where, why). One tip per step is optional."
+    },
+    "explore": {
+      "required": true,
+      "min": 5,
+      "max": 7,
+      "guidance": "5-7 tabs, each a different idea with a fact, something to try, and a 'go deeper' worked example (numbers are re-computed by the validator)."
+    },
+    "predictions": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "One object: `direction` (a 3-choice question with the right answer and why) and `period` (guess a number; `expect` is a calc the validator re-computes; the verdict is decided in code)."
+    },
+    "record": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "The fixed parts of the school-style lab record: aim, apparatus, theory, procedure steps, precautions, sources of error. Observations, graph, calculation and result are filled in code from the student's own trials."
     }
   },
   "review": {
@@ -158,6 +185,90 @@
       "status": "draft",
       "reviewer": "",
       "date": ""
+    },
+    "journey": [
+      {
+        "kind": "learn",
+        "title": "",
+        "subtitle": ""
+      }
+    ],
+    "setup_guide": [
+      {
+        "id": "step_one",
+        "title": "",
+        "text": "",
+        "tip": ""
+      }
+    ],
+    "explore": [
+      {
+        "id": "idea_one",
+        "title": "",
+        "idea": "",
+        "fact": "",
+        "try_it": "",
+        "go_deeper": {
+          "problem": "",
+          "steps": [
+            "",
+            ""
+          ],
+          "answer": "",
+          "unit": "",
+          "calc": {
+            "expression": "",
+            "expect": 0,
+            "tolerancePct": 1
+          }
+        }
+      }
+    ],
+    "predictions": {
+      "direction": {
+        "question": "",
+        "choices": [
+          "",
+          "",
+          ""
+        ],
+        "answer": 0,
+        "explain": ""
+      },
+      "period": {
+        "question": "",
+        "lengthM": 0.3,
+        "unit": "s",
+        "min": 0.2,
+        "max": 3,
+        "tolerancePct": 15,
+        "expect": {
+          "expression": "",
+          "expect": 0,
+          "tolerancePct": 1
+        },
+        "explain": ""
+      }
+    },
+    "record": {
+      "aim": "",
+      "apparatus": "",
+      "theory": "",
+      "procedure": [
+        "",
+        "",
+        "",
+        ""
+      ],
+      "precautions": [
+        "",
+        "",
+        ""
+      ],
+      "sources_of_error": [
+        "",
+        ""
+      ]
     }
   }
 }

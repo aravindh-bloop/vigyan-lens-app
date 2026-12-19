@@ -25,6 +25,12 @@ journey pages are drawn from these sections plus the phases.
 | `glossary` (4-24) | `term`, `meaning` |
 | `takeaways` (4-6) | one-line strings |
 | `safety` | short imperative strings |
+| `journey` (physics, exactly 10) | `kind` (learn, predict, setup, measure, ghost, discover, explore, why, quiz, record in this order), `title`, `subtitle` |
+| `chapter`, `minutes`, `trial_lengths_cm` (physics) | hub tag, time in minutes, the 3 string lengths in cm |
+| `predictions` (physics) | `direction{question, choices[3], answer, explain}`, `period{question, lengthM, unit, min, max, tolerancePct, expect{expression, expect}, explain}` |
+| `setup_guide` (physics, 3-6) | `id`, `title`, `text`, `tip` |
+| `explore` (physics, 5-7) | `id`, `title`, `idea`, `fact`, `try_it`, `go_deeper` (a worked example with `calc`) |
+| `record` (physics) | `aim`, `apparatus`, `theory`, `procedure[]`, `precautions[]`, `sources_of_error[]` |
 | `review` | `status` (`draft` / `reviewed`), `reviewer`, `date` |
 
 `summary` is still the one-sentence description of the experiment (not the takeaways).
