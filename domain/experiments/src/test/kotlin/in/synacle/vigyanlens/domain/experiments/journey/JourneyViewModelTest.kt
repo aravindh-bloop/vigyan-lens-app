@@ -7,6 +7,8 @@ import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
 import `in`.synacle.vigyanlens.core.testing.FakeAiRouter
 import `in`.synacle.vigyanlens.core.testing.FakeCloudAi
 import `in`.synacle.vigyanlens.core.testing.FakeLessonIndex
+import `in`.synacle.vigyanlens.core.testing.FakeModelManager
+import `in`.synacle.vigyanlens.core.testing.FakeDeviceProfileProvider
 import `in`.synacle.vigyanlens.core.testing.FakeSensorService
 import `in`.synacle.vigyanlens.core.testing.FakeSpeaker
 import `in`.synacle.vigyanlens.core.testing.FakeTutorEngine
@@ -46,7 +48,7 @@ class JourneyViewModelTest {
       JourneyTutor(
         FakeAiRouter(), FakeTutorEngine(), FakeCloudAi(),
         object : PromptBuilder { override fun build(request: TutorRequest) = TutorPrompt("sys", request.question, 10, 20, 0) },
-        ManualClock(), FakeLessonIndex(),
+        ManualClock(), FakeLessonIndex(), FakeModelManager(), FakeDeviceProfileProvider(),
       ),
     )
 

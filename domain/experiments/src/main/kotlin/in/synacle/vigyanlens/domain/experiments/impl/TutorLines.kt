@@ -33,6 +33,8 @@ internal class TutorLines(
   private val cloud: CloudAi,
   private val prompts: PromptBuilder,
   private val clock: MonotonicClock,
+  /** Loads the on-device model when it is not in memory yet (null: the caller preloads it elsewhere). */
+  private val loadModel: (suspend () -> Unit)? = null,
 ) {
   suspend fun generate(
     task: AiTask,
@@ -55,6 +57,7 @@ internal class TutorLines(
               Target.DEVICE -> {
                 // The model may still be loading (preload starts with the lab); wait for it inside the
                 // timeout instead of skipping the device for good. A failed or unloaded model skips at once.
+                if (!engine.isLoaded && engine.state.value is LlmLoadState.Unloaded) loadModel?.invoke()
                 if (!engine.isLoaded) {
                   val st = engine.state.first { it !is LlmLoadState.Loading }
                   if (st !is LlmLoadState.Loaded) return@withTimeoutOrNull false
@@ -122,7 +125,7 @@ internal class TutorLines(
       return if (end < 0) "" else t.substring(0, end + 1)
     }
     /** On-device: a MID phone needs ~5.5 s to the first token + 40 tokens at ~5 tok/s (PERF.md). */
-    const val DEVICE_TIMEOUT_MS = 30_000L
+    const val DEVICE_TIMEOUT_MS = 60_000L
     const val CLOUD_TIMEOUT_MS = 10_000L
 
     /** No token for this long = a stalled native generation (first token takes up to ~11 s on a MID phone). */

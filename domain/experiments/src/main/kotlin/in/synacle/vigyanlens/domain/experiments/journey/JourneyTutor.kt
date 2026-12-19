@@ -2,6 +2,9 @@ package `in`.synacle.vigyanlens.domain.experiments.journey
 
 import `in`.synacle.vigyanlens.ai.cloud.api.CloudAi
 import `in`.synacle.vigyanlens.ai.llm.api.LessonSnippet
+import `in`.synacle.vigyanlens.ai.llm.api.LlmModels
+import `in`.synacle.vigyanlens.ai.llm.api.ModelManager
+import `in`.synacle.vigyanlens.core.common.api.DeviceProfileProvider
 import `in`.synacle.vigyanlens.ai.llm.api.MeasuredValue
 import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
 import `in`.synacle.vigyanlens.ai.llm.api.TutorEngine
@@ -24,8 +27,22 @@ import javax.inject.Inject
  */
 internal class JourneyTutor
 @Inject
-constructor(router: AiRouter, engine: TutorEngine, cloud: CloudAi, prompts: PromptBuilder, clock: MonotonicClock, private val lessons: LessonIndex) {
-  private val lines = TutorLines(router, engine, cloud, prompts, clock)
+constructor(
+  router: AiRouter,
+  engine: TutorEngine,
+  cloud: CloudAi,
+  prompts: PromptBuilder,
+  clock: MonotonicClock,
+  private val lessons: LessonIndex,
+  models: ModelManager,
+  device: DeviceProfileProvider,
+) {
+  /** The chapter has no lab-style preload, so the first on-device answer loads the tier's model itself (D-033). */
+  private val lines = TutorLines(router, engine, cloud, prompts, clock) {
+    val id = device.profile.value.chosenLlmId
+    val model = LlmModels.ALL.firstOrNull { it.id == id }
+    if (model != null && models.localPath(model.id) != null) engine.load(model)
+  }
 
   /** A student's own question. [onPartial] gets the growing text. Null when no AI could answer (the caller keeps its pre-written text). */
   suspend fun ask(spec: ExperimentSpec, progress: JourneyProgress, question: String, onPartial: (String, Target) -> Unit): Pair<String, Target>? =
