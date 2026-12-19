@@ -99,6 +99,10 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
 
   override fun stopSpeaking() { actions += "stopSpeaking" }
 
+  override fun redoTrial(no: Int) { actions += "redoTrial($no)"; if (no in 1..trials.size) trials.removeAt(no - 1); publish() }
+
+  override fun cancelRedo() { actions += "cancelRedo" }
+
   override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); publish() }
 
   private fun current() = StageKind.entries.indexOfFirst { it.name !in done }.let { if (it < 0) 10 else it }

@@ -135,6 +135,8 @@ data class JourneyUiState(
   val trials: List<TrialUi> = emptyList(),
   /** The length of the next trial in cm, or null when all are measured. */
   val nextTrialLengthCm: Int? = null,
+  /** 1-based number of the trial being measured again, or null. */
+  val redoTrialNo: Int? = null,
   val fit: FitUi? = null,
   val record: RecordUi? = null,
   /** Concept cards, formula, worked examples, ... for the Learn stage. */
@@ -201,5 +203,11 @@ interface JourneyController {
   fun stopSpeaking()
 
   /** "Start again": clears the trials, guesses and ticks. */
+  /** Measure trial [no] (1-based) again: the next good trial replaces it. */
+  fun redoTrial(no: Int)
+
+  /** Leaves redo mode without measuring. */
+  fun cancelRedo()
+
   fun startAgain()
 }

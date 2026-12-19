@@ -36,6 +36,8 @@ data class JourneyProgress(
   val guessS: Double? = null,
   val trials: List<Trial> = emptyList(),
   val quiz: Map<Int, Int> = emptyMap(),
+  /** Index of a saved trial the student chose to measure again; the next good trial replaces it. */
+  val redoIndex: Int? = null,
 )
 
 /** T = k √L through the origin, g = 4π²/k². Pure maths, no AI. */
@@ -124,7 +126,17 @@ object JourneyEngine {
   }
 
   fun withTrial(spec: ExperimentSpec, progress: JourneyProgress, t: Trial): JourneyProgress =
-    if (progress.trials.size >= trialCount(spec) || t.periodS <= 0.0 || t.lengthM <= 0.0) progress else progress.copy(trials = progress.trials + t)
+    when {
+      t.periodS <= 0.0 || t.lengthM <= 0.0 -> progress
+      progress.redoIndex != null && progress.redoIndex in progress.trials.indices ->
+        progress.copy(trials = progress.trials.toMutableList().also { it[progress.redoIndex] = t }, redoIndex = null)
+      progress.trials.size >= trialCount(spec) -> progress
+      else -> progress.copy(trials = progress.trials + t)
+    }
+
+  /** Marks trial [index] (0-based) to be measured again, or cancels with null. */
+  fun withRedo(progress: JourneyProgress, index: Int?): JourneyProgress =
+    if (index == null) progress.copy(redoIndex = null) else if (index in progress.trials.indices) progress.copy(redoIndex = index) else progress
 
   fun withGuess(spec: ExperimentSpec, progress: JourneyProgress, s: Double): JourneyProgress {
     val q = spec.predictions?.period ?: return progress
@@ -168,7 +180,8 @@ object JourneyEngine {
       explore = spec.explore,
       trialLengthsCm = lengths,
       trials = trials,
-      nextTrialLengthCm = lengths.getOrNull(progress.trials.size),
+      nextTrialLengthCm = lengths.getOrNull(progress.redoIndex ?: progress.trials.size),
+      redoTrialNo = progress.redoIndex?.let { it + 1 },
       fit = fit?.let { fitUi(progress.trials, it) },
       record = record(spec, progress, fit, today),
       lesson = lesson(spec),

@@ -65,6 +65,23 @@ class JourneyEngineTest {
     assertEquals(GuessVerdict.TOO_LOW, PeriodGuess.verdict(0.4, 1.1, 15.0))
   }
 
+  @Test
+  fun measuringATrialAgainReplacesThatTrialAndKeepsTheOrder() {
+    val all = withAll()
+    val redo = JourneyEngine.withRedo(all, 1) // the second trial, 20 cm
+    val ui = JourneyEngine.state(spec, redo, today)
+    assertEquals(2, ui.redoTrialNo)
+    assertEquals(20, ui.nextTrialLengthCm)
+    val done = JourneyEngine.withTrial(spec, redo, trial(0.20, 1.0))
+    assertEquals(3, done.trials.size)
+    assertEquals(1.0, done.trials[1].periodS, 1e-9)
+    assertEquals(0.20, done.trials[1].lengthM, 1e-9)
+    assertNull(done.redoIndex)
+    assertEquals(all, JourneyEngine.withRedo(all, 7)) // no such trial: nothing changes
+    assertNull(JourneyEngine.withRedo(redo, null).redoIndex)
+    assertEquals(0.60, JourneyEngine.withTrial(spec, JourneyEngine.withRedo(all, 2), trial(0.60, 2.0)).trials[2].lengthM, 1e-9)
+  }
+
   // ---- the hub ----
 
   @Test

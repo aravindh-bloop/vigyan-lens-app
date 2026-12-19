@@ -122,6 +122,10 @@ internal constructor(
 
   override fun answerQuiz(question: Int, choice: Int) = update { JourneyEngine.withQuizAnswer(it, progress, question, choice) }
 
+  override fun redoTrial(no: Int) = update { JourneyEngine.withRedo(progress, no - 1) }
+
+  override fun cancelRedo() = update { JourneyEngine.withRedo(progress, null) }
+
   override fun startAgain() {
     stopTrial()
     update { JourneyProgress() }

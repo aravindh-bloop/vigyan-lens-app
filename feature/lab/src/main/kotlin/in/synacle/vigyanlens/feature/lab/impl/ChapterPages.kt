@@ -278,13 +278,13 @@ private fun SetupPage(title: String, s: JourneyUiState, j: JourneyController, on
 @Composable
 private fun MeasurePage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, debug: Boolean) {
   val run = s.run
-  val done = s.trialLengthsCm.isNotEmpty() && s.trials.size >= s.trialLengthsCm.size
+  val done = s.trialLengthsCm.isNotEmpty() && s.trials.size >= s.trialLengthsCm.size && s.redoTrialNo == null
   DisposableEffect(Unit) { onDispose { if (s.run.running) j.stopTrial(); j.stopSpeaking() } }
   Column(Modifier.fillMaxSize().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
       BackTile { if (run.running) j.stopTrial(); onClose() }
       Column(Modifier.weight(1f)) {
-        Text(if (done) "All trials done" else "Trial ${s.trials.size + 1} of ${s.trialLengthsCm.size}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
+        Text(if (done) "All trials done" else if (s.redoTrialNo != null) "Measuring trial ${s.redoTrialNo} again" else "Trial ${s.trials.size + 1} of ${s.trialLengthsCm.size}", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
         if (!done) Text("String length ${s.nextTrialLengthCm} cm", style = MaterialTheme.typography.titleMedium, color = VlColors.Muted)
       }
       Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) { s.trialLengthsCm.forEachIndexed { i, _ -> Box(Modifier.size(28.dp).clip(CircleShape).background(if (i < s.trials.size) VlColors.Grass else VlColors.Paper).border(3.dp, VlColors.Ink, CircleShape)) } }
@@ -301,14 +301,15 @@ private fun MeasurePage(title: String, s: JourneyUiState, j: JourneyController, 
           }
         }
         run.message?.let { m -> item { VlBanner(m, color = if (m.startsWith("Trial saved")) VlColors.Grass else VlColors.Coral, icon = if (m.startsWith("Trial saved")) "✓" else "!") } }
-        item { s.trials.forEach { t -> Card(color = VlColors.Cream) { Text("Trial ${t.no}: ${t.lengthCm} cm  →  T = ${t.period} s", fontWeight = FontWeight.ExtraBold, color = VlColors.Ink); P("${t.swings} swings · T² = ${t.periodSquared} s²", VlColors.Muted) }; Box(Modifier.height(8.dp)) } }
+        item { s.trials.forEach { t -> Card(color = VlColors.Cream) { Text("Trial ${t.no}: ${t.lengthCm} cm  →  T = ${t.period} s", fontWeight = FontWeight.ExtraBold, color = VlColors.Ink); P("${t.swings} swings · T² = ${t.periodSquared} s²", VlColors.Muted); if (!run.running) VlSecondaryButton(if (s.redoTrialNo == t.no) "Measuring this again…" else "Measure this again", { j.redoTrial(t.no) }, Modifier.fillMaxWidth()) }; Box(Modifier.height(8.dp)) } }
       }
     }
     when {
       run.running -> VlPrimaryButton("Stop and save", { j.stopTrial() }, Modifier.fillMaxWidth(), containerColor = VlColors.Coral)
       done -> DoneBar("Done: see the prediction", true) { j.completeStage(StageKind.MEASURE); onClose() }
       else -> Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        VlPrimaryButton(if (s.trials.isEmpty()) "Start measuring" else "Start trial ${s.trials.size + 1}", { j.startTrial(false) }, Modifier.fillMaxWidth())
+        VlPrimaryButton(if (s.redoTrialNo != null) "Start trial ${s.redoTrialNo} again" else if (s.trials.isEmpty()) "Start measuring" else "Start trial ${s.trials.size + 1}", { j.startTrial(false) }, Modifier.fillMaxWidth())
+        if (s.redoTrialNo != null) VlSecondaryButton("Keep the old reading", { j.cancelRedo() }, Modifier.fillMaxWidth())
         if (debug) VlSecondaryButton("Simulate a swing (debug)", { j.startTrial(true) }, Modifier.fillMaxWidth())
       }
     }
@@ -642,36 +643,90 @@ private fun QuizPage(title: String, s: JourneyUiState, j: JourneyController, onC
   }
 }
 
-// ---------- 10. Lab record ----------
+// ---------- 10. Lab record: a school practical record ----------
+
+private fun graphsFor(s: JourneyUiState): List<GraphSpec> {
+  val pts = s.fit?.points ?: return emptyList()
+  if (pts.size < 2) return emptyList()
+  val k = (pts.sumOf { (it.sqrtLength * it.periodS).toDouble() } / pts.sumOf { (it.sqrtLength * it.sqrtLength).toDouble() }).toFloat()
+  return listOf(
+    GraphSpec("T against √L", "√L  (√m)", "T  (s)", pts.map { it.sqrtLength to it.periodS }, k, "T = ${fmt(k.toDouble())} √L", 2, 2),
+    GraphSpec("T² against L", "L  (m)", "T²  (s²)", pts.map { it.sqrtLength * it.sqrtLength to it.periodS * it.periodS }, k * k, "T² = ${fmt((k * k).toDouble())} L", 2, 2),
+  )
+}
 
 @Composable
 private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
   val r = s.record
   val context = LocalContext.current
+  val graphs = remember(s.fit) { graphsFor(s) }
+  var status by remember { mutableStateOf<String?>(null) }
   StageScaffold(title, onClose, bottom = {
-    if (r != null) VlPrimaryButton("Share the record", { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r.plainText), "Share your lab record")) }, Modifier.fillMaxWidth())
+    if (r != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+      VlPrimaryButton("Save as PDF and share", {
+        runCatching {
+          val file = RecordPdf.write(context, r, graphs)
+          val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+          val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+          context.startActivity(Intent.createChooser(send, "Share your lab record").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+        }.onFailure { status = "Could not make the PDF: ${it.message}" }
+      }, Modifier.fillMaxWidth())
+      VlSecondaryButton("Share as text", { context.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, r.plainText), "Share your lab record")) }, Modifier.fillMaxWidth())
+    }
   }) {
     if (r == null) { Card { P("The record appears once you have measured.") }; return@StageScaffold }
-    Card {
-      VlPill("PRACTICAL RECORD · PHYSICS", containerColor = VlColors.Sun)
-      Text(r.title, style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
-      P("Date: ${r.date}", VlColors.Muted)
-    }
-    @Composable fun Section(name: String, body: @Composable () -> Unit) = Card { Text(name, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp), color = VlColors.GrassDeep); body() }
-    Section("AIM") { P(r.aim) }
-    Section("APPARATUS") { P(r.apparatus) }
-    Section("THEORY") { P(r.theory) }
-    Section("PROCEDURE") { r.procedure.forEachIndexed { i, st -> P("${i + 1}. $st") } }
-    if (r.observations.isNotEmpty()) {
-      Section("OBSERVATIONS") {
-        Row(Modifier.fillMaxWidth()) { listOf("No.", "L (cm)", "√L", "Swings", "T (s)", "T²").forEach { Text(it, Modifier.weight(1f), fontWeight = FontWeight.Bold, fontSize = 12.sp, color = VlColors.Ink) } }
-        r.observations.forEach { o -> Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEach { Text(it, Modifier.weight(1f), fontSize = 12.sp, color = VlColors.Ink) } } }
-        r.predictionLine?.let { P(it, VlColors.Muted) }
+    status?.let { VlBanner(it, color = VlColors.Coral, icon = "!") }
+    // The sheet
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(6.dp)).background(Color.White).border(2.dp, VlColors.Ink, RoundedCornerShape(6.dp)).padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+      Text("VIGYAN LENS · PRACTICAL RECORD", style = MaterialTheme.typography.labelMedium.copy(letterSpacing = 1.5.sp, fontWeight = FontWeight.Bold), color = VlColors.Muted)
+      Text(r.title, style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
+      Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        listOf("Name", "Class").forEach { f -> Column(Modifier.weight(1f)) { Text(f, style = MaterialTheme.typography.labelSmall, color = VlColors.Muted); Box(Modifier.fillMaxWidth().height(1.5.dp).background(VlColors.Ink).padding(top = 20.dp)); Box(Modifier.height(10.dp)) } }
+        Column(Modifier.weight(1.3f)) { Text("Date", style = MaterialTheme.typography.labelSmall, color = VlColors.Muted); Text(r.date, fontWeight = FontWeight.Bold, color = VlColors.Ink) }
       }
-      s.fit?.let { Section("GRAPH") { PointsGraph(it.points, it.lineEnd) } }
-      Section("CALCULATION") { r.calculation.forEach { P(it) } }
-      r.result?.let { Section("RESULT") { P(it) } }
+      Box(Modifier.fillMaxWidth().height(3.dp).background(VlColors.Grass))
+      @Composable fun Sec(n: Int, name: String, body: @Composable () -> Unit) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+          Box(Modifier.size(24.dp).clip(CircleShape).background(VlColors.Grass), contentAlignment = Alignment.Center) { Text("$n", color = Color.White, fontWeight = FontWeight.ExtraBold, fontSize = 13.sp) }
+          Text(name, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.ExtraBold, letterSpacing = 1.sp), color = VlColors.GrassDeep)
+        }
+        body()
+      }
+      var n = 0
+      Sec(++n, "AIM") { P(r.aim) }
+      Sec(++n, "APPARATUS") { P(r.apparatus) }
+      Sec(++n, "THEORY") { P(r.theory) }
+      Sec(++n, "PROCEDURE") { r.procedure.forEachIndexed { i, st -> P("${i + 1}. $st") } }
+      if (r.observations.isNotEmpty()) {
+        Sec(++n, "OBSERVATIONS") {
+          val cols = listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
+          Column(Modifier.fillMaxWidth().border(1.5.dp, VlColors.Ink)) {
+            Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEach { Cell(it, true) } }
+            r.observations.forEach { o -> Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink)); Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEach { Cell(it, false) } } }
+          }
+          r.predictionLine?.let { P(it, VlColors.Muted) }
+        }
+        graphs.forEach { g -> Sec(++n, "GRAPH: ${g.title.uppercase()}") { AxisGraph(g, heightDp = 290); P("Each point is one of your trials. The blue line is the best straight line through the origin.", VlColors.Muted) } }
+        Sec(++n, "CALCULATION") { Column(Modifier.fillMaxWidth().background(VlColors.Cream).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { r.calculation.forEach { P(it) } } }
+        r.result?.let { res ->
+          Sec(++n, "RESULT") {
+            val good = s.fit?.trusted == true
+            Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (good) VlColors.Grass.copy(alpha = 0.18f) else VlColors.Coral.copy(alpha = 0.18f)).border(2.dp, if (good) VlColors.GrassDeep else VlColors.Coral, RoundedCornerShape(8.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+              s.fit?.let { f -> Text("g = ${f.g} m/s²", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink); Text("accepted value 9.8 m/s²  ·  difference ${f.errorPercent}%  ·  r² = ${f.rSquared}", color = VlColors.Muted, style = MaterialTheme.typography.bodyMedium) }
+              P(res)
+            }
+          }
+        }
+      }
+      Sec(++n, "PRECAUTIONS") { r.precautions.forEach { P("•  $it") } }
+      Sec(++n, "SOURCES OF ERROR") { r.sourcesOfError.forEach { P("•  $it") } }
     }
-    Section("PRECAUTIONS AND SOURCES OF ERROR") { (r.precautions + r.sourcesOfError).forEach { P("•  $it") } }
+  }
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.RowScope.Cell(text: String, header: Boolean) {
+  Box(Modifier.weight(1f).border(0.5.dp, VlColors.Ink.copy(alpha = 0.4f)).padding(vertical = 8.dp, horizontal = 4.dp), contentAlignment = Alignment.Center) {
+    Text(text, fontSize = 11.sp, fontWeight = if (header) FontWeight.ExtraBold else FontWeight.Normal, color = VlColors.Ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
   }
 }
