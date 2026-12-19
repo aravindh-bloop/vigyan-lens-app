@@ -1,7 +1,17 @@
 package `in`.synacle.vigyanlens.domain.experiments.journey
 
 import `in`.synacle.vigyanlens.core.testing.FakeJourneyViewModel
+import `in`.synacle.vigyanlens.ai.llm.api.PromptBuilder
+import `in`.synacle.vigyanlens.ai.llm.api.TutorPrompt
+import `in`.synacle.vigyanlens.ai.llm.api.TutorRequest
+import `in`.synacle.vigyanlens.core.testing.FakeAiRouter
+import `in`.synacle.vigyanlens.core.testing.FakeCloudAi
+import `in`.synacle.vigyanlens.core.testing.FakeLessonIndex
 import `in`.synacle.vigyanlens.core.testing.FakeSensorService
+import `in`.synacle.vigyanlens.core.testing.FakeSpeaker
+import `in`.synacle.vigyanlens.core.testing.FakeTutorEngine
+import `in`.synacle.vigyanlens.core.testing.ManualClock
+import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementFactory
 import `in`.synacle.vigyanlens.core.testing.TestAppDispatchers
 import kotlinx.coroutines.test.StandardTestDispatcher
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
@@ -30,8 +40,14 @@ class JourneyViewModelTest {
       store,
       { day },
       FakeSensorService(),
-      { _, _, _ -> null },
+      MeasurementFactory { _, _, _ -> null },
       TestAppDispatchers(StandardTestDispatcher()),
+      FakeSpeaker(),
+      JourneyTutor(
+        FakeAiRouter(), FakeTutorEngine(), FakeCloudAi(),
+        object : PromptBuilder { override fun build(request: TutorRequest) = TutorPrompt("sys", request.question, 10, 20, 0) },
+        ManualClock(), FakeLessonIndex(),
+      ),
     )
 
   @Test

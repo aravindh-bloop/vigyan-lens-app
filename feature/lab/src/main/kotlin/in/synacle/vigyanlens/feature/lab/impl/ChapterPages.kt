@@ -38,6 +38,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
@@ -66,7 +67,7 @@ import kotlin.math.PI
 import kotlin.math.sqrt
 
 @Composable
-internal fun StagePage(kind: StageKind, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: () -> Unit, debug: Boolean) {
+internal fun StagePage(kind: StageKind, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: (Float, Float, Float) -> Unit, debug: Boolean) {
   val title = s.stages.firstOrNull { it.kind == kind }?.title ?: kind.name
   when (kind) {
     StageKind.LEARN -> LearnPage(title, s, j, onClose)
@@ -92,7 +93,7 @@ private fun P(text: String, color: Color = VlColors.Ink) = Text(text, style = Ma
 
 @Composable
 private fun Card(color: Color = VlColors.Paper, content: @Composable () -> Unit) =
-  VlCard(Modifier.fillMaxWidth(), color = color) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() } }
+  VlCard(Modifier.fillMaxWidth(), color = color.compositeOver(VlColors.Paper)) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) { content() } }
 
 @Composable
 private fun DoneBar(text: String, enabled: Boolean, onClick: () -> Unit) = VlPrimaryButton(text, onClick, Modifier.fillMaxWidth(), enabled = enabled)
@@ -407,7 +408,7 @@ private fun AngleGraph(values: List<Float>, heightDp: Int) {
 // ---------- 5. See your prediction ----------
 
 @Composable
-private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: () -> Unit) {
+private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: (Float, Float, Float) -> Unit) {
   val measured = s.trials.firstOrNull()
   val guess = s.prediction.periodGuessS?.toFloat()
   StageScaffold(title, onClose, bottom = { DoneBar("Done: discover the law", true) { j.completeStage(StageKind.GHOST); onClose() } }) {
@@ -421,9 +422,9 @@ private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, on
       } else P("Measure first, and make a guess, then the two pendulums swing here.")
     }
     Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
-      H("The same in AR")
-      P("Open the AR stage to see this in your room.")
-      VlSecondaryButton("Open the AR stage", onOpenAr, Modifier.fillMaxWidth())
+      H("The same, in your room")
+      P("Two real-size pendulums hang in the air in front of you: coral is what your phone measured, blue is your guess. No table needed. Walk around them.")
+      VlPrimaryButton("See it in AR", { onOpenAr((measured?.lengthCm?.toFloatOrNull() ?: 30f) / 100f, (measured?.periodS ?: 1.1).toFloat(), guess ?: 0f) }, Modifier.fillMaxWidth(), enabled = measured != null, containerColor = VlColors.SkyDeep)
     }
   }
 }

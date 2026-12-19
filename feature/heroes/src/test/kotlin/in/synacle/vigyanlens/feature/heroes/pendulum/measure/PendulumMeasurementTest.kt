@@ -32,12 +32,12 @@ class PendulumMeasurementTest {
     m.onAction(StudentAction.SetInput("length", 1.0))
     m.start(params)
     advanceTimeBy(20_000); runCurrent()
-    assertEquals(1, sensors.activeStreams)
+    assertEquals(2, sensors.activeStreams) // gyroscope + accelerometer
     assertTrue(m.gates.value.all { it.passed })
     m.stop()
     runCurrent()
     assertEquals(0, sensors.activeStreams)
-    assertEquals(listOf(SensorType.GYROSCOPE to 50), sensors.requestedRates)
+    assertEquals(listOf(SensorType.GYROSCOPE to 50, SensorType.ACCELEROMETER to 50), sensors.requestedRates)
     // Trial 2: 0.25 m string, length typed after the swing started.
     sensors.pendulum(period(0.25), amplitudeDeg = 10.0)
     m.start(params)

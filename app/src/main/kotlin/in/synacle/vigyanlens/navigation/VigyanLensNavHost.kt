@@ -37,6 +37,7 @@ import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
 import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
 import `in`.synacle.vigyanlens.platform.ar.ui.ArStageScreen
+import `in`.synacle.vigyanlens.platform.ar.ui.PendulumArScreen
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
 import `in`.synacle.vigyanlens.feature.home.impl.SubjectLessonsScreen
 import `in`.synacle.vigyanlens.feature.lab.impl.ChapterRoute
@@ -88,8 +89,17 @@ fun VigyanLensNavHost(
           ChapterRoute(
             experimentId = entry.arguments?.getString("id") ?: "phys-pendulum",
             onBack = { navController.popBackStack() },
-            onOpenAr = { navController.navigate(Routes.AR_STAGE) },
+            onOpenAr = { l, t, g -> navController.navigate(Routes.arPendulum(l, t, g)) },
             debug = BuildConfig.DEBUG,
+          )
+        }
+        composable(Routes.AR_PENDULUM) { entry ->
+          val a = entry.arguments
+          PendulumArScreen(
+            lengthM = a?.getString("l")?.toFloatOrNull() ?: 0.3f,
+            measuredPeriodS = a?.getString("t")?.toFloatOrNull() ?: 1.1f,
+            guessPeriodS = a?.getString("g")?.toFloatOrNull()?.takeIf { it > 0f },
+            onClose = { navController.popBackStack() },
           )
         }
         composable(Routes.AR_STAGE) { ArStageScreen(onClose = { navController.popBackStack() }, allowDebugOverlay = BuildConfig.DEBUG) }
@@ -116,6 +126,7 @@ object Routes {
   const val HOME = "home"
   const val AR_STAGE = "ar/stage"
   const val CHAPTER = "chapter/{id}"
+  const val AR_PENDULUM = "ar/pendulum/{l}/{t}/{g}"
   const val SUBJECT = "subject/{id}"
   const val LAB = "lab/{id}"
   const val LLM_BENCH = "debug/llm-bench"
@@ -127,4 +138,7 @@ object Routes {
   fun lab(experimentId: String) = "lab/$experimentId"
 
   fun chapter(experimentId: String) = "chapter/$experimentId"
+
+  /** [guess] is 0 when the student made no guess. */
+  fun arPendulum(lengthM: Float, measuredS: Float, guess: Float) = "ar/pendulum/$lengthM/$measuredS/$guess"
 }

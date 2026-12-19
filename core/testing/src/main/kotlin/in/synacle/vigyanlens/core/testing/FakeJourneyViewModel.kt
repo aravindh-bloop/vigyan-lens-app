@@ -51,6 +51,7 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
   private var run = TrialRunUi()
   private var tilt = TiltUi()
 
+  private var tutor = TutorUi()
   private val _state = MutableStateFlow(build())
   override val state: StateFlow<JourneyUiState> = _state
 
@@ -97,8 +98,6 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
   override fun speak(text: String) { actions += "speak" }
 
   override fun stopSpeaking() { actions += "stopSpeaking" }
-
-  private var tutor = TutorUi()
 
   override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); publish() }
 

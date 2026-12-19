@@ -58,7 +58,7 @@ import `in`.synacle.vigyanlens.domain.experiments.journey.JourneyViewModel
 fun ChapterRoute(
   experimentId: String,
   onBack: () -> Unit,
-  onOpenAr: () -> Unit,
+  onOpenAr: (lengthM: Float, measuredS: Float, guessS: Float) -> Unit,
   modifier: Modifier = Modifier,
   debug: Boolean = false,
   journey: JourneyController = hiltViewModel<JourneyViewModel>(),
@@ -69,7 +69,7 @@ fun ChapterRoute(
 }
 
 @Composable
-fun ChapterScreen(state: JourneyUiState, journey: JourneyController, onBack: () -> Unit, onOpenAr: () -> Unit, debug: Boolean, modifier: Modifier = Modifier) {
+fun ChapterScreen(state: JourneyUiState, journey: JourneyController, onBack: () -> Unit, onOpenAr: (lengthM: Float, measuredS: Float, guessS: Float) -> Unit, debug: Boolean, modifier: Modifier = Modifier) {
   var page by rememberSaveable { mutableStateOf<StageKind?>(null) }
   BackHandler(enabled = page != null) { page = null }
   Box(modifier.fillMaxSize().background(VlColors.Cream).safeDrawingPadding()) {
