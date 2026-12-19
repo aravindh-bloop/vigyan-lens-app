@@ -424,7 +424,7 @@ private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, on
     }
     Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
       H("The same, in your room")
-      P("Two real-size pendulums hang in the air in front of you: coral is what your phone measured, blue is your guess. No table needed. Walk around them.")
+      P("Two real-size pendulums hang in the air in front of you: the orange ball is what your phone measured, the blue cube is your guess. No table needed. Pull a ball back and let go, carry them around, and walk around them.")
       VlPrimaryButton("See it in AR", { onOpenAr((measured?.lengthCm?.toFloatOrNull() ?: 30f) / 100f, (measured?.periodS ?: 1.1).toFloat(), guess ?: 0f) }, Modifier.fillMaxWidth(), enabled = measured != null, containerColor = VlColors.SkyDeep)
     }
   }
@@ -446,7 +446,12 @@ private fun DiscoverPage(title: String, s: JourneyUiState, j: JourneyController,
         VlPill("T against L: a curve", Modifier.clickable { sqrtMode = false }, containerColor = if (!sqrtMode) VlColors.Sun else VlColors.Paper)
         VlPill("T against √L: a line", Modifier.clickable { sqrtMode = true }, containerColor = if (sqrtMode) VlColors.Sun else VlColors.Paper)
       }
-      LawGraph(fit.points, fit.slope.toFloatOrNull() ?: 1f, sqrtMode, shown)
+      val k = (fit.points.sumOf { (it.sqrtLength * it.periodS).toDouble() } / fit.points.sumOf { (it.sqrtLength * it.sqrtLength).toDouble() }).toFloat()
+      AxisGraph(
+        if (sqrtMode) GraphSpec("T against √L", "√L  (√m)", "T  (s)", fit.points.map { it.sqrtLength to it.periodS }, k, "T = ${fmt(k.toDouble())} √L")
+        else GraphSpec("T against L", "L  (m)", "T  (s)", fit.points.map { it.sqrtLength * it.sqrtLength to it.periodS }, k, "T = ${fmt(k.toDouble())} √L", curve = true),
+        heightDp = 300,
+      )
       P(if (sqrtMode) "On T against √L the points fall on a straight line through the origin. That is the law: T is proportional to √L." else "On T against L the points bend. Switch to √L to straighten them.", VlColors.Muted)
     }
     fit.warning?.let { VlBanner(it, color = VlColors.Coral, icon = "!") }
@@ -667,7 +672,7 @@ private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
         runCatching {
           val file = RecordPdf.write(context, r, graphs)
           val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
-          val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+          val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = android.content.ClipData.newRawUri("Lab record", uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
           context.startActivity(Intent.createChooser(send, "Share your lab record").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
         }.onFailure { status = "Could not make the PDF: ${it.message}" }
       }, Modifier.fillMaxWidth())
@@ -701,8 +706,9 @@ private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
         Sec(++n, "OBSERVATIONS") {
           val cols = listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
           Column(Modifier.fillMaxWidth().border(1.5.dp, VlColors.Ink)) {
-            Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEach { Cell(it, true) } }
-            r.observations.forEach { o -> Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink)); Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEach { Cell(it, false) } } }
+            val ws = listOf(0.7f, 1f, 1.1f, 1f, 2.1f, 1.3f)
+            Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEachIndexed { i, c -> Cell(c, true, ws[i]) } }
+            r.observations.forEach { o -> Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink)); Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEachIndexed { i, c -> Cell(c, false, ws[i]) } } }
           }
           r.predictionLine?.let { P(it, VlColors.Muted) }
         }
@@ -725,8 +731,8 @@ private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
 }
 
 @Composable
-private fun androidx.compose.foundation.layout.RowScope.Cell(text: String, header: Boolean) {
-  Box(Modifier.weight(1f).border(0.5.dp, VlColors.Ink.copy(alpha = 0.4f)).padding(vertical = 8.dp, horizontal = 4.dp), contentAlignment = Alignment.Center) {
+private fun androidx.compose.foundation.layout.RowScope.Cell(text: String, header: Boolean, weight: Float = 1f) {
+  Box(Modifier.weight(weight).border(0.5.dp, VlColors.Ink.copy(alpha = 0.4f)).padding(vertical = 8.dp, horizontal = 4.dp), contentAlignment = Alignment.Center) {
     Text(text, fontSize = 11.sp, fontWeight = if (header) FontWeight.ExtraBold else FontWeight.Normal, color = VlColors.Ink, maxLines = 2, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
   }
 }

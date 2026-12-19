@@ -25,6 +25,7 @@ import kotlin.math.ceil
 import kotlin.math.floor
 import kotlin.math.log10
 import kotlin.math.pow
+import kotlin.math.sqrt
 
 /** A graph description, drawn on screen by [AxisGraph] and into the PDF by [RecordPdf]: the same scales either way. */
 internal data class GraphSpec(
@@ -38,6 +39,8 @@ internal data class GraphSpec(
   val equation: String,
   val xDecimals: Int = 2,
   val yDecimals: Int = 2,
+  /** Draw the curve T = k√x instead of a straight line (for T against L). */
+  val curve: Boolean = false,
 )
 
 /** Tick positions that look like a school graph sheet: 1, 2, 5 times a power of ten, from 0 up to just past [max]. */
@@ -100,8 +103,20 @@ private fun DrawScope.drawAxisGraph(tm: TextMeasurer, g: GraphSpec) {
   text(tm, g.xLabel, Offset(left + w / 2 - g.xLabel.length * 3.6.dp.toPx(), size.height - 20.dp.toPx()), 12f, bold = true)
   rotate(-90f, Offset(14.dp.toPx(), top + h / 2)) { text(tm, g.yLabel, Offset(14.dp.toPx() - g.yLabel.length * 3.4.dp.toPx(), top + h / 2 - 8.dp.toPx()), 12f, bold = true) }
   // best-fit line through the origin, clipped to the plot
-  val xEnd = minOf(xMax, yMax / g.slope)
-  drawLine(VlColors.SkyDeep, Offset(px(0f), py(0f)), Offset(px(xEnd), py(g.slope * xEnd)), 6f, StrokeCap.Round)
+  if (g.curve) {
+    var prev: Offset? = null
+    for (i in 0..80) {
+      val x = xMax * i / 80f
+      val y = g.slope * sqrt(x)
+      if (y > yMax) break
+      val o = Offset(px(x), py(y))
+      prev?.let { drawLine(VlColors.SkyDeep, it, o, 6f, StrokeCap.Round) }
+      prev = o
+    }
+  } else {
+    val xEnd = minOf(xMax, yMax / g.slope)
+    drawLine(VlColors.SkyDeep, Offset(px(0f), py(0f)), Offset(px(xEnd), py(g.slope * xEnd)), 6f, StrokeCap.Round)
+  }
   // points with their values
   g.points.forEach { (x, y) ->
     val o = Offset(px(x), py(y))

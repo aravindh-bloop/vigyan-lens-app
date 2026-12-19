@@ -191,7 +191,9 @@ internal constructor(
     val swings = (lastValues["swings"] ?: 0.0).toInt()
     when (phase) {
       RunPhase.HANG -> {
-        if (still) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
+        // Already swinging (a student who let go early, or the simulated swing): time it, do not wait for stillness that never comes.
+        if (swings >= 2) { phase = RunPhase.SWING; swingStartedMs = now; say("Swinging. Keep still and let it swing.") }
+        else if (still) { if (stillSince == 0L) stillSince = now } else stillSince = 0L
         stillness = if (stillSince == 0L) 0f else ((now - stillSince) / STILL_MS.toFloat()).coerceIn(0f, 1f)
         if (stillness >= 1f) { tilt.calibrate(); phase = RunPhase.PULL; say("Good. Now pull the phone gently to one side, less than fifteen degrees, and let go.") }
       }

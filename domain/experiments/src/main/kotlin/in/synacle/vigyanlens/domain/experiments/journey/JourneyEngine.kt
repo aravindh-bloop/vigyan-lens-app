@@ -257,7 +257,7 @@ object JourneyEngine {
     val pred = spec.predictions
     val predictionLine =
       if (pred != null && p.direction != null && p.guessS != null)
-        "Prediction before the experiment: \"${pred.direction.choices[p.direction]}\" to \"${pred.direction.question}\" Period of a ${f(pred.period.lengthM * 100, 0)} cm pendulum ≈ ${f(p.guessS, 1)} s (formula: ${f(pred.period.expect.expect, 2)} s)."
+        "Prediction before the experiment: if the string is made longer, the pendulum swings \"${pred.direction.choices[p.direction]}\". Period of a ${f(pred.period.lengthM * 100, 0)} cm pendulum ≈ ${f(p.guessS, 1)} s (formula: ${f(pred.period.expect.expect, 2)} s)."
       else null
     val graph = p.trials.map { GraphPoint(sqrt(it.lengthM).toFloat(), it.periodS.toFloat()) }
     val calc =
