@@ -3,7 +3,6 @@ package `in`.synacle.vigyanlens.core.testing
 import app.cash.turbine.test
 import `in`.synacle.vigyanlens.ai.llm.api.LlmBackend
 import `in`.synacle.vigyanlens.ai.llm.api.LlmModel
-import `in`.synacle.vigyanlens.ai.vision.api.Hand
 import `in`.synacle.vigyanlens.platform.camera.api.FrameSize
 import `in`.synacle.vigyanlens.platform.sensors.api.SensorType
 import kotlin.math.abs
@@ -94,23 +93,6 @@ class FakesTest {
     val v = frame.v.buffer.get(0).toInt() and 0xFF
     val red = y + 1.402 * (v - 128)
     assertTrue("red=$red", abs(red - 200) < 2)
-  }
-
-  @Test
-  fun syntheticPinchBringsThumbToIndex() {
-    val open = SyntheticHands.hand(0.5f, 0.6f)
-    val pinch = SyntheticHands.hand(0.5f, 0.6f, pinch = true)
-    fun gap(h: Hand) = hypot(h.x(Hand.THUMB_TIP) - h.x(Hand.INDEX_TIP), h.y(Hand.THUMB_TIP) - h.y(Hand.INDEX_TIP))
-    assertTrue(gap(pinch) < gap(open) / 3)
-  }
-
-  @Test
-  fun pourRollsTheHand() {
-    val seq = SyntheticHands.pour(0.5f, 0.5f, 0f, 90f, frames = 10)
-    fun angle(h: Hand) =
-      Math.toDegrees(atan2((h.y(Hand.MIDDLE_TIP) - h.y(Hand.WRIST)).toDouble(), (h.x(Hand.MIDDLE_TIP) - h.x(Hand.WRIST)).toDouble()))
-    val delta = angle(seq.last().hands.single()) - angle(seq.first().hands.single())
-    assertEquals(90.0, delta, 0.5)
   }
 
   @Test

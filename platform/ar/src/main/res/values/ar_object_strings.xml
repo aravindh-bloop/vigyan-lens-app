@@ -1,0 +1,15 @@
+<resources>
+<string name="ar_object_loading">Loading laboratory asset…</string>
+<string name="ar_object_load_failed">The asset could not load. Close and retry.</string>
+<string name="ar_object_tap">Tap a tracked surface to place the beaker. In Overlay Mode, tap the view.</string>
+<string name="ar_object_invalid">No valid tracked surface at that point. Try another spot.</string>
+<string name="ar_object_failed">Placement failed. Choose Place to retry.</string>
+<string name="ar_object_placed">Object placed. Tap it to select.</string>
+<string name="ar_object_selected">Selected object • use the controls below</string>
+<string name="ar_object_select">Tap the object to select it.</string>
+<string name="ar_object_place">Place</string>
+<string name="ar_object_move">Reposition</string>
+<string name="ar_object_rotate">Rotate 30°</string>
+<string name="ar_object_remove">Remove</string>
+<string name="ar_object_reset">Reset scene</string>
+</resources>

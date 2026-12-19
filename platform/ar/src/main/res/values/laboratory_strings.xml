@@ -1,0 +1,14 @@
+<resources>
+  <string name="lab_beaker">Beaker</string>
+  <string name="lab_test_tube">Test tube</string>
+  <string name="lab_flask">Flask</string>
+  <string name="lab_gas_tube">Gas tube</string>
+  <string name="lab_fill">Add 10 mL lime water</string>
+  <string name="lab_gas">Simulate CO₂</string>
+  <string name="lab_tilt">Tilt / upright</string>
+  <string name="lab_simulated">Simulated chemistry — not measured values</string>
+  <string name="lab_readings">Volume %1$.1f mL · turbidity %2$.2f · spilled %3$.1f mL</string>
+  <string name="lab_reset">Reset laboratory</string>
+  <string name="lab_raise">Raise 10 cm</string>
+  <string name="lab_lower">Lower 10 cm</string>
+</resources>

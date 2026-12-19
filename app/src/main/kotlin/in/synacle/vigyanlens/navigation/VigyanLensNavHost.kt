@@ -36,6 +36,7 @@ import `in`.synacle.vigyanlens.feature.heroes.debug.DebugLabScreen
 import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
 import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
+import `in`.synacle.vigyanlens.platform.ar.ui.ArStageScreen
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
 import `in`.synacle.vigyanlens.feature.home.impl.SubjectLessonsScreen
 import `in`.synacle.vigyanlens.feature.lab.impl.LabRoute
@@ -66,6 +67,7 @@ fun VigyanLensNavHost(
           val tools =
             if (BuildConfig.DEBUG)
               listOf(
+                HomeToolAction("AR stage", "ARCore virtual lab with vessels and liquids") { navController.navigate(Routes.AR_STAGE) },
                 HomeToolAction("LLM bench", "Measure the on-device models") { navController.navigate(Routes.LLM_BENCH) },
                 HomeToolAction("Cloud check", "Test the server connection") { navController.navigate(Routes.CLOUD_CHECK) },
                 HomeToolAction("Pendulum lab (debug)", "Plain lab screen with a simulated swing option") { navController.navigate(Routes.DEBUG_LAB) },
@@ -73,12 +75,14 @@ fun VigyanLensNavHost(
             else emptyList()
           HomeScreen(
             onSubjectSelected = { subject ->
-              Log.i("VL_Nav", "open lessons ${subject.name}")
-              navController.navigate(Routes.subject(subject.name))
+              Log.i("VL_Nav", "open ${subject.name}")
+              // Show & Learn is AR: it opens the AR stage (the teammate's virtual lab). Other subjects list their lessons.
+              if (subject == HomeSubject.SHOW_LEARN) navController.navigate(Routes.AR_STAGE) else navController.navigate(Routes.subject(subject.name))
             },
             toolActions = tools,
           )
         }
+        composable(Routes.AR_STAGE) { ArStageScreen(onClose = { navController.popBackStack() }, allowDebugOverlay = BuildConfig.DEBUG) }
         composable(Routes.SUBJECT) { entry ->
           val subject = HomeSubject.entries.firstOrNull { it.name == entry.arguments?.getString("id") } ?: HomeSubject.PHYSICS
           SubjectLessonsScreen(
@@ -100,6 +104,7 @@ fun VigyanLensNavHost(
 
 object Routes {
   const val HOME = "home"
+  const val AR_STAGE = "ar/stage"
   const val SUBJECT = "subject/{id}"
   const val LAB = "lab/{id}"
   const val LLM_BENCH = "debug/llm-bench"

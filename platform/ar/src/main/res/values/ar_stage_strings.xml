@@ -1,0 +1,35 @@
+<resources>
+    <string name="ar_stage_title">AR Lab camera</string>
+    <string name="ar_stage_native">ARCore Mode</string>
+    <string name="ar_stage_overlay">Overlay Mode</string>
+    <string name="ar_stage_close">Close</string>
+    <string name="ar_stage_force_overlay">Test overlay</string>
+    <string name="ar_stage_try_ar">Use ARCore</string>
+    <string name="ar_stage_checking">Checking AR compatibility…</string>
+    <string name="ar_stage_permission">Requesting camera permission…</string>
+    <string name="ar_stage_initializing">Preparing the AR session…</string>
+    <string name="ar_stage_searching">Move slowly and aim at a table, desk, or floor to scan for a surface.</string>
+    <string name="ar_stage_detected">Surface detected. Keep it in view.</string>
+    <string name="ar_stage_lost">Tracking is limited or temporarily lost.</string>
+    <string name="ar_stage_motion">Move the phone slowly and aim it back at the surface.</string>
+    <string name="ar_stage_light">Turn on a light or point toward a brighter area.</string>
+    <string name="ar_stage_texture">Aim at a surface with visible texture or edges.</string>
+    <string name="ar_stage_camera_busy">The AR camera is temporarily unavailable. Try rescanning.</string>
+    <string name="ar_stage_planes">Tracked upward-facing planes: %1$d</string>
+    <string name="ar_stage_depth_pending">Depth capability: checking session</string>
+    <string name="ar_stage_depth_supported">Depth capability: supported (processing off)</string>
+    <string name="ar_stage_depth_unsupported">Depth capability: unsupported</string>
+    <string name="ar_stage_rescan">Rescan</string>
+    <string name="ar_stage_retry">Retry camera setup</string>
+    <string name="ar_stage_unsupported">ARCore is unsupported on this device.</string>
+    <string name="ar_stage_error">The ARCore session could not start or continue.</string>
+    <string name="ar_stage_paused">Camera paused.</string>
+    <string name="ar_stage_overlay_active">Screen overlay is active.</string>
+    <string name="ar_stage_denied">Camera access is off. You can still use the grid.</string>
+    <string name="ar_stage_service">Google Play Services for AR needs installation or an update.</string>
+    <string name="ar_stage_screen_space">This grid stays on screen. World tracking is off.</string>
+    <string name="ar_stage_preview_start">Starting camera preview…</string>
+    <string name="ar_stage_preview_error">Camera preview is unavailable. Close other camera apps and retry.</string>
+    <string name="ar_stage_settings">Open permission settings</string>
+    <string name="ar_stage_install">Install or update AR service</string>
+</resources>

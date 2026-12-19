@@ -1,11 +1,22 @@
-# :ai:vision
+# Native hand tracking
 
-**Owner:** WORLD
+Verification follow-up: final build/install and **26 JVM tests pass**. Corrected malformed hash pin; canonical SHA-256 in eight groups is `fbc2a300 80c3c557 093b5ddf c3346981 32eb3410 44ccee32 2ccf8bcf 3607cde1` (no spaces in code). Earlier ungrouped hash below was mistranscribed and is superseded. Input results older than 300 ms are rejected; display loss expires 300 ms after last accepted hand-result arrival. Empty detections clear immediately. CameraX maps copied crop corners. User confirmed simultaneous beaker+skeleton and correct operation after flicker fix; formal dynamic/overlay accuracy and five-minute sustained testing remain pending at user request. See root PERF/checklist for measured probe and thermal-pause evidence, not sustained compliance. CameraHub and model-license gates remain open.
 
-**What it does:** Hand landmarker and object classifier.
+`api/HandTracker` exposes immutable StateFlow state, start/stop/close and a copied-frame consumer. `VisionPlatform` is the composition-root factory. `impl/MediaPipeHandTracker` reuses Gallery tasks-vision **1.2.0**, LIVE_STREAM mode, CPU default, one hand, 10 Hz cap, 0.5 detection/presence/tracking thresholds. GPU and two hands are explicit development options; GPU setup/submission/destruction share one worker. GPU initialization failure falls back to CPU. No NPU claim. Native inference failure stops tracking and leaves touch available.
 
-**Public API (`api/`):** see `src/main/kotlin/in/synacle/vigyanlens/ai/vision/api/`.
+ARCore remains camera owner in AR mode; CameraX preview and ImageAnalysis share one lifecycle binding in overlay mode. The provisional common copied-frame seam is NOT CameraHub. Images are closed immediately after stride-aware NV21 copy (max width 320), RGB rotation/conversion runs on the worker. One in-flight slot means busy/stale frames drop; there is no inference queue. ARCore IMAGE_NORMALIZED→VIEW_NORMALIZED mapping is captured on the source frame; CameraX uses ImageProxy/PreviewView coordinate transforms. Upright model results are unrotated then mapped to viewport fractions. Relative z is not absolute scene depth. Depth API is unnecessary.
 
-**Lifecycle:** to be filled in when implemented.
+One-Euro smoothing resets on >300 ms gaps, handedness changes, missing hands and large wrist jumps. Association by handedness/occurrence is provisional, not persistent hand identity. Confidence fields distinguish measured handedness scores from unavailable detector/tracker scores. Thresholds are configurable. Diagnostics measure end-to-end task callback latency, copy+conversion time, output cadence and skipped offers. UI frame callback cadence is explicitly NOT Filament FPS.
 
-**Budgets:** see `docs/PERFORMANCE_RULES.md`.
+Lifecycle is caller-owned: disabling, backgrounding and route exit stop inference; close releases native resources and worker. Source switching and adaptive thermal controls still require validation. FakeHandTracker lives in core/testing. JVM tests do not verify physical alignment.
+
+Current verification: 22 total AR/vision/fake tests pass; debug builds and installs. Real one-hand skeleton screenshot exists in native AR, CPU/GPU task execution measured, overlay inference and camera release checked. Final generation/hash additions build but still need device exercise. Concurrent rapid toggles/frame leases, thermal branches and native loading errors require additional hardware/fault-injection tests; fake state tests are not native lifecycle proof. Step 4 remains incomplete.
+
+## Task provisioning (development only)
+
+No model is embedded or auto-downloaded. Provision the official file into app-private `files/vision/hand_landmarker.task`; missing files produce MODEL_MISSING. Source: https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task (version 1, float16; **7,819,105 bytes**, SHA-256 **fbc2a30080c3c557093b5ddffc334698132eb341044ccee3222ccf8bcf3607cde1**). It contains palm detection and hand landmark models, not a language model. Model redistribution license review is pending; do not bundle/redistribute before review. Sample/API reference: Google MediaPipe hand_landmarker Android sample (Apache-2.0 code); code license is not assumed to establish model license.
+
+Production must integrate version/hash-verified asset packs and user-visible first-use provisioning. CameraHub owner must approve/replace the common lease seam with requested-rate/resolution frame Flow and fan-out. Full budget sheet remains unavailable; no production performance compliance claimed.
+## Step 5 gesture boundary
+
+GestureRecognizer exposes timestamped, normalized pinch and angular samples; the app maps these to HandInteraction commands. InteractionMachine owns transitions separately from renderer hit testing and plane-constrained transforms. One hand only; ambiguity/loss cancels and requires open-hand rearming. No new inference or camera pipeline. Physical acceptance remains in REAL_DEVICE_CHECKLIST.md.
