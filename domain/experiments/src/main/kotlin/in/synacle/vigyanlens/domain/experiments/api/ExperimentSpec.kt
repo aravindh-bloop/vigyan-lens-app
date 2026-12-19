@@ -54,6 +54,50 @@ data class ExperimentSpec(
   val takeaways: List<String> = emptyList(),
   val safety: List<String> = emptyList(),
   val review: ReviewInfo? = null,
+  // ---- the 10-stage journey (physics template) ----
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val chapter: String = "",
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val minutes: Int = 0,
+  @SerialName("trial_lengths_cm") val trialLengthsCm: List<Double> = emptyList(),
+  val journey: List<JourneyStageSpec> = emptyList(),
+  val predictions: PredictionsSpec? = null,
+  @SerialName("setup_guide") val setupGuide: List<SetupStep> = emptyList(),
+  val explore: List<ExploreTab> = emptyList(),
+  val record: RecordSpec? = null,
+)
+
+/** [kind] is one of learn, predict, setup, measure, ghost, discover, explore, why, quiz, record. */
+@Serializable data class JourneyStageSpec(val kind: String, val title: String, val subtitle: String)
+
+@Serializable data class DirectionQuestion(val question: String, val choices: List<String>, val answer: Int, val explain: String)
+
+@Serializable
+data class PeriodQuestion(
+  val question: String,
+  val lengthM: Double,
+  val unit: String,
+  val min: Double,
+  val max: Double,
+  val tolerancePct: Double = 15.0,
+  val expect: WorkedCalc,
+  val explain: String,
+)
+
+@Serializable data class PredictionsSpec(val direction: DirectionQuestion, val period: PeriodQuestion)
+
+@Serializable data class SetupStep(val id: String, val title: String, val text: String, @EncodeDefault(EncodeDefault.Mode.NEVER) val tip: String = "")
+
+@Serializable
+data class ExploreTab(val id: String, val title: String, val idea: String, val fact: String, @SerialName("try_it") val tryIt: String, @SerialName("go_deeper") val goDeeper: WorkedExample)
+
+/** The fixed parts of the school-style lab record. Observations, graph, calculation and result are built in code. */
+@Serializable
+data class RecordSpec(
+  val aim: String,
+  val apparatus: String,
+  val theory: String,
+  val procedure: List<String>,
+  val precautions: List<String>,
+  @SerialName("sources_of_error") val sourcesOfError: List<String>,
 )
 
 @Serializable
