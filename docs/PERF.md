@@ -33,3 +33,20 @@ Budgets to check against: `docs/PERFORMANCE_RULES.md` §1.
 | Redmi Note 12 | same | 2026-12-18 | Personalised lab lines, end to end per line (40-token cap): on device (Gemma 4 E2B CPU) / cloud (Groq) | device 16.3 s (33 tokens), 22.8 s (39 tokens) while the gyro pipeline ran; cloud 237–640 ms | `VL_ROUTER` reports. Device lines arrived after the scripted student had moved on, so the pre-written lines stayed (no waiting, A.3c) |
 
 All numbers above: thermal status NONE before and after each run. Untested on device: Qwen3.5 2B, Qwen3.5 2B VL, Gemma 3 1B (gated), any HIGH-tier phone, GPU on an 8 GB+ phone.
+
+## OnePlus Nord CE 3 Lite basic pass (2026-12-19)
+
+Basic parameters only, as asked; the full performance pass still waits until the app is complete. **Build:** `ac835ce2`, **debug APK** (not release, not minified, so startup and frame numbers are pessimistic). **Device:** OnePlus Nord CE 3 Lite (CPH2467), Android 15, Snapdragon 695 (SM6375), 7.2 GB RAM (MemTotal 7,562,712 kB), 1080x2400, up to 120 Hz panel. **Conditions:** on battery over wireless adb (no USB charging), Android thermal status 0 (normal) before and after, battery 31.7 to 32.6 C, 70-71 %. Measured with `adb shell am start -W` and `dumpsys gfxinfo` / `meminfo`.
+
+| Parameter | Result | Notes |
+|---|---|---|
+| Cold start, `am start -W` TotalTime, 5 runs | 2079, 2056, 2194, 1863, 1796 ms (median 2056 ms) | process killed before each run; debug build |
+| Memory (PSS) on Home | about 138 MB at first screen (Java heap 25 MB, native 10 MB, graphics 47 MB) | `TOTAL PSS` in the chapter hub: 168.9 MB |
+| Memory (PSS) on the AR screen (camera + 2 pendulums) | 238.5 MB (RSS 355.7 MB) | no LLM loaded |
+| Chapter hub scrolling, 790 frames | 12 ms median, 17 ms p90, 20 ms p95, 36 ms p99; janky 5.44 % (Android's current rule) | scripted swipes; debug build |
+| AR screen, 20 s, 1205 frames | 23 ms median, 28 ms p90, 29 ms p95, 32 ms p99; janky 0.08 % | CameraX preview + Canvas overlay + game rotation vector; hand tracking off |
+| Heat | status 0 throughout; battery 31.7 C before, 32.6 C after the AR run | short run, not sustained |
+| On-device AI (Gemma 4 E2B, CPU) | first answer 22.6 s including model load (38 tokens); next answer 9.9 s (42 tokens) | measured earlier today, D-068; loaded model uses about 1.5 GB (earlier measurement) |
+| Installed size | debug APK 67.8 MB | the 2.48 GB model is sideloaded, not in the APK |
+
+**Not measured here (untested on device):** sustained heat, battery drain per hour, the AR screen with hand tracking on (earlier logs showed about 4 results per second at 150 to 190 ms latency while the phone reported thermal SEVERE on USB charging), release-build startup, low-memory behaviour, Show and Learn, PDF export time.
