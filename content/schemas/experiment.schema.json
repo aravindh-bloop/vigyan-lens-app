@@ -773,8 +773,7 @@
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "direction",
-        "period"
+        "direction"
       ],
       "properties": {
         "direction": {
@@ -795,7 +794,7 @@
             "choices": {
               "type": "array",
               "minItems": 3,
-              "maxItems": 3,
+              "maxItems": 4,
               "items": {
                 "type": "string",
                 "minLength": 1,
@@ -805,7 +804,7 @@
             "answer": {
               "type": "integer",
               "minimum": 0,
-              "maximum": 2
+              "maximum": 3
             },
             "explain": {
               "type": "string",
@@ -882,9 +881,76 @@
               "maxLength": 300
             }
           }
+        },
+        "value": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "question",
+            "unit",
+            "min",
+            "max",
+            "explain"
+          ],
+          "properties": {
+            "question": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "unit": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20
+            },
+            "min": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            },
+            "step": {
+              "type": "number",
+              "minimum": 0.1,
+              "maximum": 10
+            },
+            "tolerancePct": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 50
+            },
+            "expect": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "expression",
+                "expect"
+              ],
+              "properties": {
+                "expression": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 120
+                },
+                "expect": {
+                  "type": "number"
+                },
+                "tolerancePct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 10
+                }
+              }
+            },
+            "explain": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 300
+            }
+          }
         }
       },
-      "description": "The two guesses the student makes before measuring. The period verdict is decided in code from expect."
+      "description": "The two guesses the student makes before measuring: direction plus either period (pendulum) or value (generic numeric guess)."
     },
     "setup_guide": {
       "type": "array",
@@ -927,6 +993,11 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 240
+          },
+          "picture": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9_]{0,31}$",
+            "description": "Optional key naming the vector setup diagram drawn for this step."
           }
         }
       }
@@ -1159,7 +1230,37 @@
         "minimum": 5,
         "maximum": 300
       },
-      "description": "The three string lengths the student measures, in order"
+      "description": "The three string lengths the student measures, in order (kept as an alias for pendulum)."
+    },
+    "trial_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "values"
+      ],
+      "properties": {
+        "label": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 30
+        },
+        "unit": {
+          "type": "string",
+          "maxLength": 20
+        },
+        "values": {
+          "type": "array",
+          "minItems": 3,
+          "maxItems": 3,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 48
+          }
+        }
+      },
+      "description": "Generalised trial inputs (e.g. labelled gases for Lime Water)."
     },
     "textbook": {
       "type": "object",

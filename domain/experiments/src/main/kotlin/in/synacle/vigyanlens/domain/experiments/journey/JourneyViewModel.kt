@@ -8,16 +8,24 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import `in`.synacle.vigyanlens.core.common.api.AppDispatchers
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import `in`.synacle.vigyanlens.domain.experiments.api.CheckUi
+import `in`.synacle.vigyanlens.domain.experiments.api.ClarityUi
+import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentKind
 import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentSpec
 import `in`.synacle.vigyanlens.domain.experiments.api.Measurement
 import `in`.synacle.vigyanlens.domain.experiments.api.MeasurementFactory
+import `in`.synacle.vigyanlens.domain.experiments.api.SeriesPoint
 import `in`.synacle.vigyanlens.domain.experiments.api.TiltUi
 import `in`.synacle.vigyanlens.domain.experiments.api.TrialRunUi
 import `in`.synacle.vigyanlens.domain.experiments.api.AiSource
 import `in`.synacle.vigyanlens.domain.experiments.api.RunPhase
 import `in`.synacle.vigyanlens.domain.experiments.api.TutorUi
+import `in`.synacle.vigyanlens.domain.experiments.chemistry.BreathCounter
+import `in`.synacle.vigyanlens.domain.experiments.chemistry.MilkAnalyzer
+import `in`.synacle.vigyanlens.domain.experiments.chemistry.MilkSample
+import `in`.synacle.vigyanlens.domain.experiments.chemistry.MilkState
 import `in`.synacle.vigyanlens.ai.router.api.Target
 import `in`.synacle.vigyanlens.platform.speech.api.Speaker
+import `in`.synacle.vigyanlens.platform.sensors.api.AudioLevelSource
 import `in`.synacle.vigyanlens.platform.sensors.api.SensorService
 import `in`.synacle.vigyanlens.platform.sensors.api.SensorType
 import kotlinx.coroutines.Job
@@ -71,6 +79,7 @@ internal constructor(
   private val dispatchers: AppDispatchers,
   private val speaker: Speaker,
   private val tutor: JourneyTutor,
+  private val audioLevels: AudioLevelSource? = null,
 ) : ViewModel(), JourneyController {
   @Inject
   internal constructor(
@@ -81,7 +90,8 @@ internal constructor(
     dispatchers: AppDispatchers,
     speaker: Speaker,
     tutor: JourneyTutor,
-  ) : this(AssetSpecSource(context), validator, PrefsJourneyStore(context), { LocalDate.now() }, sensors, measurements, dispatchers, speaker, tutor)
+    audioLevels: AudioLevelSource,
+  ) : this(AssetSpecSource(context), validator, PrefsJourneyStore(context), { LocalDate.now() }, sensors, measurements, dispatchers, speaker, tutor, audioLevels)
 
   private val _state = MutableStateFlow(JourneyUiState())
   override val state: StateFlow<JourneyUiState> = _state
@@ -128,7 +138,225 @@ internal constructor(
 
   override fun startAgain() {
     stopTrial()
+    stopChemistryTrial()
     update { JourneyProgress() }
+  }
+
+  // ---- Lime Water (chemistry) live measurement ----
+
+  private val milkAnalyzer = MilkAnalyzer()
+  private val breathCounter = BreathCounter()
+  private var chemJob: Job? = null
+  private var chemDemoJob: Job? = null
+  private var lastMilkSample: MilkSample? = null
+  private var chemState = ClarityUi()
+  private var chemDemoMode = false
+  private var chemCountedByHand = false
+  private var chemCameraActive = false
+  private var chemMicActive = false
+  private var chemDbLevel = -60f
+
+  override fun startChemistryTrial(demo: Boolean) {
+    val s = spec ?: return
+    if (JourneyEngine.kind(s) != ExperimentKind.LIME_WATER) return
+    val label = JourneyEngine.state(s, progress, today()).nextTrialLabel ?: return
+    stopChemistryTrial()
+    milkAnalyzer.reset()
+    breathCounter.reset()
+    chemDemoMode = demo
+    chemCountedByHand = false
+    chemCameraActive = !demo
+    chemMicActive = false
+    lastMilkSample = null
+    milkAnalyzer.lockBaseline(MilkSample(contrast = 0.8f, meanLuma = 180f))
+    if (demo) {
+      chemState = ClarityUi(cameraActive = false, micActive = false, crossFound = true, message = "Demo running for $label (AR virtual run).")
+      publishClarity()
+      chemDemoJob = viewModelScope.launch(dispatchers.default) {
+        val maxB = if ((progress.redoIndex ?: progress.trials.size) == 0) 15 else 30
+        for (b in 1..maxB) {
+          kotlinx.coroutines.delay(320)
+          val done = applyVirtualArBreath(label, countedByHand = false, isDemo = true)
+          if (done) return@launch
+        }
+        milkAnalyzer.markNoChange()
+        saveCurrentChemistryTrial(label, noChange = true, countedByHand = false)
+      }
+      return
+    }
+    chemState = ClarityUi(cameraActive = true, micActive = false, crossFound = true)
+    val trialIdx = progress.redoIndex ?: progress.trials.size
+    val prompt = when (trialIdx) {
+      0 -> "AR beaker ready. Tap Pump plain air to bubble room air into the clear lime water."
+      1 -> "AR beaker ready. Blow gently toward the mic or tap Blow into AR straw."
+      else -> "AR beaker ready. Do 20 jumps, then blow toward the mic or tap Blow into AR straw."
+    }
+    val audio = audioLevels
+    if (audio != null && audio.hasPermission()) {
+      chemMicActive = true
+      publishClarity(prompt)
+      chemJob = viewModelScope.launch(dispatchers.default) {
+        audio.levels().collect { sample ->
+          chemDbLevel = sample.rmsDbfs
+          if (breathCounter.process(sample)) {
+            applyVirtualArBreath(label, countedByHand = chemCountedByHand, isDemo = false)
+          } else {
+            publishClarity()
+          }
+        }
+      }
+    } else {
+      chemCountedByHand = true
+      publishClarity("$prompt (Mic off — use the button.)")
+    }
+  }
+
+  /**
+   * Advances the virtual AR beaker by one breath/pump (so no physical chemicals or glasses are
+   * required). Plain air stays almost clear; breath at rest clouds steadily; breath after 20 jumps
+   * clouds faster. Returns true if the trial auto-completed.
+   */
+  private fun applyVirtualArBreath(label: String, countedByHand: Boolean, isDemo: Boolean): Boolean {
+    val trialIdx = progress.redoIndex ?: progress.trials.size
+    val dropPct = when (trialIdx) { 0 -> 0.5f; 1 -> 5.8f; else -> 9.5f }
+    val nextContrast = (milkAnalyzer.baselineContrast * ((milkAnalyzer.clarityPct - dropPct).coerceAtLeast(6f) / 100f))
+    // Feed enough virtual frames so the analyzer's smoothing & confirm frames update immediately.
+    var justMilky = false
+    repeat(3) {
+      val u = milkAnalyzer.addSample(MilkSample(nextContrast, 180f))
+      if (u.justTurnedMilky) justMilky = true
+    }
+    val bu = milkAnalyzer.recordBreath()
+    chemDbLevel = -24f
+    if (justMilky || bu.state == MilkState.MILKY) {
+      say("Stop! The virtual lime water turned milky after ${milkAnalyzer.breaths} breaths.")
+      saveCurrentChemistryTrial(label, noChange = false, countedByHand = countedByHand)
+      return true
+    }
+    if (bu.state == MilkState.NO_CHANGE) {
+      saveCurrentChemistryTrial(label, noChange = true, countedByHand = countedByHand)
+      return true
+    }
+    val tag = when {
+      isDemo -> "Demo"
+      countedByHand -> "AR touch"
+      else -> "Mic breath"
+    }
+    publishClarity("$tag ${milkAnalyzer.breaths} for $label — clarity ${milkAnalyzer.clarityPct.toInt()}%.")
+    return false
+  }
+
+  override fun stopChemistryTrial() {
+    chemJob?.cancel(); chemJob = null
+    chemDemoJob?.cancel(); chemDemoJob = null
+    chemMicActive = false
+    chemCameraActive = false
+    chemState = chemState.copy(micActive = false, cameraActive = false)
+    _state.value = _state.value.copy(clarity = chemState)
+  }
+
+  override fun updateCrossBox(x: Float, y: Float, size: Float) {
+    chemState = chemState.copy(
+      boxX = x.coerceIn(0.15f, 0.85f),
+      boxY = y.coerceIn(0.15f, 0.85f),
+      boxSize = size.coerceIn(0.15f, 0.55f),
+    )
+    _state.value = _state.value.copy(clarity = chemState)
+  }
+
+  override fun confirmCrossSeen() {
+    val sample = lastMilkSample ?: MilkSample(contrast = 0.75f, meanLuma = 160f)
+    val locked = milkAnalyzer.lockBaseline(sample)
+    if (locked) {
+      chemState = chemState.copy(crossFound = true)
+      say("Cross locked. Now blow gently through the straw.")
+      publishClarity("Cross locked at 100% clarity. Start blowing gently.")
+    } else {
+      val reason = if (milkAnalyzer.flags.any { it.name == "TOO_DARK" }) "It looks too dark. Add steady light." else "Could not find the black cross inside the box. Move the box or use the manual buttons."
+      publishClarity(reason)
+    }
+  }
+
+  override fun feedCrossContrast(contrast: Float, meanLuma: Float) {
+    if (chemDemoMode || !chemCameraActive) return
+    val s = spec ?: return
+    val label = JourneyEngine.state(s, progress, today()).nextTrialLabel ?: return
+    val sample = MilkSample(contrast = contrast, meanLuma = meanLuma)
+    lastMilkSample = sample
+    val u = milkAnalyzer.addSample(sample)
+    if (u.justTurnedMilky) {
+      say("Stop! The lime water turned milky after ${milkAnalyzer.breaths} breaths.")
+      saveCurrentChemistryTrial(label, noChange = false, countedByHand = chemCountedByHand)
+    } else {
+      publishClarity()
+    }
+  }
+
+  override fun addManualBreath() {
+    val s = spec ?: return
+    val label = JourneyEngine.state(s, progress, today()).nextTrialLabel ?: return
+    chemCountedByHand = true
+    if (milkAnalyzer.baselineContrast <= 0f) {
+      milkAnalyzer.lockBaseline(MilkSample(contrast = 0.8f, meanLuma = 180f))
+    }
+    applyVirtualArBreath(label, countedByHand = true, isDemo = false)
+  }
+
+  override fun markMilkyNow() {
+    val s = spec ?: return
+    val label = JourneyEngine.state(s, progress, today()).nextTrialLabel ?: return
+    chemCountedByHand = true
+    milkAnalyzer.markMilkyManual()
+    saveCurrentChemistryTrial(label, noChange = false, countedByHand = true)
+  }
+
+  override fun finishNoChangeTrial() {
+    val s = spec ?: return
+    val label = JourneyEngine.state(s, progress, today()).nextTrialLabel ?: return
+    milkAnalyzer.markNoChange()
+    saveCurrentChemistryTrial(label, noChange = true, countedByHand = chemCountedByHand)
+  }
+
+  override fun submitChemistryTrial(inputLabel: String, breaths: Int, curve: List<SeriesPoint>, noChange: Boolean, countedByHand: Boolean) =
+    update {
+      JourneyEngine.withChemistryTrial(
+        it,
+        progress,
+        Trial(
+          inputLabel = inputLabel,
+          breaths = breaths,
+          noChange = noChange,
+          countedByHand = countedByHand,
+          curve = curve.map { p -> SavedPoint(p.x, p.y) },
+        ),
+      )
+    }
+
+  private fun saveCurrentChemistryTrial(label: String, noChange: Boolean, countedByHand: Boolean) {
+    val breaths = milkAnalyzer.breaths
+    val pts = milkAnalyzer.curve.map { SeriesPoint(it.breaths, it.clarityPct) }
+    stopChemistryTrial()
+    submitChemistryTrial(label, breaths, pts, noChange, countedByHand)
+    val msg =
+      if (noChange) "Trial saved: $label stayed clear ($breaths breaths, control)."
+      else "Trial saved: $label turned milky after $breaths breaths" + (if (countedByHand) " (counted by hand)." else ".")
+    publishClarity(msg)
+  }
+
+  private fun publishClarity(message: String? = chemState.message) {
+    chemState = chemState.copy(
+      clarityPct = milkAnalyzer.clarityPct,
+      breaths = milkAnalyzer.breaths,
+      milkState = milkAnalyzer.state.name,
+      flags = milkAnalyzer.flags.map { it.name },
+      curve = milkAnalyzer.curve.map { SeriesPoint(it.breaths, it.clarityPct) },
+      countedByHand = chemCountedByHand,
+      micActive = chemMicActive,
+      cameraActive = chemCameraActive,
+      dbLevel = chemDbLevel,
+      message = message,
+    )
+    _state.value = _state.value.copy(clarity = chemState)
   }
 
   // ---- a live trial on the phone's sensors ----
@@ -318,6 +546,7 @@ internal constructor(
   override fun onCleared() {
     speaker.skip()
     stopTilt()
+    stopChemistryTrial()
     measurement?.stop()
     super.onCleared()
   }
@@ -332,7 +561,7 @@ internal constructor(
   }
 
   private fun publish() {
-    _state.value = JourneyEngine.state(spec ?: return, progress, today()).copy(run = run, tilt = _state.value.tilt, tutor = _state.value.tutor)
+    _state.value = JourneyEngine.state(spec ?: return, progress, today()).copy(run = run, tilt = _state.value.tilt, clarity = chemState, tutor = _state.value.tutor)
   }
 
   private companion object {

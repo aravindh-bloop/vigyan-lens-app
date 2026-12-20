@@ -23,7 +23,7 @@ object TeachingRules {
   val REQUIRED: Map<String, Map<String, Pair<Int, Int>>> =
     mapOf(
       "physics" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3), "journey" to (10 to 10), "setup_guide" to (3 to 6), "explore" to (5 to 7), "predictions" to (1 to 1), "record" to (1 to 1), "textbook" to (1 to 1), "why" to (1 to 1), "sensors" to (3 to 5)),
-      "chemistry" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3), "safety" to (2 to 6)),
+      "chemistry" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3), "safety" to (2 to 6), "journey" to (10 to 10), "setup_guide" to (3 to 6), "explore" to (5 to 7), "predictions" to (1 to 1), "record" to (1 to 1), "textbook" to (1 to 1), "why" to (1 to 1), "sensors" to (3 to 5)),
       "biology" to COMMON,
       "maths" to COMMON + mapOf("formulas" to (1 to 4), "worked_examples" to (2 to 3)),
     )
@@ -119,18 +119,25 @@ object TeachingRules {
   }
 
   private fun predictions(spec: JsonObject, out: MutableList<SchemaViolation>) {
-    val p = (spec["predictions"] as? JsonObject)?.get("period") as? JsonObject ?: return
+    val preds = spec["predictions"] as? JsonObject ?: return
+    val period = preds["period"] as? JsonObject
+    val value = preds["value"] as? JsonObject
+    if (period == null && value == null) {
+      out += SchemaViolation("$.predictions", "needs either a \"period\" or a \"value\" numeric guess")
+      return
+    }
+    val (path, p) = if (period != null) "$.predictions.period" to period else "$.predictions.value" to value!!
     val min = (p["min"] as? JsonPrimitive)?.doubleOrNull
     val max = (p["max"] as? JsonPrimitive)?.doubleOrNull
-    if (min != null && max != null && min >= max) out += SchemaViolation("$.predictions.period", "min must be below max")
+    if (min != null && max != null && min >= max) out += SchemaViolation(path, "min must be below max")
     val calc = p["expect"] as? JsonObject ?: return
     val expression = (calc["expression"] as? JsonPrimitive)?.contentOrNull ?: return
     val expect = (calc["expect"] as? JsonPrimitive)?.doubleOrNull ?: return
     val tol = ((calc["tolerancePct"] as? JsonPrimitive)?.doubleOrNull ?: 1.0) / 100.0
     val v = Arithmetic.eval(expression)
-    if (v == null) out += SchemaViolation("$.predictions.period.expect.expression", "cannot be evaluated: \"$expression\"")
-    else if (abs(v - expect) > abs(expect) * tol + 1e-12) out += SchemaViolation("$.predictions.period.expect", "\"$expression\" is ${"%.6g".format(v)} but the lesson says ${"%.6g".format(expect)}")
-    if (min != null && max != null && expect !in min..max) out += SchemaViolation("$.predictions.period", "the expected value ${"%.4g".format(expect)} is outside min..max")
+    if (v == null) out += SchemaViolation("$path.expect.expression", "cannot be evaluated: \"$expression\"")
+    else if (abs(v - expect) > abs(expect) * tol + 1e-12) out += SchemaViolation("$path.expect", "\"$expression\" is ${"%.6g".format(v)} but the lesson says ${"%.6g".format(expect)}")
+    if (min != null && max != null && expect !in min..max) out += SchemaViolation(path, "the expected value ${"%.4g".format(expect)} is outside min..max")
   }
 
   // ---- worked examples (the Worked examples section and each Explore tab's "go deeper") ----

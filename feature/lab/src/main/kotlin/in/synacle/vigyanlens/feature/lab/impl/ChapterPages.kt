@@ -57,6 +57,7 @@ import `in`.synacle.vigyanlens.core.designsystem.api.VlShadow
 import `in`.synacle.vigyanlens.core.designsystem.api.VlStroke
 import `in`.synacle.vigyanlens.core.designsystem.api.vlHardShadow
 import `in`.synacle.vigyanlens.domain.experiments.api.AiSource
+import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentKind
 import `in`.synacle.vigyanlens.domain.experiments.api.GraphPoint
 import `in`.synacle.vigyanlens.domain.experiments.api.GuessVerdict
 import `in`.synacle.vigyanlens.domain.experiments.api.JourneyController
@@ -65,16 +66,26 @@ import `in`.synacle.vigyanlens.domain.experiments.api.RunPhase
 import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import kotlin.math.PI
 import kotlin.math.sqrt
+import `in`.synacle.vigyanlens.platform.ar.api.HandsPort
 
 @Composable
-internal fun StagePage(kind: StageKind, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: (Float, Float, Float) -> Unit, debug: Boolean) {
+internal fun StagePage(
+  kind: StageKind,
+  s: JourneyUiState,
+  j: JourneyController,
+  onClose: () -> Unit,
+  onOpenAr: (Float, Float, Float) -> Unit,
+  onOpenLimeAr: (Float, Float, Boolean) -> Unit,
+  debug: Boolean,
+  hands: HandsPort? = null,
+) {
   val title = s.stages.firstOrNull { it.kind == kind }?.title ?: kind.name
   when (kind) {
     StageKind.LEARN -> LearnPage(title, s, j, onClose)
     StageKind.PREDICT -> PredictPage(title, s, j, onClose)
     StageKind.SETUP -> SetupPage(title, s, j, onClose)
-    StageKind.MEASURE -> MeasurePage(title, s, j, onClose, debug)
-    StageKind.GHOST -> GhostPage(title, s, j, onClose, onOpenAr)
+    StageKind.MEASURE -> if (s.kind == ExperimentKind.LIME_WATER) MilkMeasurePage(s, j, onClose, debug, hands) else MeasurePage(title, s, j, onClose, debug)
+    StageKind.GHOST -> GhostPage(title, s, j, onClose, onOpenAr, onOpenLimeAr)
     StageKind.DISCOVER -> DiscoverPage(title, s, j, onClose)
     StageKind.EXPLORE -> ExplorePage(title, s, j, onClose)
     StageKind.WHY -> WhyPage(title, s, j, onClose)
@@ -156,11 +167,28 @@ private fun FormulaSim(display: String) {
 
 @Composable
 private fun LearnPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit) {
+  val isLime = s.kind == ExperimentKind.LIME_WATER
   val cards = buildList {
-    s.textbook?.let { t -> add(LearnCard(t.title, firstSentences(t.paragraphs.firstOrNull().orEmpty(), 2), t.paragraphs.getOrNull(1)?.let { firstSentences(it, 2) }) { PendulumView(lengthM = 0.6f, amplitudeDeg = 15f) }) }
-    s.lesson?.concepts?.forEach { c -> add(LearnCard(c.title, c.simpleExplanation, c.analogy.takeIf { it.isNotBlank() }) { ConceptSim(c.id) }) }
-    s.lesson?.formulas?.firstOrNull()?.let { f -> add(LearnCard("The rule", f.whenItApplies, f.origin.takeIf { it.isNotBlank() }) { FormulaSim(f.display.ifBlank { f.expression }) }) }
-    s.textbook?.let { t -> add(LearnCard("Remember", t.keyIdea, null) { PendulumView(lengthM = 0.5f, amplitudeDeg = 10f, showEnergy = true) }) }
+    s.textbook?.let { t ->
+      add(LearnCard(t.title, firstSentences(t.paragraphs.firstOrNull().orEmpty(), 2), t.paragraphs.getOrNull(1)?.let { firstSentences(it, 2) }) {
+        if (isLime) LimeGlassView(milkiness = 0.65f, bubbling = true, showCross = true) else PendulumView(lengthM = 0.6f, amplitudeDeg = 15f)
+      })
+    }
+    s.lesson?.concepts?.forEach { c ->
+      add(LearnCard(c.title, c.simpleExplanation, c.analogy.takeIf { it.isNotBlank() }) {
+        if (isLime) LimeConceptSim(c.id) else ConceptSim(c.id)
+      })
+    }
+    s.lesson?.formulas?.firstOrNull()?.let { f ->
+      add(LearnCard(if (isLime) "The chemical equation" else "The rule", f.whenItApplies, f.origin.takeIf { it.isNotBlank() }) {
+        if (isLime) AtomBalanceCard() else FormulaSim(f.display.ifBlank { f.expression })
+      })
+    }
+    s.textbook?.let { t ->
+      add(LearnCard("Remember", t.keyIdea, null) {
+        if (isLime) LimeGlassView(milkiness = 0.85f, settled = 0.7f, showCross = false) else PendulumView(lengthM = 0.5f, amplitudeDeg = 10f, showEnergy = true)
+      })
+    }
   }
   val pager = rememberPagerState(pageCount = { cards.size })
   val current = cards.getOrNull(pager.currentPage)
@@ -214,8 +242,9 @@ private fun LearnMore(s: JourneyUiState) {
 
 @Composable
 private fun PredictPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit) {
+  val isLime = s.kind == ExperimentKind.LIME_WATER
   val d = s.prediction.direction
-  var guess by remember { mutableFloatStateOf(s.prediction.periodGuessS?.toFloat() ?: 1.0f) }
+  var guess by remember(s.kind) { mutableFloatStateOf(s.prediction.periodGuessS?.toFloat() ?: if (isLime) 10f else 1.0f) }
   val ready = d?.selected != null && s.prediction.periodGuessS != null
   LaunchedEffect(Unit) { d?.let { j.speak(it.question) } }
   DisposableEffect(Unit) { onDispose { j.stopSpeaking() } }
@@ -224,9 +253,13 @@ private fun PredictPage(title: String, s: JourneyUiState, j: JourneyController, 
       Card {
         VlPill("QUESTION 1", containerColor = VlColors.Sun)
         Text(d.question, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
-        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-          Column(Modifier.weight(1f)) { PendulumView(lengthM = 0.2f, amplitudeDeg = 14f, height = 170.dp); Text("Short string", color = VlColors.Muted, style = MaterialTheme.typography.labelMedium) }
-          Column(Modifier.weight(1f)) { PendulumView(lengthM = 0.8f, amplitudeDeg = 14f, height = 170.dp); Text("Long string", color = VlColors.Muted, style = MaterialTheme.typography.labelMedium) }
+        if (isLime) {
+          LimeGlassView(milkiness = 0.2f, bubbling = true, height = 150.dp, showCross = true)
+        } else {
+          Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.weight(1f)) { PendulumView(lengthM = 0.2f, amplitudeDeg = 14f, height = 170.dp); Text("Short string", color = VlColors.Muted, style = MaterialTheme.typography.labelMedium) }
+            Column(Modifier.weight(1f)) { PendulumView(lengthM = 0.8f, amplitudeDeg = 14f, height = 170.dp); Text("Long string", color = VlColors.Muted, style = MaterialTheme.typography.labelMedium) }
+          }
         }
         Listen(j, d.question)
       }
@@ -237,17 +270,32 @@ private fun PredictPage(title: String, s: JourneyUiState, j: JourneyController, 
       val locked = s.prediction.periodGuessS != null
       Card {
         VlPill("QUESTION 2", containerColor = VlColors.Sun)
-        Text("How long does one full swing of a 30 cm pendulum take? Slide until the pendulum looks right.", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
-        PendulumView(lengthM = 0.3f, amplitudeDeg = 14f, periodS = guess, ghostPeriodS = if (locked) periodOf(0.3f) else null, height = 200.dp)
-        Text("Your guess: ${fmt(guess.toDouble())} s per swing", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Coral)
-        Slider(guess, { if (!locked) guess = it }, valueRange = 0.2f..3.0f, enabled = !locked)
-        if (!locked) VlPrimaryButton("Lock in my guess", { j.guessPeriod(guess.toDouble()) }, Modifier.fillMaxWidth())
-      }
-      s.prediction.periodVerdict?.let { v ->
-        VlBanner(
-          "${when (v) { GuessVerdict.CLOSE -> "Close!"; GuessVerdict.TOO_HIGH -> "A bit slow."; GuessVerdict.TOO_LOW -> "A bit fast." }} The formula gives ${s.prediction.expectedS} s (the blue ghost). ${s.prediction.periodExplain.orEmpty()}",
-          color = if (v == GuessVerdict.CLOSE) VlColors.Grass else VlColors.Sky, icon = if (v == GuessVerdict.CLOSE) "✓" else "i",
+        Text(
+          if (isLime) s.predictQuestion.ifBlank { "How many breaths at rest will it take to turn the lime water milky?" }
+          else "How long does one full swing of a 30 cm pendulum take? Slide until the pendulum looks right.",
+          style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold),
+          color = VlColors.Ink,
         )
+        if (isLime) {
+          LimeGlassView(milkiness = ((guess - s.predictMin) / (s.predictMax - s.predictMin)).coerceIn(0f, 1f), height = 160.dp, showCross = true)
+          Text("Your guess: ${fmt(guess.toDouble(), 0)} ${s.predictUnit}", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Coral)
+          Slider(guess, { if (!locked) guess = it }, valueRange = s.predictMin..s.predictMax, enabled = !locked)
+        } else {
+          PendulumView(lengthM = 0.3f, amplitudeDeg = 14f, periodS = guess, ghostPeriodS = if (locked) periodOf(0.3f) else null, height = 200.dp)
+          Text("Your guess: ${fmt(guess.toDouble())} s per swing", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Coral)
+          Slider(guess, { if (!locked) guess = it }, valueRange = 0.2f..3.0f, enabled = !locked)
+        }
+        if (!locked) VlPrimaryButton("Lock in my guess", { j.guessPeriod(if (isLime) kotlin.math.round(guess).toDouble() else guess.toDouble()) }, Modifier.fillMaxWidth())
+      }
+      if (isLime && locked) {
+        VlBanner(s.prediction.periodExplain.orEmpty(), color = VlColors.Sky, icon = "i")
+      } else {
+        s.prediction.periodVerdict?.let { v ->
+          VlBanner(
+            "${when (v) { GuessVerdict.CLOSE -> "Close!"; GuessVerdict.TOO_HIGH -> "A bit slow."; GuessVerdict.TOO_LOW -> "A bit fast." }} The formula gives ${s.prediction.expectedS} s (the blue ghost). ${s.prediction.periodExplain.orEmpty()}",
+            color = if (v == GuessVerdict.CLOSE) VlColors.Grass else VlColors.Sky, icon = if (v == GuessVerdict.CLOSE) "✓" else "i",
+          )
+        }
       }
     }
   }
@@ -257,15 +305,36 @@ private fun PredictPage(title: String, s: JourneyUiState, j: JourneyController, 
 
 @Composable
 private fun SetupPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit) {
+  val isLime = s.kind == ExperimentKind.LIME_WATER
   var guide by remember { mutableStateOf(false) }
   if (guide) { ArGuide(s, j, onClose = { guide = false }, onDone = { j.completeStage(StageKind.SETUP); guide = false; onClose() }); return }
   StageScaffold(title, onClose, bottom = { DoneBar("Start the camera guide", true) { guide = true } }) {
-    Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
-      H("A guide over your camera")
-      P("Point your camera at a room. The guide draws the pouch, the string, the tape, the rod and the angle on top of what you see, and tells you each step out loud.")
-      P("It uses your phone's tilt sensor to show the swing angle, live.", VlColors.Muted)
+    if (isLime) {
+      Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
+        H("A virtual lab over your camera")
+        P("Point your camera at a desk or open space. The guide places a virtual beaker, conical flask, clear lime water, straw, and cross card on top of what you see, and reads each step out loud.")
+        P("No real chemicals or glassware are needed — everything runs safely in AR.", VlColors.Muted)
+      }
+      Card(color = VlColors.Coral.copy(alpha = 0.14f)) {
+        H("Safety & privacy")
+        P("•  This lab runs safely in AR; never prepare real lime water without an adult.")
+        P("•  No audio and no video are saved or sent; the mic only counts loudness bursts (~10×/s).")
+      }
+    } else {
+      Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
+        H("A guide over your camera")
+        P("Point your camera at a room. The guide draws the pouch, the string, the tape, the rod and the angle on top of what you see, and tells you each step out loud.")
+        P("It uses your phone's tilt sensor to show the swing angle, live.", VlColors.Muted)
+      }
     }
-    s.setupGuide.forEachIndexed { i, st -> Card { Text("${i + 1}. ${st.title}", fontWeight = FontWeight.ExtraBold, color = VlColors.Ink); if (st.commonMistake.isNotBlank()) P("Avoid: ${st.commonMistake}", VlColors.Coral) } }
+    s.setupGuide.forEachIndexed { i, st ->
+      Card {
+        Text("${i + 1}. ${st.title}", fontWeight = FontWeight.ExtraBold, color = VlColors.Ink)
+        if (st.picture.isNotBlank()) SetupPicture(st.picture)
+        P(st.text)
+        if (st.commonMistake.isNotBlank()) P("Avoid: ${st.commonMistake}", VlColors.Coral)
+      }
+    }
     if (s.sensors.isNotEmpty()) {
       H("Your phone's sensors in this experiment")
       s.sensors.forEach { c -> Card(color = VlColors.Cream) { Text(c.title, fontWeight = FontWeight.ExtraBold, color = VlColors.SkyDeep); P(c.howWeUseIt, VlColors.Muted) } }
@@ -409,7 +478,55 @@ private fun AngleGraph(values: List<Float>, heightDp: Int) {
 // ---------- 5. See your prediction ----------
 
 @Composable
-private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit, onOpenAr: (Float, Float, Float) -> Unit) {
+private fun GhostPage(
+  title: String,
+  s: JourneyUiState,
+  j: JourneyController,
+  onClose: () -> Unit,
+  onOpenAr: (Float, Float, Float) -> Unit,
+  onOpenLimeAr: (Float, Float, Boolean) -> Unit,
+) {
+  if (s.kind == ExperimentKind.LIME_WATER) {
+    val restTrial = s.trials.getOrNull(1) ?: s.trials.firstOrNull { !it.noChange }
+    val measuredBreaths = (restTrial?.outputValue ?: 0.0).toFloat()
+    val guessBreaths = s.prediction.periodGuessS?.toFloat()
+    val noChange = restTrial?.noChange == true
+    StageScaffold(title, onClose, bottom = { DoneBar("Done: discover the law", true) { j.completeStage(StageKind.GHOST); onClose() } }) {
+      Card {
+        H("Your guess against your measured pace")
+        if (restTrial != null && guessBreaths != null && measuredBreaths > 0f) {
+          DualTubeGhostView(measuredBreaths, guessBreaths)
+          Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) {
+            Stat("Measured (copper)", "${measuredBreaths.toInt()} breaths")
+            Stat("Your guess (blue)", "${guessBreaths.toInt()} breaths")
+          }
+          val gap = kotlin.math.abs(guessBreaths - measuredBreaths) / measuredBreaths
+          VlBanner(
+            when {
+              gap <= 0.25f -> "Close! Both tubes turned milky almost together."
+              guessBreaths > measuredBreaths -> "Your guess clouded late — your real breath worked faster."
+              else -> "Your guess clouded early — your real breath took a few more breaths."
+            },
+            color = if (gap <= 0.25f) VlColors.Grass else VlColors.Sky,
+            icon = if (gap <= 0.25f) "✓" else "i",
+          )
+        } else {
+          P("Finish the three gas trials and lock in a guess to compare the two glass tubes here.")
+        }
+      }
+      Card(color = VlColors.Sky.copy(alpha = 0.2f)) {
+        H("Two glass tubes in AR")
+        P("See both tubes over your camera. Copper clouds at your measured pace, blue at your guessed pace. Pinch the jug and tilt your hand to pour, move your pinched hand in a circle to stir, or blow into the mic.")
+        VlPrimaryButton(
+          "See it in AR",
+          { onOpenLimeAr(if (measuredBreaths > 0f) measuredBreaths else 10f, guessBreaths ?: 10f, noChange) },
+          Modifier.fillMaxWidth(),
+          containerColor = VlColors.SkyDeep,
+        )
+      }
+    }
+    return
+  }
   val measured = s.trials.firstOrNull()
   val guess = s.prediction.periodGuessS?.toFloat()
   StageScaffold(title, onClose, bottom = { DoneBar("Done: discover the law", true) { j.completeStage(StageKind.GHOST); onClose() } }) {
@@ -432,8 +549,43 @@ private fun GhostPage(title: String, s: JourneyUiState, j: JourneyController, on
 
 // ---------- 6. Discover the law ----------
 
+private val CurveColors = listOf(Color(0xFF1E88E5) to android.graphics.Color.rgb(30, 136, 229), Color(0xFFFF7A2F) to android.graphics.Color.rgb(255, 122, 47), Color(0xFF3F9A00) to android.graphics.Color.rgb(63, 154, 0))
+
+private fun limeMultiGraph(s: JourneyUiState): MultiSeriesGraphSpec =
+  MultiSeriesGraphSpec(
+    title = "Clarity against breaths (3 gases)",
+    xLabel = "Breaths",
+    yLabel = "Clarity (%)",
+    series = s.curves.mapIndexed { i, c ->
+      val pair = CurveColors[i % CurveColors.size]
+      SeriesSpec(c.label, pair.first, pair.second, c.points.map { it.x to it.y })
+    },
+    xDecimals = 0,
+    yDecimals = 0,
+    yMaxFixed = 100f,
+  )
+
 @Composable
 private fun DiscoverPage(title: String, s: JourneyUiState, j: JourneyController, onClose: () -> Unit) {
+  if (s.kind == ExperimentKind.LIME_WATER) {
+    StageScaffold(title, onClose, bottom = { DoneBar("Back to the chapter", true, onClose) }) {
+      if (s.curves.isEmpty()) { Card { P("Measure all three gases first, then your three clarity curves appear here.") }; return@StageScaffold }
+      Card {
+        H("Clarity curves for the three gases")
+        MultiSeriesAxisGraph(limeMultiGraph(s), heightDp = 310)
+        P("Each curve shows how quickly the cross faded as breaths were added. A steeper drop means more carbon dioxide in that gas.", VlColors.Muted)
+      }
+      Card(color = VlColors.Grass.copy(alpha = 0.2f)) {
+        H("Breaths to milky")
+        s.trials.forEach { t ->
+          val note = if (t.countedByHand) " (counted by hand)" else ""
+          P("${t.inputLabel}: ${t.outputLabel}$note")
+        }
+      }
+      AtomBalanceCard()
+    }
+    return
+  }
   var sqrtMode by remember { mutableStateOf(false) }
   var shown by remember { mutableIntStateOf(0) }
   val fit = s.fit
@@ -554,7 +706,7 @@ private fun ExplorePage(title: String, s: JourneyUiState, j: JourneyController, 
     val t = s.explore.getOrNull(tab) ?: return@StageScaffold
     Card {
       H(t.title)
-      ExploreSim(t.id)
+      if (s.kind == ExperimentKind.LIME_WATER) LimeConceptSim(t.id) else ExploreSim(t.id)
       Text(firstSentences(t.idea, 2), style = MaterialTheme.typography.titleMedium, color = VlColors.Ink)
       Listen(j, "${t.title}. ${t.idea}")
       if (t.more.isNotBlank()) VlSecondaryButton(if (more) "Show less" else "Tell me more", { more = !more }, Modifier.fillMaxWidth())
@@ -608,7 +760,7 @@ private fun WhyPage(title: String, s: JourneyUiState, j: JourneyController, onCl
     Card(color = VlColors.Cream) { H("Remember"); w.remember.forEach { P("•  $it") } }
     Card {
       H("Ask your tutor anything about this experiment")
-      OutlinedTextField(question, { question = it }, label = { Text("For example: why does mass not matter?") }, modifier = Modifier.fillMaxWidth())
+      OutlinedTextField(question, { question = it }, label = { Text(if (s.kind == ExperimentKind.LIME_WATER) "For example: isn't the milk just bubbles?" else "For example: why does mass not matter?") }, modifier = Modifier.fillMaxWidth())
       VlPrimaryButton("Ask", { j.askTutor(question) }, Modifier.fillMaxWidth(), enabled = question.isNotBlank() && !s.tutor.streaming)
     }
     s.tutor.question?.let { q ->
@@ -662,15 +814,17 @@ private fun graphsFor(s: JourneyUiState): List<GraphSpec> {
 
 @Composable
 private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
+  val isLime = s.kind == ExperimentKind.LIME_WATER
   val r = s.record
   val context = LocalContext.current
-  val graphs = remember(s.fit) { graphsFor(s) }
+  val graphs = remember(s.fit) { if (isLime) emptyList() else graphsFor(s) }
+  val multiGraphs = remember(s.curves) { if (isLime && s.curves.isNotEmpty()) listOf(limeMultiGraph(s)) else emptyList() }
   var status by remember { mutableStateOf<String?>(null) }
   StageScaffold(title, onClose, bottom = {
     if (r != null) Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
       VlPrimaryButton("Save as PDF and share", {
         runCatching {
-          val file = RecordPdf.write(context, r, graphs)
+          val file = RecordPdf.write(context, r, graphs, multiGraphs, chemistryTable = isLime)
           val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
           val send = Intent(Intent.ACTION_SEND).setType("application/pdf").putExtra(Intent.EXTRA_STREAM, uri).apply { clipData = android.content.ClipData.newRawUri("Lab record", uri) }.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
           context.startActivity(Intent.createChooser(send, "Share your lab record").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
@@ -704,21 +858,36 @@ private fun RecordPage(title: String, s: JourneyUiState, onClose: () -> Unit) {
       Sec(++n, "PROCEDURE") { r.procedure.forEachIndexed { i, st -> P("${i + 1}. $st") } }
       if (r.observations.isNotEmpty()) {
         Sec(++n, "OBSERVATIONS") {
-          val cols = listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
-          Column(Modifier.fillMaxWidth().border(1.5.dp, VlColors.Ink)) {
-            val ws = listOf(0.7f, 1f, 1.1f, 1f, 2.1f, 1.3f)
-            Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEachIndexed { i, c -> Cell(c, true, ws[i]) } }
-            r.observations.forEach { o -> Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink)); Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEachIndexed { i, c -> Cell(c, false, ws[i]) } } }
+          if (isLime) {
+            val cols = listOf("No.", "Gas", "Breaths", "Note")
+            val ws = listOf(0.6f, 2.2f, 1.2f, 1.2f)
+            Column(Modifier.fillMaxWidth().border(1.5.dp, VlColors.Ink)) {
+              Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEachIndexed { i, c -> Cell(c, true, ws[i]) } }
+              r.observations.forEach { o ->
+                Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink))
+                Row(Modifier.fillMaxWidth()) {
+                  listOf("${o.no}", o.inputLabel, o.outputLabel, if (o.countedByHand) "by hand" else "camera+mic").forEachIndexed { i, c -> Cell(c, false, ws[i]) }
+                }
+              }
+            }
+          } else {
+            val cols = listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
+            Column(Modifier.fillMaxWidth().border(1.5.dp, VlColors.Ink)) {
+              val ws = listOf(0.7f, 1f, 1.1f, 1f, 2.1f, 1.3f)
+              Row(Modifier.fillMaxWidth().background(VlColors.Cream)) { cols.forEachIndexed { i, c -> Cell(c, true, ws[i]) } }
+              r.observations.forEach { o -> Box(Modifier.fillMaxWidth().height(1.dp).background(VlColors.Ink)); Row(Modifier.fillMaxWidth()) { listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEachIndexed { i, c -> Cell(c, false, ws[i]) } } }
+            }
           }
           r.predictionLine?.let { P(it, VlColors.Muted) }
         }
         graphs.forEach { g -> Sec(++n, "GRAPH: ${g.title.uppercase()}") { AxisGraph(g, heightDp = 290); P("Each point is one of your trials. The blue line is the best straight line through the origin.", VlColors.Muted) } }
-        Sec(++n, "CALCULATION") { Column(Modifier.fillMaxWidth().background(VlColors.Cream).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { r.calculation.forEach { P(it) } } }
+        multiGraphs.forEach { g -> Sec(++n, "GRAPH: ${g.title.uppercase()}") { MultiSeriesAxisGraph(g, heightDp = 310); P("Each curve shows clarity (%) against breaths for one gas.", VlColors.Muted) } }
+        Sec(++n, if (isLime) "EQUATION CHECK" else "CALCULATION") { Column(Modifier.fillMaxWidth().background(VlColors.Cream).padding(10.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) { r.calculation.forEach { P(it) } } }
         r.result?.let { res ->
           Sec(++n, "RESULT") {
-            val good = s.fit?.trusted == true
+            val good = isLime || s.fit?.trusted == true
             Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(8.dp)).background(if (good) VlColors.Grass.copy(alpha = 0.18f) else VlColors.Coral.copy(alpha = 0.18f)).border(2.dp, if (good) VlColors.GrassDeep else VlColors.Coral, RoundedCornerShape(8.dp)).padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-              s.fit?.let { f -> Text("g = ${f.g} m/s²", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink); Text("accepted value 9.8 m/s²  ·  difference ${f.errorPercent}%  ·  r² = ${f.rSquared}", color = VlColors.Muted, style = MaterialTheme.typography.bodyMedium) }
+              if (!isLime) s.fit?.let { f -> Text("g = ${f.g} m/s²", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink); Text("accepted value 9.8 m/s²  ·  difference ${f.errorPercent}%  ·  r² = ${f.rSquared}", color = VlColors.Muted, style = MaterialTheme.typography.bodyMedium) }
               P(res)
             }
           }

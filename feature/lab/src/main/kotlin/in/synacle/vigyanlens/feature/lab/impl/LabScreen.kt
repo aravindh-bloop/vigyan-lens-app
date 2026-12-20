@@ -32,9 +32,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -176,7 +178,14 @@ private fun ReadyView(
   live: StateFlow<LiveUi>,
   lab: LabController,
 ) {
+  var sessionRevision by rememberSaveable(state.experimentId) { mutableStateOf(0) }
+  key(state.experimentId, sessionRevision) {
   Column(Modifier.fillMaxSize()) {
+    ResetLabSessionButton(
+      experimentId = state.experimentId,
+      modifier = Modifier.align(Alignment.End).padding(horizontal = VlSpacing.screen),
+      onReset = { lab.skipSpeech(); lab.restart(); sessionRevision++ },
+    )
     LabHeader(state = state, lab = lab)
 
     Column(
@@ -222,6 +231,7 @@ private fun ReadyView(
     if (!state.finished) {
       BottomBar(state = state, lab = lab)
     }
+  }
   }
 }
 

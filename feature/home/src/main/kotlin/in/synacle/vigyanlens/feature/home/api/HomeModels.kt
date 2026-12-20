@@ -49,6 +49,7 @@ enum class HomeSubject(
     yawDeg = 72f,
     bookCount = 10,
     chapters = listOf(
+      HomeChapter("Lime Water: catching CO₂", "LIME WATER", ready = true, progress = 0f, experimentId = "chem-limewater"),
       HomeChapter("Acids & Bases", "ACIDS"),
       HomeChapter("Atoms & Molecules", "ATOMS"),
       HomeChapter("Chemical Reactions", "REACTIONS"),

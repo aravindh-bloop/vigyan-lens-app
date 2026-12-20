@@ -3,8 +3,18 @@ package `in`.synacle.vigyanlens.ai.vision.api
 import kotlin.math.*
 
 enum class GesturePhase { OPEN, PINCH_START, PINCH_HOLD, PINCH_RELEASE, CANCELLED }
-data class GestureSample(val timestampMs: Long, val phase: GesturePhase, val x: Float = 0f,
-  val y: Float = 0f, val roll: Float = 0f, val tilt: Float = 0f)
+data class GestureSample(
+  val timestampMs: Long,
+  val phase: GesturePhase,
+  val x: Float = 0f,
+  val y: Float = 0f,
+  val roll: Float = 0f,
+  val tilt: Float = 0f,
+  /** True when the pinched hand is tracing a circle (accumulated angle past threshold). */
+  val isStirring: Boolean = false,
+  /** Accumulated signed stir angle in radians since the pinch started. */
+  val stirAngleRad: Float = 0f,
+)
 
 /** Timestamp-based, hand-size-normalized recognition. No MediaPipe implementation types. */
 class GestureRecognizer {
@@ -18,8 +28,14 @@ class GestureRecognizer {
   private var smoothTilt = 0f
   private var px = 0f
   private var py = 0f
+  private var stirCx = 0f
+  private var stirCy = 0f
+  private var prevStirAngle = 0f
+  private var hasPrevStir = false
+  private var stirAccumRad = 0f
   fun reset(): GestureSample {
     last = -1; identity = null; pinched = false; armed = false; candidate = -1
+    hasPrevStir = false; stirAccumRad = 0f
     return GestureSample(0, GesturePhase.CANCELLED)
   }
   fun process(state: HandTrackingState): GestureSample? {
@@ -47,6 +63,9 @@ class GestureRecognizer {
     smoothTilt=if(changed) tilt else smoothTilt+angleAlpha*(tilt-smoothTilt)
     if (changed) return GestureSample(last,GesturePhase.CANCELLED,x,y,roll,tilt)
     if (!armed && ratio > .5f) armed=true
+    // A closed hand reacquired after loss is not an open/release gesture.
+    // Wait for visible open fingers before reporting OPEN or allowing a new pinch.
+    if (!armed) return GestureSample(last,GesturePhase.CANCELLED,x,y,smoothRoll,smoothTilt)
     var phase = if(pinched) GesturePhase.PINCH_HOLD else GesturePhase.OPEN
     val threshold = if(pinched) ratio > .6f else armed && ratio < .4f
     if (threshold) {
@@ -54,8 +73,37 @@ class GestureRecognizer {
       if(last-candidate>=70) {
         pinched=!pinched; candidate=-1
         phase=if(pinched) GesturePhase.PINCH_START else GesturePhase.PINCH_RELEASE
+        if (pinched) {
+          stirCx = x; stirCy = y; hasPrevStir = false; stirAccumRad = 0f
+        } else {
+          hasPrevStir = false; stirAccumRad = 0f
+        }
       }
     } else candidate=-1
-    return GestureSample(last,phase,x,y,smoothRoll,smoothTilt)
+    // Circular stir detection while pinched: track signed angle around a running centroid.
+    if (pinched) {
+      stirCx += (x - stirCx) * 0.12f
+      stirCy += (y - stirCy) * 0.12f
+      val dx = x - stirCx
+      val dy = y - stirCy
+      val rCircle = hypot(dx, dy)
+      if (rCircle > 0.02f) {
+        val ang = atan2(dy, dx)
+        if (hasPrevStir) {
+          var delta = ang - prevStirAngle
+          while (delta > PI.toFloat()) delta -= (2.0 * PI).toFloat()
+          while (delta < -PI.toFloat()) delta += (2.0 * PI).toFloat()
+          stirAccumRad += delta
+        }
+        prevStirAngle = ang
+        hasPrevStir = true
+      }
+    }
+    val stirring = pinched && abs(stirAccumRad) >= STIR_TRIGGER_RAD
+    return GestureSample(last, phase, x, y, smoothRoll, smoothTilt, isStirring = stirring, stirAngleRad = stirAccumRad)
+  }
+
+  private companion object {
+    const val STIR_TRIGGER_RAD = 2.0f
   }
 }

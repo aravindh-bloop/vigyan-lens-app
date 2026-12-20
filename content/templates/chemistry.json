@@ -1,18 +1,16 @@
 {
   "template": "chemistry",
   "journey": [
-    "Hook",
-    "Concept",
+    "Learn",
     "Predict",
-    "Virtual setup",
-    "Reaction (observe)",
-    "Particle view",
-    "Equation and balancing",
-    "Properties and uses",
-    "Safety",
-    "Practice",
+    "Set up, with AR",
+    "Measure",
+    "See your prediction",
+    "Discover the law",
+    "Explore",
+    "Why?",
     "Quiz",
-    "Record"
+    "Lab record"
   ],
   "sections": {
     "concepts": {
@@ -68,6 +66,54 @@
       "min": 2,
       "max": 6,
       "guidance": "What could go wrong and how to stay safe, as short imperative sentences."
+    },
+    "journey": {
+      "required": true,
+      "min": 10,
+      "max": 10,
+      "guidance": "The 10 stages in order: learn, predict, setup, measure, ghost, discover, explore, why, quiz, record."
+    },
+    "setup_guide": {
+      "required": true,
+      "min": 3,
+      "max": 6,
+      "guidance": "Step-by-step setup cards with optional picture keys."
+    },
+    "explore": {
+      "required": true,
+      "min": 5,
+      "max": 7,
+      "guidance": "Interactive exploration tabs (settling, stirring, excess CO2, egg shell, limestone, extra CO2 source)."
+    },
+    "predictions": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "Direction question (3-4 choices) plus numeric guess (value or period)."
+    },
+    "record": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "School-style practical record text: aim, apparatus, theory, procedure, precautions, sources of error."
+    },
+    "textbook": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "Short textbook page for the Learn stage."
+    },
+    "why": {
+      "required": true,
+      "min": 1,
+      "max": 1,
+      "guidance": "Pre-written Why? explanation variants picked in code from the student's results."
+    },
+    "sensors": {
+      "required": true,
+      "min": 3,
+      "max": 5,
+      "guidance": "Cards explaining what each phone input measures and privacy notes."
     }
   },
   "review": {

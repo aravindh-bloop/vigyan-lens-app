@@ -21,6 +21,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -41,6 +42,7 @@ import `in`.synacle.vigyanlens.core.designsystem.api.VlProgressBar
 import `in`.synacle.vigyanlens.core.designsystem.api.VlShadow
 import `in`.synacle.vigyanlens.core.designsystem.api.VlStroke
 import `in`.synacle.vigyanlens.core.designsystem.api.vlHardShadow
+import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentKind
 import `in`.synacle.vigyanlens.domain.experiments.api.JourneyController
 import `in`.synacle.vigyanlens.domain.experiments.api.JourneyUiState
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
@@ -48,6 +50,7 @@ import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import `in`.synacle.vigyanlens.domain.experiments.api.StageStatus
 import `in`.synacle.vigyanlens.domain.experiments.api.StageUi
 import `in`.synacle.vigyanlens.domain.experiments.journey.JourneyViewModel
+import `in`.synacle.vigyanlens.platform.ar.api.HandsPort
 
 /**
  * The chapter: a hub of 10 stages (Learn, Predict, Set up, Measure, See your prediction, Discover the law, Explore, Why?, Quiz,
@@ -61,23 +64,53 @@ fun ChapterRoute(
   onOpenAr: (lengthM: Float, measuredS: Float, guessS: Float) -> Unit,
   modifier: Modifier = Modifier,
   debug: Boolean = false,
+  onOpenLimeAr: (measuredBreaths: Float, guessBreaths: Float, noChange: Boolean) -> Unit = { _, _, _ -> },
   journey: JourneyController = hiltViewModel<JourneyViewModel>(),
+  hands: HandsPort? = null,
 ) {
   LaunchedEffect(experimentId) { journey.open(experimentId) }
   val state by journey.state.collectAsStateWithLifecycle()
-  ChapterScreen(state, journey, onBack, onOpenAr, debug, modifier)
+  ChapterScreen(state, journey, onBack, onOpenAr, debug, modifier, onOpenLimeAr, hands)
 }
 
 @Composable
-fun ChapterScreen(state: JourneyUiState, journey: JourneyController, onBack: () -> Unit, onOpenAr: (lengthM: Float, measuredS: Float, guessS: Float) -> Unit, debug: Boolean, modifier: Modifier = Modifier) {
-  var page by rememberSaveable { mutableStateOf<StageKind?>(null) }
+fun ChapterScreen(
+  state: JourneyUiState,
+  journey: JourneyController,
+  onBack: () -> Unit,
+  onOpenAr: (lengthM: Float, measuredS: Float, guessS: Float) -> Unit,
+  debug: Boolean,
+  modifier: Modifier = Modifier,
+  onOpenLimeAr: (measuredBreaths: Float, guessBreaths: Float, noChange: Boolean) -> Unit = { _, _, _ -> },
+  hands: HandsPort? = null,
+) {
+  var page by rememberSaveable(state.experimentId) { mutableStateOf<StageKind?>(null) }
+  var sessionRevision by rememberSaveable(state.experimentId) { mutableStateOf(0) }
   BackHandler(enabled = page != null) { page = null }
   Box(modifier.fillMaxSize().background(VlColors.Cream).safeDrawingPadding()) {
-    when {
+    Column(Modifier.fillMaxSize()) {
+      if (state.status == LabStatus.READY) {
+        ResetLabSessionButton(
+          experimentId = state.experimentId,
+          modifier = Modifier.align(Alignment.End).padding(horizontal = 16.dp),
+          onReset = {
+            page = null
+            resetJourneySession(journey)
+            sessionRevision++
+          },
+        )
+      }
+      // Dispose remembered apparatus, quiz selection and scroll state from the old session.
+      key(state.experimentId, sessionRevision) {
+        Box(Modifier.weight(1f).fillMaxWidth()) {
+          when {
       state.status == LabStatus.ERROR -> ErrorPage(state.error?.message ?: "Something went wrong.", onBack)
       state.status == LabStatus.LOADING -> Text("Loading...", Modifier.padding(24.dp), style = MaterialTheme.typography.titleMedium, color = VlColors.Muted)
       page == null -> Hub(state, onBack, open = { k -> journey.openStage(k); page = k }, onContinue = { state.current?.let { k -> journey.openStage(k); page = k } })
-      else -> StagePage(page!!, state, journey, onClose = { page = null }, onOpenAr = onOpenAr, debug = debug)
+      else -> StagePage(page!!, state, journey, onClose = { page = null }, onOpenAr = onOpenAr, onOpenLimeAr = onOpenLimeAr, debug = debug, hands = hands)
+          }
+        }
+      }
     }
   }
 }
@@ -97,7 +130,7 @@ private fun Hub(state: JourneyUiState, onBack: () -> Unit, open: (StageKind) -> 
       item {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
           BackTile(onBack)
-          Text("Physics", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
+          Text(if (state.kind == ExperimentKind.LIME_WATER) "Chemistry" else "Physics", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.ExtraBold), color = VlColors.Ink)
         }
       }
       item {

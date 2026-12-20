@@ -1,5 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
+    <string name="lab_reset_session">Reset lab session</string>
+    <string name="lab_reset_title">Reset this experiment?</string>
+    <string name="lab_reset_message">This stops the current trial and clears this experiment’s saved trials, predictions, quiz answers and lesson progress. You will return to the beginning. Other experiments and files you already exported will not be changed.</string>
+    <string name="lab_reset_confirm">Reset session</string>
+    <string name="lab_reset_cancel">Keep session</string>
     <string name="lab_next">Next</string>
     <string name="lab_finish">Finish</string>
     <string name="lab_back">Back</string>

@@ -1,198 +1,570 @@
 {
   "id": "chem-limewater",
-  "version": 1,
+  "version": 2,
   "subject": "chemistry",
   "classLevel": [
-    6,
-    7
+    7,
+    8
   ],
-  "title": "Lime Water Lab: Catching Carbon Dioxide",
-  "summary": "A virtual lab: blow into lime water and watch it turn milky, which shows carbon dioxide.",
+  "title": "Lime Water: catching carbon dioxide",
+  "summary": "Run the lime water test completely in AR: place a virtual beaker and flask on your camera, blow into the straw, and watch it turn milky.",
   "conceptTags": [
     "carbon dioxide",
     "lime water",
-    "chemical reaction",
-    "gas test",
-    "limestone"
+    "precipitate",
+    "chemical change",
+    "calcium carbonate",
+    "gas test"
   ],
-  "arScene": "kit-particles",
+  "measurement": "LimeWaterMeasurement",
+  "arScene": "LimeWaterScene",
   "inputs": [
+    "camera",
+    "mic",
     "touch"
   ],
   "offlineReady": true,
+  "chapter": "Chemical changes",
+  "minutes": 15,
+  "trial_inputs": {
+    "label": "Gas",
+    "unit": "breaths",
+    "values": [
+      "Plain air (hand pump)",
+      "Normal breath at rest",
+      "Breath after 20 jumps"
+    ]
+  },
   "results": [
     {
       "key": "breathsCount",
-      "label": "Breaths blown into the water",
-      "unit": "",
+      "label": "Breaths counted",
+      "unit": "breaths",
       "decimals": 0
     },
     {
       "key": "milkyAfter",
-      "label": "Breaths before it turned milky",
-      "unit": "",
+      "label": "Breaths until milky",
+      "unit": "breaths",
+      "decimals": 0
+    },
+    {
+      "key": "clarityPct",
+      "label": "Clarity",
+      "unit": "%",
       "decimals": 0
     }
   ],
+  "sceneKeys": [
+    {
+      "key": "clarityPct",
+      "type": "float",
+      "description": "How clearly the black cross shows through the glass, 0 to 100%."
+    },
+    {
+      "key": "breaths",
+      "type": "int",
+      "description": "Breaths counted so far in the current trial."
+    },
+    {
+      "key": "trial",
+      "type": "int",
+      "description": "Trial number: 1 plain air, 2 breath at rest, 3 breath after jumps."
+    },
+    {
+      "key": "milkState",
+      "type": "string",
+      "description": "One of READY, BLOWING, MILKY, or NO_CHANGE."
+    },
+    {
+      "key": "flag",
+      "type": "string",
+      "description": "Empty when clear, else TOO_DARK, CROSS_LOST, HAND_IN_WAY, or NO_CHANGE."
+    }
+  ],
+  "params": {
+    "clarityMilkyThresholdPct": 50,
+    "maxBreaths": 40,
+    "breathMinDurationMs": 400,
+    "breathMaxDurationMs": 2500
+  },
   "phases": [
     {
       "kind": "hook",
-      "tutor": "Have you ever wondered what gas we breathe out? Today we will use lime water to find out."
+      "tutor": "Your breath looks completely invisible. Can clear lime water catch the carbon dioxide hiding inside it?",
+      "arState": {
+        "bench": "intro"
+      }
     },
     {
       "kind": "predict",
-      "tutor": "What will happen to the clear lime water when we blow air into it?",
+      "tutor": "Which gas will turn clear lime water milky fastest?",
       "choices": [
-        "It will turn bright blue.",
-        "It will turn milky white.",
-        "It will start to bubble and disappear."
+        "Plain air from a hand pump or fan",
+        "Normal breath at rest",
+        "Breath after 20 jumps"
       ],
-      "predictionId": "milky_prediction"
+      "predictionId": "fastest_gas",
+      "arState": {
+        "bench": "predict"
+      }
     },
     {
       "kind": "setup",
-      "tutor": "Prepare your virtual test tube. Do not touch real chemicals as they can irritate skin.",
+      "tutor": "Open the camera guide to place your virtual beaker, flask, lime water, straw, and cross card right on your room.",
       "steps": [
-        "Open the virtual lab.",
-        "Place the straw into the clear lime water.",
-        "Get ready to blow air."
-      ]
+        "Place the virtual beaker and conical flask on your camera view.",
+        "Pour clear lime water from the flask into the beaker up to the mark.",
+        "Lower the virtual straw into the beaker and pick the gas source.",
+        "Snap the white cross card behind the beaker so clarity starts at 100%."
+      ],
+      "arState": {
+        "bench": "setup"
+      }
     },
     {
       "kind": "measure",
-      "tutor": "Tap the screen to blow breaths into the tube. Count how many breaths it takes to turn milky.",
-      "sensor": "touch"
+      "tutor": "Blow gently toward the mic or tap the AR straw button. Watch bubbles rise, calcium carbonate form, and the virtual cross fade.",
+      "sensor": "camera",
+      "arState": {
+        "bench": "measuring"
+      }
     },
     {
       "kind": "visualize",
-      "tutor": "Look closely at the particles. Tiny white solid specks of calcium carbonate are forming."
+      "tutor": "Tiny white specks of solid calcium carbonate form in the liquid. That cloud of specks is a precipitate.",
+      "arState": {
+        "bench": "ghost"
+      }
     },
     {
       "kind": "analyze",
-      "tutor": "The lime water turned milky after {milkyAfter} breaths. This proves your breath contains carbon dioxide."
+      "tutor": "The glass reached {clarityPct}% clarity after {milkyAfter} breaths. Compare your three gases on the graph.",
+      "personalize": true,
+      "explanations": {
+        "default": "Carbon dioxide reacts with calcium hydroxide in lime water to form insoluble calcium carbonate. A new white solid appears, so this is a chemical change."
+      },
+      "arState": {
+        "bench": "result"
+      }
     },
     {
       "kind": "compare",
-      "tutor": "Compare your result of {milkyAfter} breaths with others. The reaction is calcium hydroxide plus carbon dioxide equals calcium carbonate plus water."
+      "tutor": "Look at your guess alongside the three gases you tested.",
+      "personalize": true,
+      "explanations": {
+        "correct": "Well done. Breath after exercise carries more carbon dioxide than breath at rest, so it turns lime water milky sooner.",
+        "incorrect": "Good try. Plain air has very little carbon dioxide, while breath after exercise carries the most and turns lime water milky fastest.",
+        "default": "Compare how each gas changed clarity. More carbon dioxide makes calcium carbonate faster."
+      },
+      "arState": {
+        "bench": "compare"
+      }
     },
     {
       "kind": "apply",
-      "tutor": "This test is used by scientists to detect carbon dioxide gas. Follow these steps to finish.",
+      "tutor": "Try a fair test with the same glass, the same volume of lime water, and the same straw.",
       "steps": [
-        "Record your final breath count.",
-        "Clear the virtual tube.",
-        "Close the lab."
-      ]
+        "Wash the glass and refill with fresh clear lime water.",
+        "Leave one milky glass standing still and watch the white solid settle.",
+        "Check that the phone stays dry and away from splashes."
+      ],
+      "sensor": "touch",
+      "explanations": {
+        "default": "When a gas turns clear lime water milky, it shows that carbon dioxide is present."
+      },
+      "arState": {
+        "bench": "apply"
+      }
     },
     {
       "kind": "quiz_record",
-      "tutor": "Great job. Now answer these questions to test your knowledge."
+      "tutor": "Great lab work. Answer four quick questions and save your lab record.",
+      "arState": {
+        "bench": "record"
+      }
     }
   ],
-  "quiz": [
+  "journey": [
     {
-      "q": "What gas turns lime water milky?",
-      "options": [
-        "Oxygen",
-        "Carbon dioxide",
-        "Nitrogen"
-      ],
-      "answer": 1,
-      "explain": "Carbon dioxide reacts with lime water to form solid calcium carbonate."
+      "kind": "learn",
+      "title": "Learn from the textbook",
+      "subtitle": "The test, the precipitate, and the balanced equation"
     },
     {
-      "q": "What forms the white solid in the water?",
-      "options": [
-        "Calcium carbonate",
-        "Calcium hydroxide",
-        "Water vapor"
-      ],
-      "answer": 0,
-      "explain": "The white solid is calcium carbonate, which makes the liquid look milky."
+      "kind": "predict",
+      "title": "Predict",
+      "subtitle": "Which gas turns it milky fastest? Guess the breaths"
     },
     {
-      "q": "Is it safe to taste lime water?",
-      "options": [
-        "Yes, it is healthy.",
-        "Yes, if it is clear.",
-        "No, it is a mild irritant."
+      "kind": "setup",
+      "title": "Set up, with AR",
+      "subtitle": "Step by step: beaker, flask, lime water, straw, cross card"
+    },
+    {
+      "kind": "measure",
+      "title": "Measure",
+      "subtitle": "Your virtual beaker is on the camera: blow or pump to test"
+    },
+    {
+      "kind": "ghost",
+      "title": "See your prediction",
+      "subtitle": "Two glass tubes in AR: measured vs your guess"
+    },
+    {
+      "kind": "discover",
+      "title": "Discover the law",
+      "subtitle": "3 gases · clarity curves · balanced atom count"
+    },
+    {
+      "kind": "explore",
+      "title": "Explore the ideas",
+      "subtitle": "Settling, stirring, extra CO₂, egg shells, chalk"
+    },
+    {
+      "kind": "why",
+      "title": "Why?",
+      "subtitle": "Your tutor explains, using your own three trials"
+    },
+    {
+      "kind": "quiz",
+      "title": "Quiz",
+      "subtitle": "Four questions"
+    },
+    {
+      "kind": "record",
+      "title": "Lab record",
+      "subtitle": "Observations, 3-gas curves, equation, PDF share"
+    }
+  ],
+  "predictions": {
+    "direction": {
+      "question": "Which gas will turn the clear lime water milky fastest?",
+      "choices": [
+        "Plain air from a hand pump or fan",
+        "Normal breath at rest",
+        "Breath after 20 jumps"
       ],
       "answer": 2,
-      "explain": "Lime water is a chemical that can irritate your skin and mouth."
+      "explain": "After exercise, your body works harder and releases more carbon dioxide in each breath. More carbon dioxide forms the white solid faster."
+    },
+    "value": {
+      "question": "How many normal breaths at rest do you guess it will take to turn the lime water milky?",
+      "unit": "breaths",
+      "min": 1,
+      "max": 40,
+      "step": 1,
+      "tolerancePct": 25,
+      "explain": "There is no single formula for breath counts because glass size, volume, and breath strength all matter. Your own Trial 2 measurement is what we compare against."
+    }
+  },
+  "setup_guide": [
+    {
+      "id": "beaker",
+      "title": "Place the AR beaker and flask",
+      "text": "Point your camera at a flat desk or open space. The virtual glass beaker and conical flask sit right on your screen, so no real glassware is needed.",
+      "tip": "Hold the phone steady at eye level.",
+      "why_it_matters": "A clear virtual bench lets you watch colour changes and white precipitate specks safely from anywhere.",
+      "common_mistake": "Moving the phone rapidly while watching the virtual bench.",
+      "picture": "glass_limewater"
     },
     {
-      "q": "What does the milky color show?",
-      "options": [
-        "The water is boiling.",
-        "A chemical reaction occurred.",
-        "The water is now pure."
-      ],
-      "answer": 1,
-      "explain": "The change in color shows that a chemical reaction has taken place."
+      "id": "lime_water",
+      "title": "Pour clear lime water in AR",
+      "text": "The conical flask holds clear calcium hydroxide solution. It pours into the beaker up to the measured target line so every trial starts with the same volume.",
+      "tip": "All three trials use the exact same beaker and fill level.",
+      "why_it_matters": "Keeping the volume the same makes the comparison between gases a fair test.",
+      "common_mistake": "Comparing trials with different amounts of lime water.",
+      "picture": "glass_limewater"
+    },
+    {
+      "id": "straw",
+      "title": "Lower the virtual straw",
+      "text": "A clean virtual delivery straw lowers straight into the lime water. Gas bubbles rise right from the tip through the clear liquid.",
+      "tip": "In real life, always blow gently out and never suck lime water.",
+      "why_it_matters": "Bubbling the gas underneath the liquid lets CO₂ react smoothly with calcium hydroxide.",
+      "common_mistake": "Forgetting to dip the straw below the liquid surface.",
+      "picture": "straw_blow"
+    },
+    {
+      "id": "gas_source",
+      "title": "Choose the three gas trials",
+      "text": "You will test three gases in order: plain air from a hand pump (control), normal breath at rest, and breath after 20 jumps.",
+      "tip": "Only the gas changes between trials.",
+      "why_it_matters": "The plain air control proves bubbles alone do not turn lime water milky.",
+      "common_mistake": "Skipping the plain air control trial.",
+      "picture": "phone_stand"
+    },
+    {
+      "id": "cross_card",
+      "title": "Snap the AR cross card behind",
+      "text": "A white card with a thick black cross sits right behind the virtual beaker. Clarity starts at 100% and drops as white calcium carbonate specks form.",
+      "tip": "Watch the clarity ring shrink as the cross fades.",
+      "why_it_matters": "The disappearing cross gives a clear visual way to measure milkiness.",
+      "common_mistake": "Guessing milky too early before the cross clearly fades.",
+      "picture": "cross_card"
+    },
+    {
+      "id": "ready_ar",
+      "title": "Ready to run the AR lab",
+      "text": "Your AR beaker, flask, lime water, straw, and cross card are set up. On the next screen, blow toward the mic or tap the button to run each trial.",
+      "tip": "No audio or video is saved or sent anywhere.",
+      "why_it_matters": "The mic only reads loudness ~10 times a second to count your breaths.",
+      "common_mistake": "Trying to handle real calcium hydroxide powder without an adult.",
+      "picture": "align_box"
+    }
+  ],
+  "explore": [
+    {
+      "id": "settling",
+      "title": "Settling of the white solid",
+      "idea": "Leave a milky glass standing still for a while. The tiny white specks of calcium carbonate slowly sink and form a white layer at the bottom.",
+      "fact": "Calcium carbonate is the same white substance found in chalk and limestone.",
+      "try_it": "Do not shake your milky glass after Trial 2. Look at the bottom again after ten minutes.",
+      "go_deeper": {
+        "problem": "Why does the white solid settle instead of staying mixed forever?",
+        "steps": [
+          "Calcium carbonate does not dissolve well in water.",
+          "Each speck is heavier than the water around it.",
+          "Gravity slowly pulls the specks down to the bottom of the glass."
+        ],
+        "answer": "It is an insoluble solid that is denser than water.",
+        "qualitative": true
+      },
+      "more": "Because the solid forms inside a liquid and does not dissolve, chemists call it a precipitate. Filtering the milky liquid through filter paper leaves the white powder on the paper and clear water below.",
+      "quick_check": {
+        "question": "What happens to the white specks when a milky glass sits still?",
+        "options": [
+          "They evaporate into the air",
+          "They sink to the bottom",
+          "They turn back into oxygen"
+        ],
+        "answer": 1,
+        "explain": "Calcium carbonate is an insoluble solid, so gravity pulls it down to settle at the bottom."
+      }
+    },
+    {
+      "id": "stirring",
+      "title": "Stirring and resuspending",
+      "idea": "If you gently stir a settled glass, the white layer lifts back up and the liquid turns cloudy again. Stirring moves the specks, but it does not undo the reaction.",
+      "fact": "You cannot turn chalk back into clear lime water just by stirring with a spoon.",
+      "try_it": "Try stirring in the AR tubes by pinching and moving your finger in a circle inside the tube.",
+      "go_deeper": {
+        "problem": "Does stirring a settled glass cause a new chemical reaction?",
+        "steps": [
+          "Before stirring, the white powder is already calcium carbonate.",
+          "Stirring only pushes those same solid specks back into the water.",
+          "No new substance is made during stirring."
+        ],
+        "answer": "No. It is only a physical movement of the existing solid.",
+        "qualitative": true
+      },
+      "more": "This shows the difference between a physical change and a chemical change. Making the precipitate from CO₂ is chemical. Lifting the settled specks with a stirrer is physical.",
+      "quick_check": {
+        "question": "What does stirring do to settled calcium carbonate?",
+        "options": [
+          "Makes it float through the water again",
+          "Turns it into lime juice",
+          "Creates a brand new gas"
+        ],
+        "answer": 0,
+        "explain": "Stirring spreads the same white specks back through the water without making a new chemical."
+      }
+    },
+    {
+      "id": "clearing",
+      "title": "Keep blowing: milk clears",
+      "idea": "If you keep blowing extra carbon dioxide for a long time, the milky water slowly turns clear again. Extra CO₂ turns calcium carbonate into calcium hydrogencarbonate, which dissolves.",
+      "fact": "Check this reaction against your class textbook before adding it to your exam notes.",
+      "try_it": "In the simulation below, watch what happens when excess CO₂ keeps bubbling into milky water.",
+      "go_deeper": {
+        "problem": "Why does excess carbon dioxide make the milky water clear again?",
+        "steps": [
+          "First, CO₂ turns calcium hydroxide into insoluble calcium carbonate (white specks).",
+          "With much more CO₂ and water, the solid reacts again.",
+          "It forms calcium hydrogencarbonate, which dissolves cleanly in water."
+        ],
+        "answer": "The insoluble solid converts into a soluble substance.",
+        "qualitative": true
+      },
+      "more": "This second reaction also shapes natural caves! Rainwater absorbs CO₂ from the air and soil, slowly dissolving underground limestone rock to carve out large caverns over thousands of years.",
+      "quick_check": {
+        "question": "Why does long blowing clear the milkiness?",
+        "options": [
+          "A soluble substance forms",
+          "The glass melts slightly",
+          "The water turns to ice"
+        ],
+        "answer": 0,
+        "explain": "Extra carbon dioxide changes the white solid into soluble calcium hydrogencarbonate."
+      }
+    },
+    {
+      "id": "eggshell",
+      "title": "Egg shells and acid",
+      "idea": "Egg shells contain calcium carbonate, the same solid that makes lime water milky. Vinegar reacts with egg shells and gives off carbon dioxide bubbles.",
+      "fact": "Marine shells and coral skeletons are also made mostly of calcium carbonate.",
+      "try_it": "Ask an adult if you can put a small piece of clean egg shell in a little vinegar and watch the bubbles.",
+      "go_deeper": {
+        "problem": "How could you test the gas bubbling off an egg shell in vinegar?",
+        "steps": [
+          "Collect the gas in a tube with adult help.",
+          "Pass the gas into fresh clear lime water.",
+          "Watch whether the lime water turns milky."
+        ],
+        "answer": "Bubble it into lime water; turning milky confirms carbon dioxide.",
+        "qualitative": true
+      },
+      "more": "This forms a neat loop in chemistry: CO₂ + lime water makes calcium carbonate, and adding acid to calcium carbonate releases CO₂ again.",
+      "quick_check": {
+        "question": "What common substance is in both egg shells and our white precipitate?",
+        "options": [
+          "Table salt",
+          "Calcium carbonate",
+          "Sugar"
+        ],
+        "answer": 1,
+        "explain": "Both egg shells and the milky precipitate contain calcium carbonate."
+      }
+    },
+    {
+      "id": "limestone",
+      "title": "Chalk, limestone, whitewash",
+      "idea": "When builders paint a wall with slaked lime (whitewash), it looks wet and dull at first. Over a few days, it reacts with CO₂ in the air to form shiny white calcium carbonate.",
+      "fact": "Limestone caves grow stalactites and stalagmites from calcium carbonate deposited drop by drop.",
+      "try_it": "Look around your school or town for white chalk, marble floors, or whitewashed walls.",
+      "go_deeper": {
+        "problem": "Why does whitewash get brighter a couple of days after painting?",
+        "steps": [
+          "Whitewash contains calcium hydroxide.",
+          "Air slowly supplies carbon dioxide to the damp wall.",
+          "They react to make a thin layer of white calcium carbonate."
+        ],
+        "answer": "It reacts with CO₂ in the air to form white calcium carbonate.",
+        "qualitative": true
+      },
+      "more": "The same equation you used in a glass works on whole buildings and mountain ranges. The only difference is the scale and time.",
+      "quick_check": {
+        "question": "Which gas in the air hardens fresh whitewash?",
+        "options": [
+          "Carbon dioxide",
+          "Nitrogen",
+          "Helium"
+        ],
+        "answer": 0,
+        "explain": "Carbon dioxide in the air reacts with calcium hydroxide to form calcium carbonate."
+      }
+    },
+    {
+      "id": "baking_soda_vinegar",
+      "title": "Extra CO₂: soda and vinegar",
+      "idea": "Mixing baking soda and vinegar makes pure carbon dioxide gas rapidly. We keep this out of the 3 timed trials to keep your bench simple and safe.",
+      "fact": "With adult setup, this gas turns lime water milky much faster than breath alone.",
+      "try_it": "Watch how quickly pure CO₂ clouds the virtual tube in the AR page using the Explore gas toggle.",
+      "go_deeper": {
+        "problem": "Why is baking soda and vinegar kept separate from the breath trials?",
+        "steps": [
+          "In a fair test, students compare gases directly using the same straw setup.",
+          "Adding a chemical generator needs adult handling and a closed tube.",
+          "Keeping the 3 timed trials simple makes the comparison safer and clearer."
+        ],
+        "answer": "It keeps the main experiment simple, fair, and safe for students.",
+        "qualitative": true
+      },
+      "more": "Remember: never cap a bottle tightly when baking soda and vinegar are fizzing, because gas pressure builds up quickly.",
+      "quick_check": {
+        "question": "Why should you never seal a fizzing baking soda and vinegar bottle?",
+        "options": [
+          "It stops bubbles from changing color",
+          "Gas pressure can build up dangerously",
+          "The vinegar would freeze"
+        ],
+        "answer": 1,
+        "explain": "Rapidly produced CO₂ gas raises pressure inside a sealed container."
+      }
     }
   ],
   "concepts": [
     {
-      "id": "carbon_dioxide_test",
-      "title": "Testing for Carbon Dioxide",
-      "simple_explanation": "Lime water is a clear liquid. It turns milky when carbon dioxide passes through it.",
-      "analogy": "Like adding a drop of ink to clear water to see it change.",
-      "diagram_hint": "A clear liquid in a tube turning cloudy white after gas bubbles through.",
+      "id": "co2_test",
+      "title": "Testing for carbon dioxide",
+      "simple_explanation": "Lime water is a clear solution of calcium hydroxide in water. Carbon dioxide is an invisible gas, and lime water is the classic test for it. When CO₂ bubbles through lime water, it turns milky white.",
+      "analogy": "Like a secret detector liquid that reveals an invisible gas by turning white.",
+      "diagram_hint": "Clear lime water before CO₂ enters, and milky white water after.",
       "key_terms": [
-        "Lime water",
-        "Carbon dioxide"
+        "lime water",
+        "carbon dioxide",
+        "calcium hydroxide"
       ]
     },
     {
-      "id": "chemical_reaction",
-      "title": "The Chemical Change",
-      "simple_explanation": "Carbon dioxide reacts with lime water. This creates tiny white solid specks.",
-      "analogy": "Like mixing flour into water to make it look thick and cloudy.",
-      "diagram_hint": "Tiny particles floating in the liquid to show the new solid forming.",
+      "id": "reaction_precipitate",
+      "title": "The reaction and precipitate",
+      "simple_explanation": "Carbon dioxide reacts with calcium hydroxide to make water and a new white solid. This insoluble white solid is calcium carbonate. Chemists call a solid formed inside a liquid a precipitate.",
+      "analogy": "Like tiny chalk specks floating through clear water so light cannot pass straight through.",
+      "diagram_hint": "Bubbles rising in liquid as tiny white dots appear and scatter light.",
       "key_terms": [
-        "Chemical reaction",
-        "Calcium carbonate"
+        "calcium carbonate",
+        "precipitate",
+        "dissolve"
       ]
     },
     {
-      "id": "breath_composition",
-      "title": "Gas in Our Breath",
-      "simple_explanation": "Our bodies use oxygen to make energy. We breathe out carbon dioxide as waste.",
-      "analogy": "Like a car engine releasing exhaust gas after burning fuel.",
-      "diagram_hint": "An arrow showing air leaving a person's mouth and entering the tube.",
+      "id": "chemical_change",
+      "title": "Chemical vs physical change",
+      "simple_explanation": "This is a chemical change because new substances form. You cannot un-mix the specks back into clear lime water by stirring. A physical change only changes shape or position.",
+      "analogy": "Baking dough into bread is chemical; cutting bread into slices is physical.",
+      "diagram_hint": "Reactants arrow pointing to new products on the right.",
       "key_terms": [
-        "Respiration",
-        "Waste gas"
+        "reaction",
+        "solid",
+        "gas"
       ]
     },
     {
-      "id": "chemical_equation",
-      "title": "Writing the Reaction",
-      "simple_explanation": "Calcium hydroxide plus carbon dioxide makes calcium carbonate and water. This shows the change.",
-      "analogy": "Like a recipe where ingredients combine to make a new dish.",
-      "diagram_hint": "A simple equation showing reactants on the left and products on the right.",
+      "id": "breath_gas",
+      "title": "Gas in our breath",
+      "simple_explanation": "Your body burns food using oxygen to release energy. This process makes carbon dioxide as a waste gas. When you exercise, your body works faster and you breathe out more carbon dioxide.",
+      "analogy": "Like a bicycle lamp shining brighter when you pedal faster.",
+      "diagram_hint": "Three bars showing low CO₂ in plain air, more at rest, most after jumps.",
       "key_terms": [
-        "Calcium hydroxide",
-        "Reactants",
-        "Products"
+        "carbon dioxide",
+        "gas"
+      ]
+    },
+    {
+      "id": "settling",
+      "title": "Why the milk settles",
+      "simple_explanation": "Leave a milky glass sitting still on the table. The white calcium carbonate specks are heavier than water, so they sink slowly. Soon you see a white chalky layer at the bottom.",
+      "analogy": "Like fine sand settling to the bottom of a still jar of muddy water.",
+      "diagram_hint": "Cloudy glass changing into clear water on top and a white layer below.",
+      "key_terms": [
+        "settle",
+        "filter",
+        "calcium carbonate"
+      ]
+    },
+    {
+      "id": "fair_test",
+      "title": "Making it a fair test",
+      "simple_explanation": "In a fair test, you change only one thing at a time. Here you change only the gas entering the glass. You keep the same glass, the same amount of lime water, and the same straw.",
+      "analogy": "Like racing three runners on the exact same track length.",
+      "diagram_hint": "Three identical glasses side by side with different gas labels.",
+      "key_terms": [
+        "fair test"
       ]
     }
   ],
   "formulas": [
     {
-      "name": "Carbon Dioxide Test Reaction",
+      "name": "Lime water test equation",
       "expression": "Ca(OH)2 + CO2 = CaCO3 + H2O",
       "display": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O",
       "kind": "chemical",
       "symbols": [
         {
-          "symbol": "Ca",
-          "meaning": "Calcium",
-          "unit": ""
-        },
-        {
-          "symbol": "OH",
-          "meaning": "Hydroxide group",
+          "symbol": "Ca(OH)2",
+          "meaning": "Calcium hydroxide (clear lime water)",
           "unit": ""
         },
         {
@@ -202,7 +574,7 @@
         },
         {
           "symbol": "CaCO3",
-          "meaning": "Calcium carbonate solid",
+          "meaning": "Calcium carbonate (white precipitate)",
           "unit": ""
         },
         {
@@ -211,243 +583,371 @@
           "unit": ""
         }
       ],
-      "derivation_or_origin": "We mix calcium hydroxide liquid with carbon dioxide gas. They react to form a white solid called calcium carbonate. This solid makes the water look milky. It is a standard test for this gas.",
-      "when_it_applies": "Use this when testing if a gas is carbon dioxide. Blow the gas into clear lime water. Watch for the liquid to turn milky white.",
-      "limits": "This test only works for carbon dioxide. Other gases do not make lime water turn milky. The water must be clear at the start."
+      "derivation_or_origin": "Scientists use this reaction to test any unknown gas for carbon dioxide. Clear calcium hydroxide traps CO₂ and locks it into a solid white carbonate.",
+      "when_it_applies": "Whenever carbon dioxide bubbles through clear lime water at room temperature.",
+      "limits": "Do not confuse this with plain water. Excess CO₂ blown for a long time can dissolve the solid again."
+    },
+    {
+      "name": "Breaths to milky",
+      "expression": "B = N",
+      "display": "B = breaths until clarity drops below threshold",
+      "symbols": [
+        {
+          "symbol": "B",
+          "meaning": "Measurement result for one gas trial",
+          "unit": "breaths"
+        },
+        {
+          "symbol": "N",
+          "meaning": "Number of breaths counted before the cross faded",
+          "unit": "breaths"
+        }
+      ],
+      "derivation_or_origin": "Instead of guessing how much CO₂ is in a breath, we count how many breaths it takes to cloud the same volume of lime water.",
+      "when_it_applies": "When the glass, volume of lime water, straw, and cross threshold stay the same across all three trials.",
+      "limits": "Different glass sizes or stronger breaths change the count, so keep all other variables steady."
     }
   ],
   "worked_examples": [
     {
-      "problem": "If 5 breaths turn the water milky, how many total breaths are 12?",
+      "problem": "Check that oxygen (O) atoms balance in Ca(OH)2 + CO2 → CaCO3 + H2O.",
       "steps": [
-        "Identify the total breaths blown as 12.",
-        "The water turned milky after 5 breaths."
+        "On the left, Ca(OH)2 has 2 oxygen atoms (because of the 2 outside the brackets).",
+        "On the left, CO2 has 2 oxygen atoms.",
+        "Total O on the left: 2 + 2 = 4.",
+        "On the right, CaCO3 has 3 oxygen atoms and H2O has 1 oxygen atom.",
+        "Total O on the right: 3 + 1 = 4. Both sides match!"
       ],
-      "answer": "The water turned milky after 5 breaths out of 12 total.",
-      "unit": "breaths",
+      "answer": "Left = 4 oxygen atoms, Right = 4 oxygen atoms (balanced).",
+      "unit": "atoms",
       "calc": {
-        "expression": "5+0",
-        "expect": 5,
+        "expression": "2+2",
+        "expect": 4,
         "tolerancePct": 0
       }
     },
     {
-      "problem": "Calculate the total number of breaths if 3 breaths turn it milky.",
+      "problem": "Count the total number of atoms on the left side: Ca(OH)2 + CO2.",
       "steps": [
-        "Start with the count of 3 breaths.",
-        "Add 0 to show the total count."
+        "In Ca(OH)2: 1 Ca + 2 O + 2 H = 5 atoms.",
+        "In CO2: 1 C + 2 O = 3 atoms.",
+        "Add them together: 1 + 2 + 2 + 1 + 2 = 8."
       ],
-      "answer": "The total count of breaths is 3.",
-      "unit": "breaths",
+      "answer": "8 atoms on the left side.",
+      "unit": "atoms",
       "calc": {
-        "expression": "3+0",
-        "expect": 3,
+        "expression": "1+2+2+1+2",
+        "expect": 8,
+        "tolerancePct": 0
+      }
+    },
+    {
+      "problem": "Count the total number of atoms on the right side: CaCO3 + H2O.",
+      "steps": [
+        "In CaCO3: 1 Ca + 1 C + 3 O = 5 atoms.",
+        "In H2O: 2 H + 1 O = 3 atoms.",
+        "Add them together: 1 + 1 + 3 + 2 + 1 = 8. Same as the left side!"
+      ],
+      "answer": "8 atoms on the right side.",
+      "unit": "atoms",
+      "calc": {
+        "expression": "1+1+3+2+1",
+        "expect": 8,
         "tolerancePct": 0
       }
     }
   ],
   "misconceptions": [
     {
-      "wrong_idea": "Lime water is just water with lime juice in it.",
-      "why_students_think_it": "The name sounds like it contains citrus fruit.",
-      "why_wrong": "It is actually a solution of calcium hydroxide.",
-      "quick_test": "Check the label on the bottle for calcium hydroxide."
+      "wrong_idea": "Lime water is water with lime juice squeezed into it.",
+      "why_students_think_it": "Both share the everyday word lime.",
+      "why_wrong": "Chemistry lime water is a clear solution of calcium hydroxide, not fruit juice.",
+      "quick_test": "Ask an adult to show the label or explain how slaked lime dissolves in water."
     },
     {
-      "wrong_idea": "The water turns milky because of the air bubbles.",
-      "why_students_think_it": "Bubbles appear when we blow into the liquid.",
-      "why_wrong": "Bubbles are just gas; the milkiness is a new solid forming.",
-      "quick_test": "Blow air through a straw into plain water; it stays clear."
+      "wrong_idea": "The water turns milky because of air bubbles.",
+      "why_students_think_it": "Bubbles rush through the liquid when you blow.",
+      "why_wrong": "Bubbles are just gas and vanish quickly. The lasting milkiness is a new white solid called calcium carbonate.",
+      "quick_test": "Blow through a straw into plain drinking water; the bubbles vanish and it stays clear."
     },
     {
-      "wrong_idea": "Carbon dioxide makes the water turn into milk.",
-      "why_students_think_it": "The white color looks like dairy milk.",
-      "why_wrong": "It is a solid powder called calcium carbonate, not milk.",
-      "quick_test": "Let the liquid sit; the white powder will sink to the bottom."
+      "wrong_idea": "Carbon dioxide turns water into real milk.",
+      "why_students_think_it": "The cloudy white colour looks like dairy milk.",
+      "why_wrong": "No milk is made. Tiny solid specks of chalk-like calcium carbonate float in the water.",
+      "quick_test": "Let the glass sit still; the white solid settles at the bottom, leaving clear water above."
+    },
+    {
+      "wrong_idea": "The milkiness is just dirt blown from the straw.",
+      "why_students_think_it": "A dusty straw could cloud clear water.",
+      "why_wrong": "A clean straw still turns lime water milky, while the same straw leaves plain water clear.",
+      "quick_test": "Use a brand new clean straw in plain water first, then in lime water."
+    },
+    {
+      "wrong_idea": "Stirring lime water by itself turns it milky.",
+      "why_students_think_it": "Mixing things in water often makes them look cloudy.",
+      "why_wrong": "Stirring plain lime water adds almost no CO₂, so it stays clear until carbon dioxide reacts with it.",
+      "quick_test": "Stir a glass of clear lime water gently with a clean spoon without blowing."
     }
   ],
   "real_life": [
     {
-      "where": "Fire extinguishers",
-      "how_it_connects": "They use carbon dioxide to put out fires by removing oxygen."
+      "where": "Limestone caves",
+      "how_it_connects": "Calcium carbonate builds cave formations called stalactites and stalagmites drop by drop."
     },
     {
-      "where": "Fizzy soda drinks",
-      "how_it_connects": "Carbon dioxide gas is dissolved in the liquid to make bubbles."
+      "where": "Blackboard chalk",
+      "how_it_connects": "Chalk is made mostly of calcium carbonate, the exact same white solid made in your glass."
     },
     {
-      "where": "Baking bread",
-      "how_it_connects": "Yeast produces carbon dioxide gas to make the dough rise."
+      "where": "Whitewashing walls",
+      "how_it_connects": "Slaked lime paint reacts with CO₂ in the air to form a bright white layer of calcium carbonate."
     },
     {
-      "where": "Building construction",
-      "how_it_connects": "Limestone is used to make cement and mortar for strong walls."
+      "where": "Egg shells and sea shells",
+      "how_it_connects": "Hard shells contain calcium carbonate that releases CO₂ when tested with acid."
+    },
+    {
+      "where": "Gas detection in labs",
+      "how_it_connects": "The lime water test is a quick way to check if an unknown gas is carbon dioxide."
     }
   ],
   "practice": [
     {
       "difficulty": "easy",
-      "question": "What gas makes lime water turn milky?",
-      "hint": "It is the gas we breathe out.",
+      "question": "Which gas turns clear lime water milky?",
+      "hint": "It is the waste gas we breathe out.",
       "answer": "Carbon dioxide.",
-      "explanation": "Carbon dioxide reacts with lime water to form solid particles."
+      "explanation": "Carbon dioxide reacts with lime water to make white calcium carbonate specks."
     },
     {
       "difficulty": "easy",
-      "question": "What color is the liquid after the reaction?",
-      "hint": "Think of the color of milk.",
-      "answer": "Milky white.",
-      "explanation": "The liquid turns milky due to the formation of calcium carbonate."
-    },
-    {
-      "difficulty": "easy",
-      "question": "What is the starting liquid called in this test?",
-      "hint": "It sounds like a fruit but is a chemical.",
-      "answer": "Lime water.",
-      "explanation": "Lime water is a clear solution of calcium hydroxide."
-    },
-    {
-      "difficulty": "medium",
-      "question": "What white solid forms during this reaction?",
-      "hint": "It is a type of carbonate.",
+      "question": "What is the chemical name of the white solid formed?",
+      "hint": "It is the same solid found in chalk.",
       "answer": "Calcium carbonate.",
-      "explanation": "Calcium carbonate is the solid that makes the water look milky."
+      "explanation": "Calcium carbonate is insoluble in water, so it floats and looks milky."
+    },
+    {
+      "difficulty": "easy",
+      "question": "Why should you never suck through the straw in this experiment?",
+      "hint": "Think about safety.",
+      "answer": "Lime water irritates the mouth and skin.",
+      "explanation": "Calcium hydroxide is a mild irritant. Blow out gently and never taste it."
     },
     {
       "difficulty": "medium",
-      "question": "Why does the water turn milky after several breaths?",
-      "hint": "Think about what is inside your breath.",
-      "answer": "Carbon dioxide reacts with lime water.",
-      "explanation": "The reaction produces tiny solid particles that cloud the water."
+      "question": "Why does Trial 1 (plain air from a pump) act as a control?",
+      "hint": "Compare the gas in plain air with your breath.",
+      "answer": "It shows plain air has very little CO₂ compared with breath.",
+      "explanation": "A control lets you confirm that the milkiness comes from CO₂ in breath, not from bubbles alone."
     },
     {
       "difficulty": "medium",
-      "question": "Is lime water the same as water with lime juice?",
-      "hint": "No, they are very different substances.",
-      "answer": "No, it is calcium hydroxide solution.",
-      "explanation": "Lime water is a chemical solution, not a fruit drink."
+      "question": "Why is turning lime water milky a chemical change?",
+      "hint": "Ask if a new substance was made.",
+      "answer": "Because new substances (calcium carbonate and water) form.",
+      "explanation": "You cannot undo the change simply by stirring or letting the bubbles escape."
+    },
+    {
+      "difficulty": "medium",
+      "question": "Name two things you must keep the same in all three trials for a fair test.",
+      "hint": "Think about your glassware and liquid.",
+      "answer": "The glass size, volume of lime water, and straw.",
+      "explanation": "Changing only the gas makes the comparison between trials fair."
     },
     {
       "difficulty": "hard",
-      "question": "How many oxygen atoms are in one carbon dioxide molecule?",
-      "hint": "Look at the formula CO2.",
-      "answer": "Two oxygen atoms.",
-      "explanation": "The subscript 2 in CO2 means there are two oxygen atoms."
+      "question": "Show that calcium (Ca), carbon (C), hydrogen (H), and oxygen (O) are balanced in Ca(OH)2 + CO2 → CaCO3 + H2O.",
+      "hint": "Count each element on the left and then on the right.",
+      "answer": "Ca: 1=1, C: 1=1, H: 2=2, O: 4=4.",
+      "explanation": "Every atom present in the reactants also appears in the products."
     },
     {
       "difficulty": "hard",
-      "question": "Write the chemical formula for calcium hydroxide.",
-      "hint": "It contains one calcium atom and two hydroxide groups.",
-      "answer": "Ca(OH)2.",
-      "explanation": "Calcium hydroxide is written as Ca(OH)2 in chemical equations."
+      "question": "Why does the phone compare the cross darkness with the white card in the same frame?",
+      "hint": "Think about what happens if room brightness changes.",
+      "answer": "Using a ratio cancels out changes in room light and camera exposure.",
+      "explanation": "Both the cross and white card brighten or dim together, so their contrast ratio stays fair."
     }
   ],
   "glossary": [
     {
-      "term": "carbon_dioxide",
-      "meaning": "A colorless gas that we breathe out."
+      "term": "reaction",
+      "meaning": "A process where starting substances change into new substances."
     },
     {
-      "term": "lime_water",
-      "meaning": "A clear liquid used to test for carbon dioxide."
-    },
-    {
-      "term": "chemical_reaction",
-      "meaning": "A process where substances change into new substances."
-    },
-    {
-      "term": "calcium_carbonate",
-      "meaning": "A white solid formed when carbon dioxide meets lime water."
-    },
-    {
-      "term": "calcium_hydroxide",
-      "meaning": "The chemical name for the substance dissolved in lime water."
-    },
-    {
-      "term": "milky",
-      "meaning": "Looking cloudy or white like milk."
-    },
-    {
-      "term": "molecule",
-      "meaning": "A tiny group of atoms bonded together."
-    },
-    {
-      "term": "atom",
-      "meaning": "The smallest unit of matter that makes up everything."
-    },
-    {
-      "term": "gas",
-      "meaning": "A state of matter that spreads out to fill its container."
+      "term": "precipitate",
+      "meaning": "An insoluble solid formed inside a liquid during a chemical reaction."
     },
     {
       "term": "solid",
       "meaning": "A state of matter that keeps its own shape."
     },
     {
-      "term": "liquid",
-      "meaning": "A state of matter that flows and takes the shape of containers."
+      "term": "gas",
+      "meaning": "A state of matter that spreads out to fill its container."
     },
     {
-      "term": "chemical_equation",
-      "meaning": "A way to show a chemical reaction using symbols and formulas."
+      "term": "carbon dioxide",
+      "meaning": "An invisible gas (CO₂) breathed out by animals and tested by lime water."
     },
     {
-      "term": "formula",
-      "meaning": "A set of symbols showing the atoms in a molecule."
+      "term": "lime water",
+      "meaning": "A clear solution of calcium hydroxide dissolved in water."
     },
     {
-      "term": "irritant",
-      "meaning": "A substance that can cause pain or swelling on the skin."
+      "term": "calcium hydroxide",
+      "meaning": "The compound Ca(OH)₂ dissolved in water to make lime water."
     },
     {
-      "term": "Lime water",
-      "meaning": "A clear liquid used to test for carbon dioxide gas."
+      "term": "calcium carbonate",
+      "meaning": "The white solid CaCO₃ that makes lime water turn milky."
     },
     {
-      "term": "Carbon dioxide",
-      "meaning": "An invisible gas that we breathe out as waste."
+      "term": "dissolve",
+      "meaning": "To mix completely into a liquid so no specks are visible."
     },
     {
-      "term": "Chemical reaction",
-      "meaning": "A process where substances change into new substances."
+      "term": "filter",
+      "meaning": "To pour a mixture through paper or cloth to catch solid specks."
     },
     {
-      "term": "Calcium carbonate",
-      "meaning": "A white solid that makes lime water look milky."
+      "term": "settle",
+      "meaning": "When heavy solid specks slowly sink to the bottom of a still liquid."
     },
     {
-      "term": "Respiration",
-      "meaning": "The process where living things use oxygen to create energy."
-    },
-    {
-      "term": "Waste gas",
-      "meaning": "A gas produced by the body that must be removed."
-    },
-    {
-      "term": "Calcium hydroxide",
-      "meaning": "The chemical compound dissolved in water to make lime water."
-    },
-    {
-      "term": "Reactants",
-      "meaning": "The starting materials that take part in a chemical reaction."
-    },
-    {
-      "term": "Products",
-      "meaning": "The new substances formed at the end of a reaction."
+      "term": "fair test",
+      "meaning": "An experiment where you change only one thing and keep all else the same."
     }
   ],
   "takeaways": [
-    "Lime water turns milky when carbon dioxide passes through it.",
-    "Our breath contains carbon dioxide gas.",
-    "The milky color comes from solid calcium carbonate particles.",
-    "Calcium hydroxide plus carbon dioxide makes calcium carbonate and water.",
-    "Never taste lime water as it is a mild irritant."
+    "Clear lime water (calcium hydroxide) turns milky when carbon dioxide passes through it.",
+    "The reaction is Ca(OH)₂ + CO₂ → CaCO₃ + H₂O, and every atom balances on both sides.",
+    "The milky look comes from tiny specks of solid calcium carbonate (a precipitate).",
+    "This is a chemical change: a new substance forms and settles like chalk if left still.",
+    "In a fair test, keep the glass, volume, and straw the same and change only the gas."
   ],
   "safety": [
-    "Never taste the lime water as it is a mild irritant.",
-    "Handle all lab equipment gently to avoid breaking glass.",
-    "Wash your hands thoroughly after completing the experiment.",
-    "Wipe up any liquid spills immediately to prevent slipping."
+    "An adult must prepare and filter clear lime water; calcium hydroxide powder irritates eyes and skin.",
+    "Wear eye protection when preparing lime water and never put the powder near your mouth.",
+    "Blow gently OUT through the straw only; never suck the liquid up.",
+    "Never taste lime water.",
+    "Wash your hands thoroughly and wipe up any spills straight away.",
+    "Keep your phone on a dry stand beside the glass, never over it or near splashes."
+  ],
+  "textbook": {
+    "title": "Lime Water and Carbon Dioxide",
+    "page_label": "Chapter: Chemical changes",
+    "paragraphs": [
+      "Air looks empty, yet it holds several invisible gases. One of them is carbon dioxide (CO₂). When you breathe out, your breath carries more carbon dioxide than plain room air.",
+      "To catch an invisible gas, scientists look for a clear colour change. Clear lime water is calcium hydroxide dissolved in water. When carbon dioxide bubbles through it, the liquid turns milky white.",
+      "The milkiness is not bubbles or milk. It is a new white solid called calcium carbonate (CaCO₃), floating as tiny specks. Chemists call a solid formed inside a liquid a precipitate.",
+      "Because a brand new substance forms, this is a chemical change. Leave the glass standing still and the white specks settle at the bottom like chalk powder."
+    ],
+    "key_idea": "Ca(OH)₂ + CO₂ → CaCO₃ + H₂O: carbon dioxide turns clear lime water milky by forming solid calcium carbonate.",
+    "diagram_hint": "Clear glass on the left, bubbles entering, milky white glass with white precipitate specks on the right."
+  },
+  "why": {
+    "big_idea": "Carbon dioxide in your breath reacts with calcium hydroxide in lime water to form a white solid called calcium carbonate. More CO₂ in the gas makes the cross fade sooner.",
+    "direction_right": "You predicted the right order. Plain air has very little CO₂, while breath after exercise carries the most and clouds the lime water fastest.",
+    "direction_wrong": "Good try. Look at the three curves on the graph: plain air stays clear longest, while breath after exercise carries extra CO₂ and clouds the glass sooner.",
+    "period_close": "Your breath count guess was close to your own Trial 2 measurement at rest.",
+    "period_high": "You guessed more breaths than your Trial 2 needed. Your breath turned the lime water milky sooner than you expected.",
+    "period_low": "You guessed fewer breaths than your Trial 2 needed. It took extra breaths to build up enough calcium carbonate to hide the cross.",
+    "remember": [
+      "Lime water is calcium hydroxide solution, not lime juice.",
+      "The milkiness is solid calcium carbonate (a precipitate), not bubbles.",
+      "Atom counts stay equal on both sides: Ca 1=1, C 1=1, O 4=4, H 2=2.",
+      "Leaving the glass still lets the white solid settle like chalk."
+    ]
+  },
+  "sensors": [
+    {
+      "sensor": "camera",
+      "title": "Back camera (AR view)",
+      "what_it_measures": "Live room backdrop so the virtual beaker, flask, lime water, straw, and cross card sit right in your space.",
+      "how_we_use_it": "Draws the entire chemistry bench in AR without needing physical glassware or chemicals. No video is saved or sent.",
+      "try_it": "Open Set up, with AR and point your camera at a desk to see the animated beaker and flask."
+    },
+    {
+      "sensor": "mic",
+      "title": "Microphone",
+      "what_it_measures": "Low-frequency loudness bursts, about 10 times a second, to count each blow.",
+      "how_we_use_it": "Each real breath sends CO₂ bubbles into the AR beaker and updates clarity live. No audio is saved, recorded, or sent anywhere.",
+      "try_it": "Blow gently near the phone mic to see bubbles rise inside the AR beaker."
+    },
+    {
+      "sensor": "touch",
+      "title": "Touch controls",
+      "what_it_measures": "Your taps on the pump/blow button, dragging the flask to pour, and circling inside the beaker to stir.",
+      "how_we_use_it": "Lets you run every trial, pour lime water, and stir precipitate even in a noisy room.",
+      "try_it": "Drag the flask to pour or trace a circle inside the beaker to lift settled specks."
+    }
+  ],
+  "record": {
+    "aim": "To compare in AR how fast plain air, breath at rest, and breath after exercise turn clear lime water milky using a virtual beaker, flask, straw, and disappearing cross.",
+    "apparatus": "VIGYAN LENS AR virtual lab bench (virtual beaker, conical flask with clear lime water, delivery straw, black cross card, phone camera backdrop, microphone breath detector).",
+    "theory": "Carbon dioxide reacts with calcium hydroxide to form an insoluble white precipitate of calcium carbonate: Ca(OH)₂ + CO₂ → CaCO₃ + H₂O. As precipitate builds up in the AR beaker, the black cross behind it fades. Clarity drops from 100% toward 0%.",
+    "procedure": [
+      "Open the AR set-up guide and place the virtual beaker and conical flask on your camera view.",
+      "Pour clear lime water from the flask into the beaker up to the measured mark and lower the virtual straw.",
+      "Snap the black cross card behind the beaker so clarity starts at 100%.",
+      "For Trial 1, pump plain air through the AR straw and note that it stays clear (control).",
+      "For Trial 2, blow gently into the mic (or tap the straw button) at rest until the cross fades.",
+      "For Trial 3, do 20 jumps, then blow into the mic (or tap the straw button) until the cross fades."
+    ],
+    "precautions": [
+      "This experiment runs safely in AR; never prepare real lime water without an adult.",
+      "In a real lab, wear eye protection and never put calcium hydroxide near your eyes or mouth.",
+      "In a real lab, blow gently out through a straw and never suck or taste the liquid.",
+      "Keep the virtual fill level and beaker the same across all three trials for a fair test."
+    ],
+    "sources_of_error": [
+      "Differences between virtual AR simulation rates and real glassware sizes or volumes.",
+      "Uneven strength or length of each breath counted by the microphone.",
+      "Background room noise affecting automatic mic breath detection."
+    ]
+  },
+  "quiz": [
+    {
+      "q": "What gas turns clear lime water milky?",
+      "options": [
+        "Oxygen",
+        "Carbon dioxide",
+        "Nitrogen"
+      ],
+      "answer": 1,
+      "explain": "Carbon dioxide reacts with calcium hydroxide in lime water to form solid calcium carbonate."
+    },
+    {
+      "q": "What white solid makes the lime water look milky?",
+      "options": [
+        "Calcium carbonate",
+        "Calcium hydroxide",
+        "Sugar"
+      ],
+      "answer": 0,
+      "explain": "Calcium carbonate is an insoluble white solid (a precipitate) that floats in the water."
+    },
+    {
+      "q": "Why should you leave a milky glass standing still after the reaction?",
+      "options": [
+        "So it turns into dairy milk",
+        "To watch the white precipitate settle at the bottom",
+        "So the glass gets warmer"
+      ],
+      "answer": 1,
+      "explain": "The heavy calcium carbonate specks sink slowly and form a chalky white layer at the bottom."
+    },
+    {
+      "q": "Which safety rule matters most when using a straw with lime water?",
+      "options": [
+        "Blow gently out only and never suck",
+        "Taste a tiny drop first",
+        "Hold your phone directly over the glass"
+      ],
+      "answer": 0,
+      "explain": "Lime water irritates the skin, eyes, and mouth. Blow gently out and never taste or suck it."
+    }
   ],
   "review": {
     "status": "draft",

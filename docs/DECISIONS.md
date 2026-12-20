@@ -74,6 +74,149 @@ Numbered, append-only. Every decision, assumption about the WORLD half, deviatio
 | D-067 | 2026-12-19 | vision/ar | Easier hand grabbing: pinch closes at thumb-index distance under 0.4 of hand size (was 0.3) and opens above 0.6 (was 0.55); hand tracker confidence thresholds 0.4 (was 0.5) and up to 20 Hz; a pinch within 130 dp of a ball, or anywhere under the bar, takes the nearest ball, also if the pinch was already closed when the hand arrived; a lost hand keeps the ball for 0.8 s; a green growing ring shows when a pinch would grab. Untested with a real hand beyond the owner's first trial. |
 | D-068 | 2026-12-19 | llm | The chapter tutor loads the on-device model itself when it is not in memory (`TutorLines.loadModel`, supplied by `JourneyTutor` from the device tier and `ModelManager`), because the chapter has no lab-style preload; before this the device step skipped at once and the student only ever got cloud or prewritten text. Device timeout raised to 60 s to cover load plus generation. Measured on the OnePlus Nord CE 3 Lite (Gemma 4 E2B, CPU, wireless adb, thermal status 0, battery 32 C): first answer 22.6 s including load and 38 tokens; next answer, model loaded, 9.9 s for 42 tokens. |
 | D-069 | 2026-12-19 | ai | Tutor answers stay on the question. Found by logging the real prompt (`VL_Tutor: prompt ...`): a question about weight got length data plus three notes about string length, so the 2B model answered about length. Now: lesson search uses only the student's words (the title no longer pads the query), the best misconception note is placed first, the student's measurements are sent only for the automatic feedback or when the question is about them (my, measure, trial, graph, data, error, g), the system prompt says to answer the student's own question even if the notes are about something else, and the prompt ends with 'Answer exactly this question.' Verified on the phone with the owner's question about heavier weights: the answer now says the weight does not change the swing. Not yet a broad test; try more questions in the perf and content pass. |
+| D-070 | 2026-12-19 | chemistry/contract | Implemented `docs/CHEMISTRY_PLAN.md` using Option B: generalise the shared Journey contract behind `ExperimentKind` (`PENDULUM` / `LIME_WATER`) instead of duplicating the journey engine. `experiment.schema.json` adds `trial_inputs`, optional `predictions.value` (alongside `predictions.period`), 3–4 choices on `predictions.direction`, and `setup_guide[].picture`; `trial_lengths_cm` stays valid as an alias. Adds `AudioLevelSource` in `platform/sensors/api` (loudness numbers only, no raw audio stored or sent), pure `MilkAnalyzer` and `BreathCounter` in `domain/experiments/chemistry`, multi-series `GraphSpec` + PDF drawing, `MilkMeasurePage`, `LimeSim`, `LimeArt`, `LimeArScreen`, and circular stir detection in `ai/vision` `GestureRecognizer`. Milkiness clarity threshold, breath loudness thresholds, and breath counts remain **design values — untested on device** until real-glass trials and phone checks are recorded in `docs/PERF.md`. | Keeps one shared 10-stage journey across Physics and Chemistry with Pendulum untouched and all existing tests preserved. |
+
+### D-071 · 2026-12-19 · WORLD chemistry bench
+
+Replaced the auto-starting chemistry Measure page with local apparatus preparation
+(fill to fixed mark, insert tube, position cross, explicitly start gas test). The
+existing JourneyController remains the source of reaction data and saved trials;
+no shared contract or sensor implementation changed. Camera is optional and only
+its own Preview is unbound. Trials stop on background/exit; animation updates are
+bounded to 30 Hz and stop at rest. Student-facing additions use English resources.
+The screen explicitly labels clarity/rates as simulated, sound as a trigger rather
+than a CO₂ measurement, and exercise as a preset with no physical jumping required.
+Added apparatus-state unit tests using the existing JUnit dependency. Hardware UX,
+mic detection and performance remain **untested on device**. Content and controller
+scientific consistency follow-up is recorded in REQUESTS rather than changing
+another owner's modules.
+
+### D-072 · 2026-12-19 · WORLD reset lab session
+
+Added a shared, confirmation-gated “Reset lab session” action to the chapter
+container (hub and every stage, including completed chapters) and the legacy
+experiment player. Uses existing `JourneyController.startAgain()` and
+`LabController.restart()` contracts; no shared interface changes or dependencies.
+Chapter reset stops measurements, chemistry, tilt and speech before clearing only
+the current experiment's persisted progress. It returns to the hub and recreates
+the page subtree to discard local apparatus/quiz state. Cancel/dismiss has no
+controller side effects. Exported files and other experiments are not deleted.
+Unit tests cover cleanup ordering, completed-session reset, repeated reset and
+controller isolation. Debug build and feature lint/tests passed; touch interaction
+with the confirmation dialog remains untested on device.
+
+### D-073 · 2026-12-19 · WORLD hands-on limewater bench
+
+Replaced fill-only drag handling with normalised, bounded apparatus manipulation
+in `LimeTouchState`: beaker rim drag, flask pickup, alignment-gated continuous
+pouring, tube/card drop zones and liquid-area stirring. The square worktop shares
+coordinates between drawing and hit tests. Apparatus touches are consumed from
+pointer-down so parent page scrolling cannot steal a glassware drag; empty-space
+touches remain available to the parent. Pouring stops on release, misalignment,
+fixed target fill or background. The flask automatically tilts when aligned (not
+phone-tilt sensing). A finite, cancellable “Show me” setup demo uses the same pour
+callback and never generates or saves reaction results. Existing labelled setup
+and gas buttons remain the non-drag fallback. Bounded vector art adds selection
+halos, target sockets, stream, surface motion and precipitate resuspension, with
+reused paths/brushes/seeds and draw-only animation state at at most 30 Hz.
+No new dependencies or shared controller changes. Added five pure interaction
+tests and a debug-only apparatus preview activity. Debug APK, feature tests and
+lint passed. On-device gestures and performance remain **untested on device**:
+ADB had only an offline and an unauthorized emulator during final validation.
+
+### D-074 · 2026-12-19 · WORLD camera-driven chemistry
+
+The app supplies its existing `VisionHandsPort` through ChapterRoute/StagePage
+to the chemistry Measure workbench (previously the workbench had preview only).
+`HandCameraPreview` reuses `OverlayPreview`: a single CameraX Preview + Analysis
+binding, with source-to-preview mapping for the square bench viewport, not the
+whole phone. Tracker activation follows camera permission, screen resume, hand
+mode and route disposal. No extra camera or inference pipeline/dependency.
+`HandInteraction.command` is volatile for the existing worker-to-UI mailbox;
+its public type and methods are unchanged.
+
+`LimeHandControl` requires an open hand before grabbing, owns one apparatus per
+pinch, rejects stale (>300 ms), future and malformed samples, cancels immediately
+on lost/ambiguous tracking, and requires opening again after loss. Wrist roll is
+relative to the grab pose and wraps across ±180 degrees; pouring needs alignment
+and at least 18 degrees of wrist rotation. No flow is allowed from stale input.
+Tube/card release uses the same drop zones as touch; a pinch/release on CO₂ +
+starts a prepared test or adds one gas input. Cursor and loading/searching/hot/
+unavailable status are explicit; touch remains a selectable fallback. Values are
+interaction design settings, not device-validated accuracy claims.
+
+The existing hand task remains separately provisioned (ai/vision/README.md);
+missing model is reported, never disguised as working hand tracking. Automatic
+production delivery/license approval remains an open pre-existing gate. Native
+camera gestures, alignment, lighting robustness and sustained performance are
+**untested on device** for this integration: ADB lists only offline/unauthorized
+emulators. Six new deterministic controller tests cover manipulation/loss/drop/
+gas/angle wrapping; they do not establish native tracking reliability.
+
+### D-075 · 2026-12-19 · WORLD visual gesture onboarding
+
+Hand mode now includes an expanded-by-default Gesture coach with vector hand
+examples for open/rearm, thumb–index pinch, movement while pinching, wrist-roll
+pouring, release/drop/gas and circular stirring. Fingertip dots, pinch rings and
+motion arrows accompany English resource instructions and an accessible diagram
+description. The illustration is explicitly labelled as an example, not the
+student's tracked hand. Suggested lessons follow tracking availability, held
+apparatus and trial phase; students can browse manually, replay, collapse or
+return to task-following. No automatic success assessment is claimed.
+
+The coach never issues tracker, apparatus or measurement commands. Drawing reads
+its own animation state, runs two finite demonstrations at 30 Hz and stops at a
+static pose; hidden/backgrounded guidance does not animate. No models/assets or
+dependencies added. Three suggestion-policy tests, feature lint and debug build
+passed. Visual/device usability remains **untested on device**.
+
+### D-076 · 2026-12-20 · WORLD camera startup repair
+
+Connected Redmi Note 7 Pro logs showed CameraX `No supported surface combination`
+with an already-attached Preview while a new Preview + Analysis was binding.
+The UI dump also showed the expanded gesture coach above the offscreen workbench.
+Chemistry now retains one `HandCameraPreview` across hand/touch/demo switches;
+tracking enablement has a separate effect from camera ownership. OverlayPreview
+transfers ownership from a previous overlay before binding, guards duplicate
+start, and requests bounded 720p preview / VGA analysis with supported-resolution
+fallback. No unbindAll or second camera was added. The camera toggle/error is now
+above the bench, the guide below it, and camera permission is requested on Measure
+entry even when no hand port is supplied.
+
+Build, feature lint and lab/AR unit tests passed after stopping a Gradle daemon
+that held a Windows output JAR lock. Phone inspection confirmed camera permission
+was granted but the hand task was absent. The device disconnected before the new
+APK could be installed: **the repaired live preview is not yet device-verified**.
+No model was silently downloaded or installed; existing license/provisioning
+requirements still apply.
+
+### D-077 · 2026-12-20 · Camera owner leak on chemistry Measure
+
+Fresh Redmi Note 7 Pro logs after D-076 still showed an existing 1600×1200
+Preview when Measure bound Preview + ImageAnalysis. Root cause: the Set-up AR
+guide created a Preview in an AndroidView factory and bound it to the Activity
+lifecycle without unbinding on page exit, so its camera stream survived into
+Measure. The guide now owns its PreviewView/Preview in a DisposableEffect and
+unbinds its own Preview on exit, including late async completion. The visible
+OverlayPreview also performs single-owner `unbindAll()` immediately before its
+Preview + Analysis bind, matching existing CameraX owners and PERFORMANCE_RULES §5.
+Removed unused LimeCameraBackdrop. Build, lint and lab/AR tests pass; APK installed
+on the Redmi. MIUI blocks ADB input injection, so manual Step 4 camera verification
+is still required. Hand detection additionally requires the missing hand task.
+
+### D-078 · 2026-12-20 · Hand model provisioned on the Redmi; GPU-first tracker
+
+Downloaded the official `hand_landmarker.task` (float16 v1) from the URL in
+ai/vision/README.md; verified 7,819,105 bytes and SHA-256 `fbc2a300…3607cde1`
+on the PC, then copied it with `run-as` into the debug app's private
+`files/vision/` (mode 600) on the Redmi Note 7 Pro and re-verified the hash there.
+Development provisioning on one phone only: not bundled, not redistributed, no
+auto-download added (licence review still pending, README). `VisionHandsPort`
+now requests the GPU delegate; the tracker's existing fallback drops to CPU on
+failure. Rate stays at 20 Hz (D-067). Measured result in PERF.md: 40 ms median
+latency, 11.1 Hz delivered, thermal status 0. Delivered rate is below the 20 Hz
+cap, so the device, not the cap, is limiting. Gesture success rates are not yet
+measured.
 
 ## Line counts (cloc, code lines, excluding blanks/comments)
 

@@ -3,6 +3,7 @@ package `in`.synacle.vigyanlens.ar
 import android.content.Context
 import `in`.synacle.vigyanlens.ai.vision.api.GesturePhase
 import `in`.synacle.vigyanlens.ai.vision.api.GestureRecognizer
+import `in`.synacle.vigyanlens.ai.vision.api.HandDelegate
 import `in`.synacle.vigyanlens.ai.vision.api.HandTrackingConfig
 import `in`.synacle.vigyanlens.ai.vision.api.HandTrackingStatus
 import `in`.synacle.vigyanlens.ai.vision.api.VisionPlatform
@@ -43,7 +44,9 @@ class VisionHandsPort(context: Context) : HandsPort {
     if (on == (job != null)) return
     if (on) {
       mutableStatus.value = HandsStatus.LOADING
-      tracker.start(HandTrackingConfig(maxHz = 20, detectionThreshold = .4f, presenceThreshold = .4f, trackingThreshold = .4f))
+      // GPU first, with the tracker's built-in automatic CPU fallback (logged as fallbackReason).
+      // Rate stays at 20 Hz (D-067); latency is logged per result as VigyanHands latencyMs.
+      tracker.start(HandTrackingConfig(maxHz = 20, delegate = HandDelegate.GPU, detectionThreshold = .4f, presenceThreshold = .4f, trackingThreshold = .4f))
       job = scope.launch {
         tracker.state.collect { s ->
           mutableStatus.value = when (s.status) {
@@ -62,7 +65,7 @@ class VisionHandsPort(context: Context) : HandsPort {
               GesturePhase.PINCH_RELEASE -> PinchPhase.RELEASE
               GesturePhase.CANCELLED -> PinchPhase.CANCEL
             }
-            interaction.submit(ManipulationCommand(g.timestampMs, phase, g.x, g.y, g.roll, g.tilt))
+            interaction.submit(ManipulationCommand(g.timestampMs, phase, g.x, g.y, g.roll, g.tilt, g.isStirring, g.stirAngleRad))
           }
         }
       }

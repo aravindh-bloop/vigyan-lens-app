@@ -58,6 +58,7 @@ data class ExperimentSpec(
   @EncodeDefault(EncodeDefault.Mode.NEVER) val chapter: String = "",
   @EncodeDefault(EncodeDefault.Mode.NEVER) val minutes: Int = 0,
   @SerialName("trial_lengths_cm") val trialLengthsCm: List<Double> = emptyList(),
+  @SerialName("trial_inputs") val trialInputs: TrialInputsSpec? = null,
   val journey: List<JourneyStageSpec> = emptyList(),
   val predictions: PredictionsSpec? = null,
   @SerialName("setup_guide") val setupGuide: List<SetupStep> = emptyList(),
@@ -85,7 +86,21 @@ data class PeriodQuestion(
   val explain: String,
 )
 
-@Serializable data class PredictionsSpec(val direction: DirectionQuestion, val period: PeriodQuestion)
+@Serializable data class TrialInputsSpec(val label: String, val unit: String = "", val values: List<String>)
+
+@Serializable
+data class ValueQuestion(
+  val question: String,
+  val unit: String,
+  val min: Double,
+  val max: Double,
+  val step: Double = 1.0,
+  val tolerancePct: Double = 15.0,
+  val expect: WorkedCalc? = null,
+  val explain: String,
+)
+
+@Serializable data class PredictionsSpec(val direction: DirectionQuestion, val period: PeriodQuestion? = null, val value: ValueQuestion? = null)
 
 @Serializable
 data class SetupStep(
@@ -95,6 +110,7 @@ data class SetupStep(
   @EncodeDefault(EncodeDefault.Mode.NEVER) val tip: String = "",
   @SerialName("why_it_matters") @EncodeDefault(EncodeDefault.Mode.NEVER) val whyItMatters: String = "",
   @SerialName("common_mistake") @EncodeDefault(EncodeDefault.Mode.NEVER) val commonMistake: String = "",
+  @EncodeDefault(EncodeDefault.Mode.NEVER) val picture: String = "",
 )
 
 /** The textbook page of the Learn stage. */

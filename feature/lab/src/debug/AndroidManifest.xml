@@ -2,6 +2,11 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application>
         <activity
+            android:name="in.synacle.vigyanlens.feature.lab.preview.LimeBenchPreviewActivity"
+            android:exported="true"
+            android:label="Limewater touch preview"
+            android:theme="@style/Theme.VigyanLens.LabPreview" />
+        <activity
             android:name="in.synacle.vigyanlens.feature.lab.preview.LabPreviewActivity"
             android:exported="true"
             android:label="Lab preview"

@@ -2,27 +2,65 @@ package `in`.synacle.vigyanlens.domain.experiments.api
 
 import kotlinx.coroutines.flow.StateFlow
 
-/** The 10 stages of a physics chapter, in order (content/templates/physics.json, docs/UI_CONTRACT.md). */
+/** Which kind of 10-stage chapter is running. Keeps one shared Journey contract across Physics and Chemistry (Option B, D-070). */
+enum class ExperimentKind { PENDULUM, LIME_WATER }
+
+/** The 10 stages of a chapter, in order (docs/UI_CONTRACT.md, docs/CHEMISTRY_PLAN.md). */
 enum class StageKind { LEARN, PREDICT, SETUP, MEASURE, GHOST, DISCOVER, EXPLORE, WHY, QUIZ, RECORD }
+
+/** A generic (x, y) point for multi-series graphs (e.g. clarity % vs breaths). */
+data class SeriesPoint(val x: Float, val y: Float)
+
+/** One labelled curve for multi-series graphs (e.g. one curve per gas). */
+data class CurveSeriesUi(val label: String, val points: List<SeriesPoint>)
+
+/** Live camera + mic state for the Lime Water Measure stage. */
+data class ClarityUi(
+  val clarityPct: Float = 100f,
+  val breaths: Int = 0,
+  /** One of READY, BLOWING, MILKY, NO_CHANGE. */
+  val milkState: String = "READY",
+  val crossFound: Boolean = false,
+  val boxX: Float = 0.5f,
+  val boxY: Float = 0.5f,
+  val boxSize: Float = 0.30f,
+  val flags: List<String> = emptyList(),
+  val curve: List<SeriesPoint> = emptyList(),
+  val countedByHand: Boolean = false,
+  val micActive: Boolean = false,
+  val cameraActive: Boolean = false,
+  val dbLevel: Float = -60f,
+  val message: String? = null,
+)
 
 /** DONE = ticked; CURRENT = the next one to do (numbered, highlighted); AVAILABLE = can be opened (done earlier or current); LOCKED = after the current one. */
 enum class StageStatus { DONE, CURRENT, AVAILABLE, LOCKED }
 
 data class StageUi(val kind: StageKind, /** 1-based number shown in the circle. */ val number: Int, val title: String, val subtitle: String, val status: StageStatus)
 
-/** One measured trial. All numbers are code-formatted by the fit; show them as given. */
+/** One measured trial. All numbers are code-formatted by the engine; show them as given. */
 data class TrialUi(
   val no: Int,
-  val lengthCm: String,
+  val lengthCm: String = "",
   /** √L in √m, 3 decimals. */
-  val sqrtLength: String,
-  val swings: Int,
+  val sqrtLength: String = "",
+  val swings: Int = 0,
   /** "1.452 ± 0.028". */
-  val period: String,
+  val period: String = "",
   /** T squared in s^2, 3 decimals. */
-  val periodSquared: String,
+  val periodSquared: String = "",
   /** The measured period in seconds, for drawing (a pendulum that swings with this period). */
   val periodS: Double = 0.0,
+  /** Generalised input label (e.g. gas name for Lime Water). */
+  val inputLabel: String = "",
+  /** Generalised formatted output (e.g. "12 breaths" or "No change"). */
+  val outputLabel: String = "",
+  /** Generalised numeric output (e.g. breaths to milky, or periodS). */
+  val outputValue: Double = 0.0,
+  val noChange: Boolean = false,
+  val countedByHand: Boolean = false,
+  val clarityCurve: List<SeriesPoint> = emptyList(),
+  val extras: Map<String, String> = emptyMap(),
 )
 
 /** A point for the T against √L graph (plot x = [sqrtLength] in √m, y = [periodS] in s). */
@@ -113,10 +151,11 @@ data class TiltUi(val active: Boolean = false, val angleDeg: Float? = null, val 
 data class JourneyUiState(
   val status: LabStatus = LabStatus.LOADING,
   val error: LabError? = null,
+  val kind: ExperimentKind = ExperimentKind.PENDULUM,
   val experimentId: String = "",
   val title: String = "",
   val summary: String = "",
-  /** "Motion and time". */
+  /** "Motion and time" or "Chemical changes". */
   val chapter: String = "",
   /** e.g. "15 min", "Motion sensor", "AR". */
   val chips: List<String> = emptyList(),
@@ -128,16 +167,28 @@ data class JourneyUiState(
   /** "Continue: Explore the ideas", or "Review the chapter" when done. */
   val continueLabel: String = "",
   val prediction: PredictionUi = PredictionUi(null, null, null, null, null),
+  val predictQuestion: String = "",
+  val predictUnit: String = "s",
+  val predictMin: Float = 0.2f,
+  val predictMax: Float = 3.0f,
+  val predictStep: Float = 0f,
+  val predictHasFormula: Boolean = true,
   val setupGuide: List<SetupStep> = emptyList(),
   val explore: List<ExploreTab> = emptyList(),
-  /** String lengths to measure, in cm, in order. */
+  /** String lengths to measure, in cm, in order (pendulum). */
   val trialLengthsCm: List<Int> = emptyList(),
+  /** Generalised input labels (e.g. the 3 gases for Lime Water). */
+  val trialInputLabels: List<String> = emptyList(),
   val trials: List<TrialUi> = emptyList(),
   /** The length of the next trial in cm, or null when all are measured. */
   val nextTrialLengthCm: Int? = null,
+  /** The label of the next trial (e.g. "Normal breath at rest"), or null when all are measured. */
+  val nextTrialLabel: String? = null,
   /** 1-based number of the trial being measured again, or null. */
   val redoTrialNo: Int? = null,
   val fit: FitUi? = null,
+  /** Per-trial clarity curves for multi-series graphs (Lime Water). */
+  val curves: List<CurveSeriesUi> = emptyList(),
   val record: RecordUi? = null,
   /** Concept cards, formula, worked examples, ... for the Learn stage. */
   val lesson: LessonContent? = null,
@@ -147,6 +198,7 @@ data class JourneyUiState(
   val quiz: QuizUi? = null,
   val run: TrialRunUi = TrialRunUi(),
   val tilt: TiltUi = TiltUi(),
+  val clarity: ClarityUi = ClarityUi(),
   val tutor: TutorUi = TutorUi(),
 )
 
@@ -208,6 +260,25 @@ interface JourneyController {
 
   /** Leaves redo mode without measuring. */
   fun cancelRedo()
+
+  // ---- Lime Water (chemistry) measurement hooks ----
+  fun startChemistryTrial(demo: Boolean = false) {}
+
+  fun stopChemistryTrial() {}
+
+  fun updateCrossBox(x: Float, y: Float, size: Float) {}
+
+  fun confirmCrossSeen() {}
+
+  fun feedCrossContrast(contrast: Float, meanLuma: Float) {}
+
+  fun addManualBreath() {}
+
+  fun markMilkyNow() {}
+
+  fun finishNoChangeTrial() {}
+
+  fun submitChemistryTrial(inputLabel: String, breaths: Int, curve: List<SeriesPoint>, noChange: Boolean, countedByHand: Boolean) {}
 
   fun startAgain()
 }

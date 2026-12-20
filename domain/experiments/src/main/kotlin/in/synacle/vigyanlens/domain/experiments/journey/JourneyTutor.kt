@@ -14,6 +14,7 @@ import `in`.synacle.vigyanlens.ai.router.api.AiRouter
 import `in`.synacle.vigyanlens.ai.router.api.AiTask
 import `in`.synacle.vigyanlens.ai.router.api.Target
 import `in`.synacle.vigyanlens.core.common.api.MonotonicClock
+import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentKind
 import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentSpec
 import `in`.synacle.vigyanlens.domain.experiments.impl.NumberGuard
 import `in`.synacle.vigyanlens.domain.experiments.impl.TutorLines
@@ -49,17 +50,35 @@ constructor(
     run(spec, progress, AiTask.FollowUpQuestion(spec.id, question), question, TutorEngine.DEFAULT_MAX_TOKENS, onPartial)
 
   /** Personal feedback on the student's own three trials, shown on the Why? page. */
-  suspend fun feedback(spec: ExperimentSpec, progress: JourneyProgress): Pair<String, Target>? =
-    run(spec, progress, AiTask.ExplainResult(spec.id), "In 2 short sentences, tell the student what their own measurements show about how the swing time depends on the string length. Be kind and clear.", TutorEngine.IN_EXPERIMENT_MAX_TOKENS) { _, _ -> }
+  suspend fun feedback(spec: ExperimentSpec, progress: JourneyProgress): Pair<String, Target>? {
+    val prompt =
+      if (JourneyEngine.kind(spec) == ExperimentKind.LIME_WATER)
+        "In 2 short sentences, tell the student what their own three gas trials show about carbon dioxide turning lime water milky. Be kind and clear."
+      else
+        "In 2 short sentences, tell the student what their own measurements show about how the swing time depends on the string length. Be kind and clear."
+    return run(spec, progress, AiTask.ExplainResult(spec.id), prompt, TutorEngine.IN_EXPERIMENT_MAX_TOKENS) { _, _ -> }
+  }
 
   private suspend fun run(spec: ExperimentSpec, p: JourneyProgress, task: AiTask, question: String, maxTokens: Int, onPartial: (String, Target) -> Unit): Pair<String, Target>? {
-    val fit = LengthSweep.fit(p.trials)
-    val measured = buildList {
-      p.trials.forEachIndexed { i, t -> add(MeasuredValue("Trial ${i + 1}: string length", f(t.lengthM * 100, 0), "cm")); add(MeasuredValue("Trial ${i + 1}: swing time", f(t.periodS, 2), "s")) }
-      if (fit != null) { add(MeasuredValue("g from the student's graph", f(fit.g, 2), "m/s^2")); add(MeasuredValue("error compared with 9.8", f(fit.errorPercent, 1), "%")) }
-    }
+    val kind = JourneyEngine.kind(spec)
+    val measured =
+      if (kind == ExperimentKind.LIME_WATER) {
+        buildList {
+          p.trials.forEachIndexed { i, t ->
+            val v = if (t.noChange) "0" else "${t.breaths}"
+            val unit = if (t.noChange) "breaths (stayed clear)" else "breaths to milky"
+            add(MeasuredValue("Trial ${i + 1} (${t.inputLabel})", v, unit))
+          }
+        }
+      } else {
+        val fit = LengthSweep.fit(p.trials)
+        buildList {
+          p.trials.forEachIndexed { i, t -> add(MeasuredValue("Trial ${i + 1}: string length", f(t.lengthM * 100, 0), "cm")); add(MeasuredValue("Trial ${i + 1}: swing time", f(t.periodS, 2), "s")) }
+          if (fit != null) { add(MeasuredValue("g from the student's graph", f(fit.g, 2), "m/s^2")); add(MeasuredValue("error compared with 9.8", f(fit.errorPercent, 1), "%")) }
+        }
+      }
     val allowed = measured.map { it.value } + lessonNumbers(spec)
-    // The student's own words decide what is looked up: adding the title ("Pendulum") only pulled in the lesson's main topic, so a
+    // The student's own words decide what is looked up: adding the title only pulled in the lesson's main topic, so a
     // question about weight got three notes about string length. A matching misconception note goes first: it is the best answer to "isn't it..." questions.
     val snippets = runCatching { lessons.search(question, 10) }.getOrDefault(emptyList())
       .sortedByDescending { it.chunk.source.contains("misconception") }.take(3).map { LessonSnippet(it.chunk.source, it.chunk.text) }
@@ -78,13 +97,14 @@ constructor(
       spec.explore.forEach { append(it.idea).append(' ').append(it.more).append(' ').append(it.fact).append(' ') }
       spec.why?.let { append(it.bigIdea).append(' ').append(it.periodClose).append(' ').append(it.periodHigh).append(' ').append(it.periodLow) }
       spec.textbook?.paragraphs?.forEach { append(it).append(' ') }
-      spec.predictions?.let { append(it.period.explain).append(' ').append(f(it.period.expect.expect, 2)) }
+      spec.predictions?.period?.let { append(it.explain).append(' ').append(f(it.expect.expect, 2)) }
+      spec.predictions?.value?.let { append(it.explain).append(' ') }
     }
     return Regex("\\d+(?:\\.\\d+)?").findAll(text).map { it.value }.toList()
   }
 
   private companion object {
-    val ABOUT_DATA = Regex("(?i)\\b(my|mine|our|measure\\w*|result\\w*|trial\\w*|graph\\w*|data|error|accura\\w*|g)\\b")
+    val ABOUT_DATA = Regex("(?i)\\b(my|mine|our|measure\\w*|result\\w*|trial\\w*|graph\\w*|data|error|accura\\w*|g|breath\\w*|curve\\w*)\\b")
   }
 
   private fun f(v: Double, d: Int) = String.format(Locale.US, "%.${d}f", v)

@@ -15,7 +15,13 @@ internal object RecordPdf {
   private const val H = 842
   private const val M = 40f
 
-  fun write(context: Context, r: RecordUi, graphs: List<GraphSpec>): File {
+  fun write(
+    context: Context,
+    r: RecordUi,
+    graphs: List<GraphSpec>,
+    multiGraphs: List<MultiSeriesGraphSpec> = emptyList(),
+    chemistryTable: Boolean = false,
+  ): File {
     val doc = PdfDocument()
     val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30, 42, 58); textSize = 11f }
     val bold = Paint(ink).apply { typeface = Typeface.DEFAULT_BOLD }
@@ -58,25 +64,41 @@ internal object RecordPdf {
     heading("4. PROCEDURE"); r.procedure.forEachIndexed { i, s -> para("${i + 1}. $s", indent = 6f) }
     if (r.observations.isNotEmpty()) {
       heading("5. OBSERVATIONS")
-      val cols = listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
-      val cw = (W - 2 * M) / cols.size
+      val cols = if (chemistryTable) listOf("No.", "Gas", "Breaths", "Note") else listOf("No.", "L (cm)", "√L (√m)", "Swings", "T (s)", "T² (s²)")
+      val widths = if (chemistryTable) floatArrayOf(0.09f, 0.45f, 0.22f, 0.24f) else FloatArray(cols.size) { 1f / cols.size }
+      val totalW = W - 2 * M
       need(22f * (r.observations.size + 1))
       val top = y
-      cols.forEachIndexed { i, s -> c.drawText(s, M + i * cw + 4, y + 15, bold) }; y += 22
+      var cx = M
+      cols.forEachIndexed { i, s -> c.drawText(s, cx + 4, y + 15, bold); cx += totalW * widths[i] }; y += 22
       r.observations.forEach { o ->
-        listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared).forEachIndexed { i, s -> c.drawText(s, M + i * cw + 4, y + 15, ink) }; y += 22
+        val row = if (chemistryTable) {
+          listOf("${o.no}", o.inputLabel, o.outputLabel, if (o.countedByHand) "by hand" else "camera+mic")
+        } else {
+          listOf("${o.no}", o.lengthCm, o.sqrtLength, "${o.swings}", o.period, o.periodSquared)
+        }
+        cx = M
+        row.forEachIndexed { i, s -> c.drawText(s, cx + 4, y + 15, ink); cx += totalW * widths[i] }; y += 22
       }
       for (i in 0..r.observations.size + 1) c.drawLine(M, top + i * 22, W - M, top + i * 22, line)
-      for (i in 0..cols.size) c.drawLine(M + i * cw, top, M + i * cw, y, line)
+      cx = M
+      c.drawLine(cx, top, cx, y, line)
+      widths.forEach { wf -> cx += totalW * wf; c.drawLine(cx, top, cx, y, line) }
       y += 6
       r.predictionLine?.let { para(it, muted) }
+      val totalGraphs = graphs.size + multiGraphs.size
       graphs.forEachIndexed { i, g ->
         need(300f)
         heading("${6 + i}. GRAPH: ${g.title}")
         drawGraph(c, g, M, y, W - 2 * M, 250f); y += 262
       }
-      heading("${6 + graphs.size}. CALCULATION"); r.calculation.forEach { para(it) }
-      r.result?.let { heading("${7 + graphs.size}. RESULT"); para(it, bold) }
+      multiGraphs.forEachIndexed { i, g ->
+        need(320f)
+        heading("${6 + graphs.size + i}. GRAPH: ${g.title}")
+        drawMultiGraph(c, g, M, y, W - 2 * M, 270f); y += 282
+      }
+      heading("${6 + totalGraphs}. ${if (chemistryTable) "EQUATION CHECK" else "CALCULATION"}"); r.calculation.forEach { para(it) }
+      r.result?.let { heading("${7 + totalGraphs}. RESULT"); para(it, bold) }
     }
     heading("PRECAUTIONS AND SOURCES OF ERROR"); (r.precautions + r.sourcesOfError).forEach { para("•  $it", indent = 4f) }
     close()
@@ -110,5 +132,43 @@ internal object RecordPdf {
       c.drawText("(${fmtTick(x, g.xDecimals)}, ${fmtTick(y, g.yDecimals)})", px(x) + 6, py(y) + 12, Paint(ink).apply { color = Color.rgb(91, 107, 128) })
     }
     c.drawText(g.equation, left + 8, top + 14, Paint(lab).apply { color = Color.rgb(30, 136, 229) })
+  }
+
+  private fun drawMultiGraph(c: Canvas, g: MultiSeriesGraphSpec, x0: Float, y0: Float, w0: Float, h0: Float) {
+    val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = Color.rgb(30, 42, 58); textSize = 9f; strokeWidth = 1.6f }
+    val grid = Paint().apply { color = Color.rgb(215, 227, 238); strokeWidth = 1f }
+    val legendH = g.series.size.coerceAtLeast(1) * 14f + 6f
+    val left = x0 + 44; val top = y0 + 6; val w = w0 - 56; val h = h0 - 46 - legendH
+    val allPts = g.series.flatMap { it.points }
+    val xt = niceTicks((allPts.maxOfOrNull { it.first } ?: 10f).coerceAtLeast(2f) * 1.05f)
+    val yt = niceTicks(g.yMaxFixed ?: ((allPts.maxOfOrNull { it.second } ?: 100f) * 1.05f))
+    val xm = xt.last(); val ym = yt.last()
+    fun px(x: Float) = left + x / xm * w
+    fun py(y: Float) = top + h - y / ym * h
+    xt.forEach { x -> c.drawLine(px(x), top, px(x), top + h, grid); c.drawLine(px(x), top + h, px(x), top + h + 4, ink); c.drawText(fmtTick(x, g.xDecimals), px(x) - 6, top + h + 14, ink) }
+    yt.forEach { y -> c.drawLine(left, py(y), left + w, py(y), grid); c.drawLine(left - 4, py(y), left, py(y), ink); val s = fmtTick(y, g.yDecimals); c.drawText(s, left - 8 - ink.measureText(s), py(y) + 3, ink) }
+    c.drawLine(left, top + h, left + w, top + h, ink); c.drawLine(left, top, left + w, top + h, Paint().apply { alpha = 0 })
+    c.drawLine(left, top, left, top + h, ink)
+    val lab = Paint(ink).apply { typeface = Typeface.DEFAULT_BOLD; textSize = 10f }
+    c.drawText(g.xLabel, left + w / 2 - lab.measureText(g.xLabel) / 2, top + h + 28, lab)
+    c.save(); c.rotate(-90f, x0 + 8, top + h / 2); c.drawText(g.yLabel, x0 + 8 - lab.measureText(g.yLabel) / 2, top + h / 2, lab); c.restore()
+    g.series.forEach { s ->
+      val lineP = Paint(ink).apply { color = s.argb; strokeWidth = 2.4f; style = Paint.Style.STROKE }
+      val fillP = Paint(ink).apply { color = s.argb; style = Paint.Style.FILL }
+      val sorted = s.points.sortedBy { it.first }
+      for (i in 1 until sorted.size) {
+        c.drawLine(px(sorted[i - 1].first), py(sorted[i - 1].second), px(sorted[i].first), py(sorted[i].second), lineP)
+      }
+      sorted.forEach { (x, y) ->
+        c.drawCircle(px(x), py(y), 3.5f, fillP)
+        c.drawCircle(px(x), py(y), 3.5f, Paint(ink).apply { style = Paint.Style.STROKE; strokeWidth = 0.8f })
+      }
+    }
+    var ly = top + h + 44f
+    g.series.forEach { s ->
+      c.drawCircle(left + 6, ly - 3, 4f, Paint(ink).apply { color = s.argb; style = Paint.Style.FILL })
+      c.drawText(s.label, left + 16, ly, lab)
+      ly += 14f
+    }
   }
 }

@@ -37,6 +37,7 @@ import `in`.synacle.vigyanlens.feature.heroes.debug.LabAutoplayOptions
 import `in`.synacle.vigyanlens.feature.home.api.HomeSubject
 import `in`.synacle.vigyanlens.feature.home.api.HomeToolAction
 import `in`.synacle.vigyanlens.platform.ar.ui.ArStageScreen
+import `in`.synacle.vigyanlens.platform.ar.ui.LimeArScreen
 import `in`.synacle.vigyanlens.platform.ar.ui.PendulumArScreen
 import `in`.synacle.vigyanlens.feature.home.impl.HomeScreen
 import `in`.synacle.vigyanlens.feature.home.impl.SubjectLessonsScreen
@@ -86,11 +87,35 @@ fun VigyanLensNavHost(
           )
         }
         composable(Routes.CHAPTER) { entry ->
+          val chapterId = entry.arguments?.getString("id") ?: "phys-pendulum"
+          val context = androidx.compose.ui.platform.LocalContext.current
+          val chapterHands = androidx.compose.runtime.remember(chapterId) {
+            if (chapterId == "chem-limewater") `in`.synacle.vigyanlens.ar.VisionHandsPort(context) else null
+          }
+          androidx.compose.runtime.DisposableEffect(chapterHands) { onDispose { chapterHands?.close() } }
           ChapterRoute(
-            experimentId = entry.arguments?.getString("id") ?: "phys-pendulum",
+            experimentId = chapterId,
+            hands = chapterHands,
             onBack = { navController.popBackStack() },
             onOpenAr = { l, t, g -> navController.navigate(Routes.arPendulum(l, t, g)) },
+            onOpenLimeAr = { m, g, nc -> navController.navigate(Routes.arLime(m, g, nc)) },
             debug = BuildConfig.DEBUG,
+          )
+        }
+        composable(Routes.AR_LIME) { entry ->
+          val a = entry.arguments
+          val ctx = androidx.compose.ui.platform.LocalContext.current
+          val hands = androidx.compose.runtime.remember { `in`.synacle.vigyanlens.ar.VisionHandsPort(ctx) }
+          val bridge: `in`.synacle.vigyanlens.ar.LimeBreathBridge = androidx.hilt.navigation.compose.hiltViewModel()
+          val breathFlow = androidx.compose.runtime.remember(bridge) { bridge.breathEvents() }
+          androidx.compose.runtime.DisposableEffect(Unit) { onDispose { hands.close() } }
+          LimeArScreen(
+            hands = hands,
+            breathEvents = breathFlow,
+            measuredBreaths = a?.getString("m")?.toFloatOrNull() ?: 10f,
+            guessBreaths = a?.getString("g")?.toFloatOrNull() ?: 10f,
+            noChange = a?.getString("nc") == "true",
+            onClose = { navController.popBackStack() },
           )
         }
         composable(Routes.AR_PENDULUM) { entry ->
@@ -131,6 +156,7 @@ object Routes {
   const val AR_STAGE = "ar/stage"
   const val CHAPTER = "chapter/{id}"
   const val AR_PENDULUM = "ar/pendulum/{l}/{t}/{g}"
+  const val AR_LIME = "ar/lime/{m}/{g}/{nc}"
   const val SUBJECT = "subject/{id}"
   const val LAB = "lab/{id}"
   const val LLM_BENCH = "debug/llm-bench"
@@ -145,4 +171,6 @@ object Routes {
 
   /** [guess] is 0 when the student made no guess. */
   fun arPendulum(lengthM: Float, measuredS: Float, guess: Float) = "ar/pendulum/$lengthM/$measuredS/$guess"
+
+  fun arLime(measuredBreaths: Float, guessBreaths: Float, noChange: Boolean) = "ar/lime/$measuredBreaths/$guessBreaths/$noChange"
 }

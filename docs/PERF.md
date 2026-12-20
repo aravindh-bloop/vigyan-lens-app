@@ -50,3 +50,9 @@ Basic parameters only, as asked; the full performance pass still waits until the
 | Installed size | debug APK 67.8 MB | the 2.48 GB model is sideloaded, not in the APK |
 
 **Not measured here (untested on device):** sustained heat, battery drain per hour, the AR screen with hand tracking on (earlier logs showed about 4 results per second at 150 to 190 ms latency while the phone reported thermal SEVERE on USB charging), release-build startup, low-memory behaviour, Show and Learn, PDF export time.
+
+## Hand tracking (chemistry Measure)
+
+| Device | Build | Date | What | Result | How |
+|---|---|---|---|---|---|
+| Redmi Note 7 Pro (violet, MIUI, Android 10) | uncommitted debug (D-077/D-078), MediaPipe tasks-vision 1.2.0, GPU requested with CPU fallback, 20 Hz cap, 320 px copy | 2026-12-20 | Chemistry Measure hand tracking: model load / per-result latency median, p95, max / delivered rate median / hand present | load ok, no fallback logged; 40 / 52 / 78 ms; 11.1 Hz; 251 of 437 results | logcat `VigyanHands` latencyMs (submit to result), ~40 s session with the user's real hand on the rear camera; user confirmed camera + cursor visible. Thermal status 0 after run (CPU 49-52 C, battery 33.8 C). Gesture accuracy (pinch/pour/drop success rate) **not yet measured** |

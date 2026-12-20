@@ -1,7 +1,10 @@
 package `in`.synacle.vigyanlens.core.testing
 
 import androidx.lifecycle.ViewModel
+import `in`.synacle.vigyanlens.domain.experiments.api.ClarityUi
+import `in`.synacle.vigyanlens.domain.experiments.api.CurveSeriesUi
 import `in`.synacle.vigyanlens.domain.experiments.api.DirectionUi
+import `in`.synacle.vigyanlens.domain.experiments.api.ExperimentKind
 import `in`.synacle.vigyanlens.domain.experiments.api.ExploreTab
 import `in`.synacle.vigyanlens.domain.experiments.api.FitUi
 import `in`.synacle.vigyanlens.domain.experiments.api.GraphPoint
@@ -11,6 +14,7 @@ import `in`.synacle.vigyanlens.domain.experiments.api.JourneyUiState
 import `in`.synacle.vigyanlens.domain.experiments.api.LabStatus
 import `in`.synacle.vigyanlens.domain.experiments.api.PredictionUi
 import `in`.synacle.vigyanlens.domain.experiments.api.RecordUi
+import `in`.synacle.vigyanlens.domain.experiments.api.SeriesPoint
 import `in`.synacle.vigyanlens.domain.experiments.api.SetupStep
 import `in`.synacle.vigyanlens.domain.experiments.api.StageKind
 import `in`.synacle.vigyanlens.domain.experiments.api.StageStatus
@@ -41,7 +45,11 @@ import kotlinx.coroutines.flow.StateFlow
  * 20, 30 and 60 cm), so never present them as a student's measurement. [badTrials] = the three periods are almost equal
  * (the case the fit must warn about).
  */
-class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean = false) : ViewModel(), JourneyController {
+class FakeJourneyViewModel(
+  doneStages: Int = 0,
+  private val badTrials: Boolean = false,
+  private val limeWater: Boolean = false,
+) : ViewModel(), JourneyController {
   private val done = StageKind.entries.take(doneStages.coerceIn(0, 10)).map { it.name }.toMutableSet()
   private var direction: Int? = if (doneStages >= 2) 1 else null
   private var guess: Double? = if (doneStages >= 2) 1.2 else null
@@ -103,7 +111,38 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
 
   override fun cancelRedo() { actions += "cancelRedo" }
 
-  override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); publish() }
+  private val chemTrials = mutableListOf<TrialUi>()
+  private var clarity = ClarityUi()
+
+  override fun startChemistryTrial(demo: Boolean) {
+    actions += "startChemistryTrial($demo)"
+    clarity = clarity.copy(cameraActive = !demo, crossFound = demo, milkState = if (demo) "BLOWING" else "READY")
+    publish()
+  }
+
+  override fun stopChemistryTrial() { actions += "stopChemistryTrial"; clarity = clarity.copy(cameraActive = false, micActive = false); publish() }
+
+  override fun updateCrossBox(x: Float, y: Float, size: Float) { clarity = clarity.copy(boxX = x, boxY = y, boxSize = size); publish() }
+
+  override fun confirmCrossSeen() { actions += "confirmCrossSeen"; clarity = clarity.copy(crossFound = true, milkState = "BLOWING"); publish() }
+
+  override fun feedCrossContrast(contrast: Float, meanLuma: Float) { actions += "feedCrossContrast" }
+
+  override fun addManualBreath() { actions += "addManualBreath"; clarity = clarity.copy(breaths = clarity.breaths + 1, countedByHand = true); publish() }
+
+  override fun markMilkyNow() { actions += "markMilkyNow"; clarity = clarity.copy(milkState = "MILKY", clarityPct = 40f, countedByHand = true); publish() }
+
+  override fun finishNoChangeTrial() { actions += "finishNoChangeTrial"; clarity = clarity.copy(milkState = "NO_CHANGE"); publish() }
+
+  override fun submitChemistryTrial(inputLabel: String, breaths: Int, curve: List<SeriesPoint>, noChange: Boolean, countedByHand: Boolean) {
+    actions += "submitChemistryTrial($inputLabel)"
+    if (chemTrials.size < 3) {
+      chemTrials += TrialUi(chemTrials.size + 1, inputLabel = inputLabel, outputLabel = if (noChange) "No change" else "$breaths breaths", outputValue = breaths.toDouble(), noChange = noChange, countedByHand = countedByHand, clarityCurve = curve)
+    }
+    publish()
+  }
+
+  override fun startAgain() { actions += "startAgain"; done.clear(); trials.clear(); chemTrials.clear(); quiz.clear(); direction = null; guess = null; run = TrialRunUi(); clarity = ClarityUi(); publish() }
 
   private fun current() = StageKind.entries.indexOfFirst { it.name !in done }.let { if (it < 0) 10 else it }
 
@@ -137,6 +176,23 @@ class FakeJourneyViewModel(doneStages: Int = 0, private val badTrials: Boolean =
       fit?.let { listOf("Slope of the T–√L line: k = ${f(it.k, 3)} s/√m (r² = ${f(it.rSquared, 3)}).", "g = 4π² / k² = ${f(4 * PI * PI, 2)} / ${f(it.k * it.k, 3)} = ${f(it.g, 2)} m/s².", "Percentage error = ${f(it.errorPercent, 1)}%.") }.orEmpty(),
       fit?.let { "The value of g found is ${f(it.g, 2)} m/s², within ${f(it.errorPercent, 1)}% of 9.8 m/s²." }, listOf("Keep the swing small.", "Measure L to the middle of the phone.", "Let go gently."), listOf("The phone is not a point mass.", "Air resistance."), "Fake record (made-up numbers)",
     )
+    if (limeWater) {
+      val gases = listOf("Plain air (hand pump)", "Normal breath at rest", "Breath after 20 jumps")
+      val lTitles = listOf("Learn from the textbook", "Predict", "Set up, with AR", "Measure", "See your prediction", "Discover the law", "Explore the ideas", "Why?", "Quiz", "Lab record")
+      val lSubs = listOf("The test, the precipitate, and the balanced equation", "Which gas turns it milky fastest? Guess the breaths", "Glass, cross card, straw, dry phone stand, safety first", "Your phone watches the glass: it counts breaths and sees the milk", "Two glass tubes in AR: measured vs your guess", "3 gases · clarity curves · balanced atom count", "Settling, stirring, extra CO₂, egg shells, chalk", "Your tutor explains, using your own three trials", "Four questions", "Observations, 3-gas curves, equation, PDF share")
+      val lStages = StageKind.entries.mapIndexed { i, k -> StageUi(k, i + 1, lTitles[i], lSubs[i], when { k.name in done -> StageStatus.DONE; i == cur -> StageStatus.CURRENT; i < cur -> StageStatus.AVAILABLE; else -> StageStatus.LOCKED }) }
+      val fakeCurves = chemTrials.map { CurveSeriesUi(it.inputLabel, it.clarityCurve) }
+      return JourneyUiState(
+        status = LabStatus.READY, kind = ExperimentKind.LIME_WATER, experimentId = "chem-limewater",
+        title = "Lime Water: catching carbon dioxide", summary = "Fake chemistry chapter for previews and tests.",
+        chapter = "Chemical changes", chips = listOf("15 min", "Camera", "Microphone", "AR"), progress = done.size / 10f,
+        stages = lStages, current = StageKind.entries.getOrNull(cur), continueLabel = if (cur >= 10) "Review the chapter" else "Continue: ${lTitles[cur]}",
+        prediction = PredictionUi(DirectionUi("Which gas will turn the lime water milky fastest?", gases, direction, direction?.let { it == 2 }, if (direction != null) 2 else null, null), guess, null, null, null),
+        predictUnit = "breaths", predictMin = 1f, predictMax = 40f, predictStep = 1f, predictHasFormula = false,
+        trialInputLabels = gases, trials = chemTrials.toList(), nextTrialLabel = gases.getOrNull(chemTrials.size),
+        curves = fakeCurves, clarity = clarity, tutor = tutor,
+      )
+    }
     return JourneyUiState(
       status = LabStatus.READY, experimentId = "phys-pendulum", title = "The Simple Pendulum", summary = "Your phone becomes the pendulum. Predict, measure it for real, see the physics in AR, and discover T = 2π√(L/g) yourself.",
       chapter = "Motion and time", chips = listOf("15 min", "Motion sensor", "AR"), progress = done.size / 10f, stages = stages, current = StageKind.entries.getOrNull(cur),
