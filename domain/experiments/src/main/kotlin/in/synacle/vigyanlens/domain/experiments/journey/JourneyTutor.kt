@@ -49,6 +49,19 @@ constructor(
   suspend fun ask(spec: ExperimentSpec, progress: JourneyProgress, question: String, onPartial: (String, Target) -> Unit): Pair<String, Target>? =
     run(spec, progress, AiTask.FollowUpQuestion(spec.id, question), question, TutorEngine.DEFAULT_MAX_TOKENS, onPartial)
 
+  /**
+   * The best-matching passage of the student's own lesson, for when no AI could answer (phone too warm, no network): a misconception note first,
+   * cut at a sentence end. Plain lesson text, no AI, no numbers of our own. Null when nothing in the lesson matches.
+   */
+  suspend fun lessonAnswer(title: String, question: String): String? {
+    val hit = runCatching { lessons.search(question, 10) }.getOrDefault(emptyList()).sortedByDescending { it.chunk.source.contains("misconception") }.firstOrNull() ?: return null
+    val text = hit.chunk.text.removePrefix("$title: ").trim()
+    if (text.length <= MAX_LESSON_CHARS) return text.ifEmpty { null }
+    val cut = text.take(MAX_LESSON_CHARS)
+    val end = cut.lastIndexOf(". ")
+    return (if (end > 80) cut.take(end + 1) else cut.trimEnd() + "…")
+  }
+
   /** Personal feedback on the student's own three trials, shown on the Why? page. */
   suspend fun feedback(spec: ExperimentSpec, progress: JourneyProgress): Pair<String, Target>? {
     val prompt =
@@ -104,6 +117,7 @@ constructor(
   }
 
   private companion object {
+    const val MAX_LESSON_CHARS = 420
     val ABOUT_DATA = Regex("(?i)\\b(my|mine|our|measure\\w*|result\\w*|trial\\w*|graph\\w*|data|error|accura\\w*|g|breath\\w*|curve\\w*)\\b")
   }
 

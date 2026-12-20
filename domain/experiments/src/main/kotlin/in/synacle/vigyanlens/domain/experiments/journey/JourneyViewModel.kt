@@ -495,7 +495,9 @@ internal constructor(
     setTutor(TutorUi(question = q, streaming = true))
     tutorJob = viewModelScope.launch(dispatchers.default) {
       val r = tutor.ask(s, progress, q) { partial, t -> setTutor(TutorUi(q, partial, true, source(t))) }
-      setTutor(if (r == null) TutorUi(q, "", false, null, failed = true) else TutorUi(q, r.first, false, source(r.second)))
+      if (r != null) { setTutor(TutorUi(q, r.first, false, source(r.second))); return@launch }
+      val lesson = tutor.lessonAnswer(s.title, q)
+      setTutor(if (lesson != null) TutorUi(q, lesson, false, null, fromLesson = true) else TutorUi(q, "", false, null, failed = true))
     }
   }
 

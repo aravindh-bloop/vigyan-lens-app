@@ -49,8 +49,11 @@ internal object RoutingPolicy {
     val cloud = s.online && s.cloudConfigured
     val lowBattery = s.batteryPct in 0..LOW_BATTERY_PCT && !s.charging
     val healthy = s.quality.llmOnDeviceAllowed && !lowBattery
+    // The short text tutor (2 sentences) keeps running when Android reports thermal SEVERE (quality LOW); only CRITICAL or a low battery stop it.
+    // Heavy work (vision parts) still needs `healthy` (D-079; same rule as hand tracking in D-066).
+    val healthyForText = s.quality != QualityTier.CRITICAL && !lowBattery
     val tierRunsLlm = s.tier != DeviceTier.LOW
-    val deviceText = tierRunsLlm && s.modelDownloaded && healthy
+    val deviceText = tierRunsLlm && s.modelDownloaded && healthyForText
     val why = buildString {
       append("tier=").append(s.tier).append(", model=")
       append(if (s.modelLoaded) "loaded" else if (s.modelDownloaded) "downloaded" else "none")
