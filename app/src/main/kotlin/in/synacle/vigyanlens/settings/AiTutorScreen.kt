@@ -43,6 +43,15 @@ fun AiTutorScreen(onClose: () -> Unit, vm: AiTutorViewModel = hiltViewModel()) {
     Pill(stringResource(R.string.ai_back), false, onClose)
     Text(stringResource(R.string.ai_title), fontSize = 26.sp, fontWeight = FontWeight.ExtraBold, color = Ink)
     Text(stringResource(R.string.ai_intro), fontSize = 15.sp, color = Ink)
+    Card {
+      Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Column(Modifier.weight(1f)) {
+          Text(stringResource(R.string.ai_online_title), fontWeight = FontWeight.ExtraBold, color = Ink)
+          Text(stringResource(if (s.preferOnline) R.string.ai_online_on else R.string.ai_online_off), fontSize = 13.sp, color = Ink)
+        }
+        Switch(s.preferOnline, { vm.setPreferOnline(it) })
+      }
+    }
     if (!s.supported) {
       Text(stringResource(R.string.ai_unsupported), fontSize = 15.sp, color = Ink, fontWeight = FontWeight.SemiBold)
       return@Column

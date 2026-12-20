@@ -22,6 +22,9 @@ data class Config(
   val creditsApiKey: String? = null,
   val creditsTextModel: String? = null,
   val creditsVisionModel: String? = null,
+  /** USD per 1000 tokens, so the spend cap counts this provider (OpenRouter lists prices per million). */
+  val creditsCostInPer1k: Double = 0.0,
+  val creditsCostOutPer1k: Double = 0.0,
   /** Global spend cap in USD across paid providers; free tiers count as 0. */
   val spendCapUsd: Double = 5.0,
   val rateLimitPerMinute: Int = 20,
@@ -50,6 +53,8 @@ data class Config(
         creditsApiKey = s("CREDITS_API_KEY"),
         creditsTextModel = s("CREDITS_TEXT_MODEL"),
         creditsVisionModel = s("CREDITS_VISION_MODEL"),
+        creditsCostInPer1k = s("CREDITS_COST_IN_PER_1K")?.toDoubleOrNull() ?: d.creditsCostInPer1k,
+        creditsCostOutPer1k = s("CREDITS_COST_OUT_PER_1K")?.toDoubleOrNull() ?: d.creditsCostOutPer1k,
         spendCapUsd = s("SPEND_CAP_USD")?.toDoubleOrNull() ?: d.spendCapUsd,
         rateLimitPerMinute = s("RATE_LIMIT_PER_MINUTE")?.toIntOrNull() ?: d.rateLimitPerMinute,
         schemaDir = s("SCHEMA_DIR")?.let(::File) ?: d.schemaDir,

@@ -8,6 +8,7 @@ import `in`.synacle.vigyanlens.ai.llm.api.LlmModels
 import `in`.synacle.vigyanlens.ai.llm.api.ModelInstallState
 import `in`.synacle.vigyanlens.ai.llm.api.ModelManager
 import `in`.synacle.vigyanlens.ai.llm.api.ModelStatus
+import `in`.synacle.vigyanlens.ai.router.api.AiSettings
 import `in`.synacle.vigyanlens.core.common.api.DeviceProfileProvider
 import `in`.synacle.vigyanlens.core.common.api.Outcome
 import javax.inject.Inject
@@ -32,6 +33,8 @@ data class AiTutorUi(
   val message: String? = null,
   /** False when the phone's tier picked no on-device model (the tutor then uses the lesson text). */
   val supported: Boolean = true,
+  /** Online answers first (default); off = always use the phone's own model. */
+  val preferOnline: Boolean = true,
 )
 
 /**
@@ -41,14 +44,14 @@ data class AiTutorUi(
 @HiltViewModel
 class AiTutorViewModel
 @Inject
-constructor(private val models: ModelManager, device: DeviceProfileProvider) : ViewModel() {
+constructor(private val models: ModelManager, device: DeviceProfileProvider, private val settings: AiSettings) : ViewModel() {
   private val mobile = MutableStateFlow(false)
   private val note = MutableStateFlow<String?>(null)
   private val profile = device.profile
   private val model: LlmModel? get() = LlmModels.ALL.firstOrNull { it.id == profile.value.chosenLlmId }
 
   val ui: StateFlow<AiTutorUi> =
-    combine(models.statuses, mobile, note, profile) { statuses, m, n, _ -> build(statuses[model?.id], m, n) }
+    combine(models.statuses, mobile, note, profile, settings.useCloudForBetterAnswers) { statuses, m, n, _, online -> build(statuses[model?.id], m, n).copy(preferOnline = online) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), build(null, false, null))
 
   init { viewModelScope.launch { device.refresh(); models.refresh() } }
@@ -69,6 +72,8 @@ constructor(private val models: ModelManager, device: DeviceProfileProvider) : V
       message = message ?: s?.error?.let { "The download stopped: ${it.javaClass.simpleName.lowercase()}. Tap to try again." },
     )
   }
+
+  fun setPreferOnline(on: Boolean) { viewModelScope.launch { settings.setUseCloudForBetterAnswers(on) } }
 
   fun setAllowMobileData(on: Boolean) { mobile.value = on }
 

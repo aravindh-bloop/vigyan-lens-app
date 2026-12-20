@@ -261,3 +261,10 @@ Plan in `docs/SHOWLEARN_PLAN.md`. Same approach as the chemistry and pendulum AR
 - R8 breaks MediaPipe in release builds (protobuf field lookup by name, Flogger caller lookup by stack). Fixed with keep rules and `-dontobfuscate` (open-source app, no benefit from renaming). Found by running the release APK on the OnePlus, not by unit tests.
 - New Home → Settings → "Offline AI tutor" screen (download, progress, stop, remove, mobile-data switch) over the existing `ModelManager`; previously the only download UI was a debug screen.
 - Licence review of the two Google-hosted vision models is still open (Apache-2.0 per their model cards; confirm before a store release).
+
+## D-082: Online AI by default, on-device when offline (2026-12-20)
+- "Use online AI when connected" now defaults to **on** (was off, D-019). Router behaviour is unchanged and already tested: online and server configured → cloud first with the phone's model as fallback; offline, server not configured, or the switch turned off → the on-device model; then lesson text. Switch lives in Settings → Offline AI tutor.
+- Server provider: OpenRouter through the existing OpenAI-compatible "credits" provider (no new code path), model `google/gemma-4-26b-a4b-it` ($0.056 in / $0.169 out per M tokens). Chosen on 2026-12-20 by asking two real tutor questions of four candidates: Gemma 4 26B answered both correctly in 1.2–2.1 s and corrected the weight/period misconception; Mistral Small 24B also correct (backup); Qwen 3.7 Flash returned empty text, DeepSeek V4 Flash returned 402, the free reasoning models returned empty text.
+- Server price settings added (`CREDITS_COST_*_PER_1K`) so `SPEND_CAP_USD` counts this provider.
+- The app gets the server URL from Gradle property `vigyan.serverUrl` (public https URL of the Render service, no key). Home sends one `GET /health` per process to wake a sleeping free instance.
+- Deployment: `render.yaml` Blueprint; `CREDITS_API_KEY` is `sync: false`, entered in the Render dashboard only.

@@ -66,6 +66,7 @@ fun VigyanLensNavHost(
         },
       ) {
         composable(Routes.HOME) {
+          androidx.compose.runtime.LaunchedEffect(Unit) { `in`.synacle.vigyanlens.ServerWarmUp.ping() }
           // Developer tools live in the Home settings sheet (top right), debug builds only.
           val tutorAction = HomeToolAction("Offline AI tutor", "Works with no internet") { navController.navigate(Routes.AI_TUTOR) }
           val tools = listOf(tutorAction) +

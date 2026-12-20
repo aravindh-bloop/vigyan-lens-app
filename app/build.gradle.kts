@@ -47,7 +47,8 @@ android {
     versionName = "0.1.0"
     // Our server. No API keys ever live in the app; the server holds them. Empty = cloud off
     // (release until a deploy target is chosen).
-    buildConfigField("String", "SERVER_BASE_URL", "\"\"")
+    // Public URL of our server (holds the AI keys; the app never does). Set `vigyan.serverUrl` in gradle.properties or with -Pvigyan.serverUrl=...
+    buildConfigField("String", "SERVER_BASE_URL", "\"${providers.gradleProperty("vigyan.serverUrl").getOrElse("")}\"")
   }
 
   buildFeatures { buildConfig = true }
@@ -130,4 +131,4 @@ dependencies {
 }
 
 // Every variant needs the vision models in its assets.
-tasks.configureEach { if (name.startsWith("merge") && name.endsWith("Assets")) dependsOn(fetchVisionModels) }
+tasks.configureEach { if ((name.startsWith("merge") && name.endsWith("Assets")) || name.contains("lint", ignoreCase = true) || name.contains("Lint")) dependsOn(fetchVisionModels) }

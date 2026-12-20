@@ -74,8 +74,8 @@ interface AiRouter {
 }
 
 /**
- * User AI preferences. "Use cloud for better answers" defaults to off: everything runs on the
- * phone. The Settings toggle (WORLD UI) writes it; the router (BRAIN) reads it.
+ * User AI preferences. "Use cloud for better answers" defaults to on: answers come from the
+ * server when the phone is online and the server is configured, and from the phone otherwise. The Settings toggle (WORLD UI) writes it; the router (BRAIN) reads it.
  */
 interface AiSettings {
   val useCloudForBetterAnswers: StateFlow<Boolean>

@@ -4,9 +4,12 @@
     <string name="debug_tools">Developer tools</string>
 
     <!-- Offline AI tutor (Settings) -->
+    <string name="ai_online_title">Use online AI when connected</string>
+    <string name="ai_online_on">Answers come from our server when you are online, and from your phone when you are not.</string>
+    <string name="ai_online_off">Every answer is made on your phone. Nothing leaves it.</string>
     <string name="ai_back">‹ Back</string>
     <string name="ai_title">Offline AI tutor</string>
-    <string name="ai_intro">Your tutor can run on this phone with no internet. Get it once and every answer stays on your phone. Without it, the tutor shows the matching part of your lesson.</string>
+    <string name="ai_intro">The tutor answers online by default. Get the offline tutor once and it also works with no internet, and every answer stays on your phone. With neither, it shows the matching part of your lesson.</string>
     <string name="ai_unsupported">This phone does not have enough memory for the offline tutor. The tutor will show the matching part of your lesson instead.</string>
     <string name="ai_size">Download size: %1$s</string>
     <string name="ai_not_downloaded">Not on this phone yet.</string>

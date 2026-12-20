@@ -44,7 +44,7 @@ class ServerDeps(
       if (config.fakeProvider) return ServerDeps(config, listOf(FakeProvider()))
       val http = HttpClient(CIO) { install(HttpTimeout) { requestTimeoutMillis = 30_000 } }
       val credits =
-        OpenAiCompatibleProvider("credits", config.creditsBaseUrl ?: "", config.creditsApiKey, config.creditsTextModel, config.creditsVisionModel, config.creditsEnabled, http)
+        OpenAiCompatibleProvider("credits", config.creditsBaseUrl ?: "", config.creditsApiKey, config.creditsTextModel, config.creditsVisionModel, config.creditsEnabled, http, config.creditsCostInPer1k, config.creditsCostOutPer1k)
       val groq = OpenAiCompatibleProvider("groq", "https://api.groq.com/openai/v1", config.groqApiKey, config.groqTextModel, config.groqVisionModel, true, http)
       val gemini = GeminiProvider(config.geminiApiKey, config.geminiTextModel, config.geminiVisionModel, http)
       return ServerDeps(config, textProviders = listOf(credits, groq, gemini), visionProviders = listOf(credits, gemini, groq))

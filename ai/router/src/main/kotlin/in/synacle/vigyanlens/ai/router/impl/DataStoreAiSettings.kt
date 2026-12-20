@@ -17,15 +17,15 @@ import kotlinx.coroutines.launch
 
 private val Context.aiSettingsStore by preferencesDataStore(name = "ai_settings")
 
-/** "Use cloud for better answers", stored in DataStore; default **off** (D-019). */
+/** "Use cloud for better answers", stored in DataStore; default **on** (D-082): online first, the on-device model when offline or when the student turns it off. */
 @Singleton
 internal class DataStoreAiSettings @Inject constructor(@ApplicationContext private val context: Context, dispatchers: AppDispatchers) : AiSettings {
-  private val _useCloud = MutableStateFlow(false)
+  private val _useCloud = MutableStateFlow(true)
   override val useCloudForBetterAnswers: StateFlow<Boolean> = _useCloud
 
   init {
     CoroutineScope(SupervisorJob() + dispatchers.io).launch {
-      context.aiSettingsStore.data.collect { _useCloud.value = it[KEY] ?: false }
+      context.aiSettingsStore.data.collect { _useCloud.value = it[KEY] ?: true }
     }
   }
 
