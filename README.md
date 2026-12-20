@@ -17,7 +17,7 @@ Download `vigyan-lens-0.1.0.apk` from the [latest release](../../releases/latest
 file manager, open the file and install. Camera and microphone permissions are asked only when a feature needs them.
 The APK is 73 MB and already includes the hand-tracking and object-spotting models, so it works offline for everything except the
 optional AI tutor model (2.5 GB). Get that one from Home → Settings → **Offline AI tutor** on Wi-Fi; without it the tutor answers
-from the lesson text, labelled "From your lesson". Cloud features switch on only when a server URL is configured; the app is fully usable without.
+from the lesson text, labelled "From your lesson". Answers come from our server (Groq, with Gemini as backup) when the phone is online, and from the on-device model or the lesson text when it is not. The first online answer after a quiet period can take up to a minute while the free server wakes.
 
 ## What you can do
 
