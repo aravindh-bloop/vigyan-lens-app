@@ -268,3 +268,4 @@ Plan in `docs/SHOWLEARN_PLAN.md`. Same approach as the chemistry and pendulum AR
 - OpenRouter was tried first (`google/gemma-4-26b-a4b-it`, correct and fast) but its account balance was empty (HTTP 402), so it stays wired but off (`CREDITS_*`, with price settings so the spend cap counts it).
 - The app gets the server URL from Gradle property `vigyan.serverUrl` (public https URL of the Render service, no key). Home sends one `GET /health` per process to wake a sleeping free instance.
 - Deployment: `render.yaml` Blueprint.
+- **Deviation noted for D-081:** the release APK is now 73 MB, above the 30 MB "base APK (no models)" budget in PERFORMANCE_RULES §1, because the two small vision models (26 MB) are bundled so a fresh install works. Code and resources alone are about 47 MB. Reducing it (App Bundle per-ABI, dropping unused libraries) is on the roadmap; the 2.5 GB language model stays out of the APK.
