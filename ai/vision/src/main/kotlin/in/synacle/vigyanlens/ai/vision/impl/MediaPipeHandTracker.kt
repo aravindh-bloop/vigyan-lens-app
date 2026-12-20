@@ -63,6 +63,7 @@ internal class MediaPipeHandTracker(private val context: Context, private val mo
       destroyNative()
       if (token != generation.get()) return@launch
       this@MediaPipeHandTracker.config = config
+      AssetModel.ensure(context, "vision/hand_landmarker.task", model)
       if (!model.isFile) {
         mutable.value = HandTrackingState(status = HandTrackingStatus.UNAVAILABLE, error = "MODEL_MISSING")
         return@launch

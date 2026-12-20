@@ -139,6 +139,7 @@ internal class MediaPipeObjectSpotter(private val context: Context, private val 
 
   /** Null when the model file is present and its hash matches; otherwise the reason. */
   private fun check(): String? {
+    AssetModel.ensure(context, "vision/efficientnet_lite0.tflite", model)
     if (!model.isFile) return "MODEL_MISSING"
     val digest = MessageDigest.getInstance("SHA-256")
     val ok = runCatching { model.inputStream().use { s -> val b = ByteArray(8192); while (true) { val n = s.read(b); if (n < 0) break; digest.update(b, 0, n) } } }.isSuccess

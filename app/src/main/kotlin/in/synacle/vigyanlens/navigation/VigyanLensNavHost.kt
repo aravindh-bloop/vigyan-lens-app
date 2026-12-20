@@ -67,7 +67,8 @@ fun VigyanLensNavHost(
       ) {
         composable(Routes.HOME) {
           // Developer tools live in the Home settings sheet (top right), debug builds only.
-          val tools =
+          val tutorAction = HomeToolAction("Offline AI tutor", "Get the tutor that works with no internet") { navController.navigate(Routes.AI_TUTOR) }
+          val tools = listOf(tutorAction) +
             if (BuildConfig.DEBUG)
               listOf(
                 HomeToolAction("Old 9-phase lab (debug)", "The previous lab screen") { navController.navigate(Routes.lab("phys-pendulum")) },
@@ -131,6 +132,7 @@ fun VigyanLensNavHost(
             onClose = { navController.popBackStack() },
           )
         }
+        composable(Routes.AI_TUTOR) { `in`.synacle.vigyanlens.settings.AiTutorScreen(onClose = { navController.popBackStack() }) }
         composable(Routes.SHOW_LEARN) { ShowLearnRoute(onClose = { navController.popBackStack() }) }
         composable(Routes.AR_STAGE) { ArStageScreen(onClose = { navController.popBackStack() }, allowDebugOverlay = BuildConfig.DEBUG) }
         composable(Routes.SUBJECT) { entry ->
@@ -156,6 +158,7 @@ object Routes {
   const val HOME = "home"
   const val AR_STAGE = "ar/stage"
   const val SHOW_LEARN = "showlearn"
+  const val AI_TUTOR = "settings/ai-tutor"
   const val CHAPTER = "chapter/{id}"
   const val AR_PENDULUM = "ar/pendulum/{l}/{t}/{g}"
   const val AR_LIME = "ar/lime/{m}/{g}/{nc}"

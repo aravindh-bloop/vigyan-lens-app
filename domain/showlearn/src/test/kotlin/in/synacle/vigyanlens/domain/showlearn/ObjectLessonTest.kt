@@ -50,6 +50,9 @@ class ObjectLessonTest {
     assertTrue(wind.first().text, wind.first().text.contains("air", ignoreCase = true))
     val motor = ObjectNotes.best(fan, "what is inside the motor?", 3)
     assertTrue(motor.any { it.text.contains("motor", ignoreCase = true) })
+    // Everyday words map to the lesson's words.
+    val breeze = ObjectNotes.best(fan, "why does it make a breeze?", 2)
+    assertTrue(breeze.first().text, breeze.first().text.contains("air", ignoreCase = true))
     // No content words: the first steps, in order.
     assertEquals(fan.steps.first(), ObjectNotes.best(fan, "how does it work?", 3).first().text)
   }

@@ -253,7 +253,16 @@ internal object FanArt {
         out += Callout(i, parts[i].name, parts[i].role, pt, Offset(cx, y), sz)
       }
     }
-    return out.sortedBy { it.index }
+    // A stack that ran past the bottom edge (many labels on one side) slides up as a whole, but never above the top.
+    val bySide = out.groupBy { it.pillTopLeft.x < center.x }
+    val fixed = ArrayList<Callout>()
+    for ((_, list) in bySide) {
+      val sorted = list.sortedBy { it.pillTopLeft.y }
+      val overflow = sorted.last().let { it.pillTopLeft.y + it.pillSize.height - bottom }
+      val shift = if (overflow > 0f) min(overflow, (sorted.first().pillTopLeft.y - top).coerceAtLeast(0f)) else 0f
+      sorted.forEach { fixed += it.copy(pillTopLeft = it.pillTopLeft.copy(y = it.pillTopLeft.y - shift)) }
+    }
+    return fixed.sortedBy { it.index }
   }
 
   /** Which labels a step talks about: a part or x-ray label is lit when one of its words (4+ letters) appears in the step. */

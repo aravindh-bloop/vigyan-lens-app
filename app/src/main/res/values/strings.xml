@@ -2,4 +2,25 @@
 <resources>
     <string name="app_name" translatable="false">VIGYAN LENS</string>
     <string name="debug_tools">Developer tools</string>
+
+    <!-- Offline AI tutor (Settings) -->
+    <string name="ai_back">‹ Back</string>
+    <string name="ai_title">Offline AI tutor</string>
+    <string name="ai_intro">Your tutor can run on this phone with no internet. Get it once and every answer stays on your phone. Without it, the tutor shows the matching part of your lesson.</string>
+    <string name="ai_unsupported">This phone does not have enough memory for the offline tutor. The tutor will show the matching part of your lesson instead.</string>
+    <string name="ai_size">Download size: %1$s</string>
+    <string name="ai_not_downloaded">Not on this phone yet.</string>
+    <string name="ai_paused">The download was paused. You can continue where it stopped.</string>
+    <string name="ai_download">Download (%1$s)</string>
+    <string name="ai_resume">Continue download</string>
+    <string name="ai_cancel">Stop</string>
+    <string name="ai_remove">Remove from this phone</string>
+    <string name="ai_ready">Ready. Your tutor works offline.</string>
+    <string name="ai_ready_sideloaded">Ready. Your tutor works offline (installed from a computer).</string>
+    <string name="ai_waiting_wifi">Waiting for Wi-Fi…</string>
+    <string name="ai_verifying">Checking the file…</string>
+    <string name="ai_downloading">Downloading… %1$d%%</string>
+    <string name="ai_mobile_title">Use mobile data</string>
+    <string name="ai_mobile_body">Off by default. The file is large, so Wi-Fi is recommended.</string>
+    <string name="ai_privacy">Nothing is downloaded until you tap Download. Your questions and photos are not uploaded when the tutor runs on your phone.</string>
 </resources>

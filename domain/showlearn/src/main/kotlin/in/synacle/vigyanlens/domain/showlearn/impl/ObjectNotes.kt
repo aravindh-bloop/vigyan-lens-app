@@ -33,8 +33,15 @@ internal object ObjectNotes {
     return (if (hits.isEmpty()) notes else hits.map { it.second }).take(k)
   }
 
+  /** Everyday words students use for ideas the lessons word differently ("wind" and "breeze" are the air the blades push). */
+  private val SYNONYMS = mapOf(
+    "wind" to "air", "breeze" to "air", "blow" to "air", "draught" to "air", "cool" to "sweat", "cold" to "sweat", "hot" to "sweat",
+    "rotate" to "spin", "turn" to "spin", "round" to "spin", "wing" to "blade", "propeller" to "blade", "wire" to "coil", "magnet" to "magnetic",
+    "electricity" to "current", "power" to "current", "switch" to "current",
+  )
+
   fun words(text: String): Set<String> =
-    Regex("[a-z]+").findAll(text.lowercase()).map { stem(it.value) }.filter { it.length > 2 && it !in STOP }.toSet()
+    Regex("[a-z]+").findAll(text.lowercase()).map { stem(it.value) }.map { SYNONYMS[it] ?: it }.filter { it.length > 2 && it !in STOP }.toSet()
 
   private fun stem(w: String) = when {
     w.length > 5 && w.endsWith("ing") -> w.dropLast(3)
