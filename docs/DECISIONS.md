@@ -263,8 +263,8 @@ Plan in `docs/SHOWLEARN_PLAN.md`. Same approach as the chemistry and pendulum AR
 - Licence review of the two Google-hosted vision models is still open (Apache-2.0 per their model cards; confirm before a store release).
 
 ## D-082: Online AI by default, on-device when offline (2026-12-20)
-- "Use online AI when connected" now defaults to **on** (was off, D-019). Router behaviour is unchanged and already tested: online and server configured → cloud first with the phone's model as fallback; offline, server not configured, or the switch turned off → the on-device model; then lesson text. Switch lives in Settings → Offline AI tutor.
-- Server provider: OpenRouter through the existing OpenAI-compatible "credits" provider (no new code path), model `google/gemma-4-26b-a4b-it` ($0.056 in / $0.169 out per M tokens). Chosen on 2026-12-20 by asking two real tutor questions of four candidates: Gemma 4 26B answered both correctly in 1.2–2.1 s and corrected the weight/period misconception; Mistral Small 24B also correct (backup); Qwen 3.7 Flash returned empty text, DeepSeek V4 Flash returned 402, the free reasoning models returned empty text.
-- Server price settings added (`CREDITS_COST_*_PER_1K`) so `SPEND_CAP_USD` counts this provider.
+- "Use online AI when connected" now defaults to **on** (was off, D-019). Router behaviour is unchanged and already tested: online and server configured -> cloud first with the phone's model as fallback; offline, server not configured, or the switch turned off -> the on-device model; then lesson text. The switch lives in Settings -> Offline AI tutor.
+- Server providers (free tiers, no spend): **Groq** `qwen/qwen3.8-27b` for text (median 215 ms through the server on 2026-12-20, both test questions answered correctly) with **Gemini** `gemini-3.1-flash-lite` as backup and for vision. Both keys are Render secrets (`sync: false`).
+- OpenRouter was tried first (`google/gemma-4-26b-a4b-it`, correct and fast) but its account balance was empty (HTTP 402), so it stays wired but off (`CREDITS_*`, with price settings so the spend cap counts it).
 - The app gets the server URL from Gradle property `vigyan.serverUrl` (public https URL of the Render service, no key). Home sends one `GET /health` per process to wake a sleeping free instance.
-- Deployment: `render.yaml` Blueprint; `CREDITS_API_KEY` is `sync: false`, entered in the Render dashboard only.
+- Deployment: `render.yaml` Blueprint.

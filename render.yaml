@@ -1,5 +1,6 @@
 # Render Blueprint for the VIGYAN LENS server (Ktor). Holds the AI keys so the app never does.
-# Deploy: Render dashboard → New → Blueprint → pick this repo → enter CREDITS_API_KEY when asked → Apply.
+# Deploy: Render dashboard → New → Blueprint → pick this repo → enter the two keys when asked → Apply.
+# Text answers: Groq first, Gemini as backup. Vision: Gemini. Both on free tiers (no spend).
 services:
   - type: web
     name: vigyan-lens-server
@@ -10,21 +11,20 @@ services:
     healthCheckPath: /health
     autoDeploy: true
     envVars:
+      - key: GROQ_TEXT_MODEL
+        value: qwen/qwen3.8-27b
+      - key: GEMINI_TEXT_MODEL
+        value: gemini-3.1-flash-lite
+      - key: GEMINI_VISION_MODEL
+        value: gemini-3.1-flash-lite
       - key: CREDITS_ENABLED
-        value: "true"
-      - key: CREDITS_BASE_URL
-        value: https://openrouter.ai/api/v1
-      - key: CREDITS_TEXT_MODEL
-        value: google/gemma-4-26b-a4b-it
-      # OpenRouter prices in USD per 1000 tokens, so SPEND_CAP_USD really limits spend.
-      - key: CREDITS_COST_IN_PER_1K
-        value: "0.000056"
-      - key: CREDITS_COST_OUT_PER_1K
-        value: "0.000169"
+        value: "false"
       - key: SPEND_CAP_USD
         value: "5"
       - key: RATE_LIMIT_PER_MINUTE
         value: "20"
-      # Secret: asked for in the dashboard, never stored in this file.
-      - key: CREDITS_API_KEY
+      # Secrets: asked for in the dashboard, never stored in this file.
+      - key: GROQ_API_KEY
+        sync: false
+      - key: GEMINI_API_KEY
         sync: false

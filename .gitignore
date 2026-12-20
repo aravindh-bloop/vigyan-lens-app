@@ -37,3 +37,4 @@ server/logs/
 *.onnx
 *.glb
 *.ktx2
+dist/
