@@ -242,7 +242,7 @@ internal class MediaPipeHandTracker(private val context: Context, private val mo
 }
 
 /** Downsampled NV21 -> upright RGB. Buffers are reused and conversion stays off rendering thread. */
-private fun convertRgb(frame: CopiedCameraFrame, output: ByteArray) {
+internal fun convertRgb(frame: CopiedCameraFrame, output: ByteArray) {
   val w = frame.width; val h = frame.height; val data = frame.nv21
   val outW = if (frame.rotationDegrees % 180 == 0) w else h
   for (y in 0 until h) for (x in 0 until w) {

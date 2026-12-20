@@ -11,6 +11,9 @@ dependencies {
   api(project(":core:common"))
   api(project(":ai:router"))
   implementation(project(":ai:cloud"))
+  api(project(":ai:llm"))
+  api(project(":platform:speech"))
+  api(libs.androidx.lifecycle.viewmodel.ktx)
   implementation(libs.kotlinx.serialization.json)
 }
 

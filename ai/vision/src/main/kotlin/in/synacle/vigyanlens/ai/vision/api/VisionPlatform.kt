@@ -9,4 +9,9 @@ object VisionPlatform {
   fun handTracker(context: Context): HandTracker = MediaPipeHandTracker(
     context.applicationContext, File(context.filesDir, "vision/hand_landmarker.task"),
   )
+
+  /** Show & Learn object spotter; its model is provisioned separately to files/vision/efficientnet_lite0.tflite. */
+  fun objectSpotter(context: Context): ObjectSpotter = `in`.synacle.vigyanlens.ai.vision.impl.MediaPipeObjectSpotter(
+    context.applicationContext, File(context.filesDir, "vision/efficientnet_lite0.tflite"),
+  )
 }

@@ -80,8 +80,8 @@ fun VigyanLensNavHost(
           HomeScreen(
             onSubjectSelected = { subject ->
               Log.i("VL_Nav", "open ${subject.name}")
-              // Show & Learn is AR: it opens the AR stage (the teammate's virtual lab). Other subjects list their lessons.
-              if (subject == HomeSubject.SHOW_LEARN) navController.navigate(Routes.AR_STAGE) else navController.navigate(Routes.subject(subject.name))
+              // Show & Learn opens the camera: point at a fan, ask, and learn in AR (docs/SHOWLEARN_PLAN.md). Other subjects list their lessons.
+              if (subject == HomeSubject.SHOW_LEARN) navController.navigate(Routes.SHOW_LEARN) else navController.navigate(Routes.subject(subject.name))
             },
             toolActions = tools,
           )
@@ -131,6 +131,7 @@ fun VigyanLensNavHost(
             onClose = { navController.popBackStack() },
           )
         }
+        composable(Routes.SHOW_LEARN) { ShowLearnRoute(onClose = { navController.popBackStack() }) }
         composable(Routes.AR_STAGE) { ArStageScreen(onClose = { navController.popBackStack() }, allowDebugOverlay = BuildConfig.DEBUG) }
         composable(Routes.SUBJECT) { entry ->
           val subject = HomeSubject.entries.firstOrNull { it.name == entry.arguments?.getString("id") } ?: HomeSubject.PHYSICS
@@ -154,6 +155,7 @@ fun VigyanLensNavHost(
 object Routes {
   const val HOME = "home"
   const val AR_STAGE = "ar/stage"
+  const val SHOW_LEARN = "showlearn"
   const val CHAPTER = "chapter/{id}"
   const val AR_PENDULUM = "ar/pendulum/{l}/{t}/{g}"
   const val AR_LIME = "ar/lime/{m}/{g}/{nc}"

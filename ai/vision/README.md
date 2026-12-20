@@ -20,3 +20,8 @@ Production must integrate version/hash-verified asset packs and user-visible fir
 ## Step 5 gesture boundary
 
 GestureRecognizer exposes timestamped, normalized pinch and angular samples; the app maps these to HandInteraction commands. InteractionMachine owns transitions separately from renderer hit testing and plane-constrained transforms. One hand only; ambiguity/loss cancels and requires open-hand rearming. No new inference or camera pipeline. Physical acceptance remains in REAL_DEVICE_CHECKLIST.md.
+
+## Object spotter (Show & Learn)
+
+`ObjectSpotter` (`VisionPlatform.objectSpotter`) runs MediaPipe ImageClassifier, EfficientNet-Lite0 float32 v1, IMAGE mode, CPU, at most 4 frames a second (2 at thermal SEVERE, none at CRITICAL), on the same copied-frame seam as hands. Provision the official file to app-private `files/vision/efficientnet_lite0.tflite`: https://storage.googleapis.com/mediapipe-models/image_classifier/efficientnet_lite0/float32/1/efficientnet_lite0.tflite (**18,582,189 bytes**, SHA-256 **6c7ab0a6e5dcbf38a8c33b960996a55a3b4300b36a018c4545801de3a3c8bde0**). A missing or wrong file gives UNAVAILABLE, and the Show & Learn screen offers the manual "This is a fan" path. `SpotVoter` is the pure vote that decides when a sighting is sure. Licence review pending before bundling.
+
