@@ -89,4 +89,12 @@
   <string name="lime_ghost_tube">Move the red tube into the highlighted beaker</string>
   <string name="lime_ghost_card">Move the cross card onto the green square to snap it in</string>
   <string name="lime_ghost_gas">Tap CO₂ + to start or add gas</string>
+  <string name="lime_start_with_mic">Start with voice or blow</string>
+  <string name="lime_voice_blow_setup">Place the tube and cross card first, then start with voice or blow here.</string>
+  <string name="lime_voice_blow_hint">Use your microphone to add puffs while watching the beaker. Each short sound or gentle blow adds one simulated puff.</string>
+  <string name="lime_voice_blow_listening">Listening: say ah or blow gently for about half a second, then pause before the next puff. Watch the cross and clarity change.</string>
+  <string name="lime_enable_voice">Enable voice / blow</string>
+  <string name="lime_pause_voice">Listening - tap to pause</string>
+  <string name="lime_voice_paused">Tap Enable voice / blow, then say ah or blow gently to add a puff.</string>
+  <string name="lime_voice_puffs">Puffs detected: %1$d</string>
 </resources>

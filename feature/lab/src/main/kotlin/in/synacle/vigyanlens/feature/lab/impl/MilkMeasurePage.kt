@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,9 +61,14 @@ internal fun MilkMeasurePage(s: JourneyUiState, j: JourneyController, onClose: (
   var running by remember(trial, s.redoTrialNo, s.trials.size) { mutableStateOf(false) }
   var cameraOn by remember { mutableStateOf(false) }
   var cameraFailed by remember { mutableStateOf(false) }
-  var micGranted by remember { mutableStateOf(ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) }
   val cameraPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { cameraOn = it }
-  val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { micGranted = it }
+  var startWithMicRequested by remember { mutableStateOf(false) }
+  val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+    if (it && startWithMicRequested && !done && bench.step == LimeBenchStep.READY) {
+      if (running) j.setChemistryMicrophoneEnabled(true) else running = true
+    }
+    startWithMicRequested = false
+  }
   LaunchedEffect(Unit) {
       if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) cameraOn = true
       else cameraPermission.launch(Manifest.permission.CAMERA)
@@ -129,6 +135,46 @@ internal fun MilkMeasurePage(s: JourneyUiState, j: JourneyController, onClose: (
       hands = hands,
     )
     }
+    if (!done) {
+      Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).background(VlColors.Cream).padding(12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(when {
+          running && s.clarity.micActive -> R.string.lime_voice_blow_listening
+          running -> R.string.lime_voice_paused
+          !ready -> R.string.lime_voice_blow_setup
+          else -> R.string.lime_voice_blow_hint
+        }), style = MaterialTheme.typography.bodySmall, color = VlColors.SkyDeep)
+        if (!running) {
+          val action = stringResource(when (bench.step) {
+            LimeBenchStep.POUR -> R.string.lime_pour
+            LimeBenchStep.TUBE -> R.string.lime_insert_tube
+            LimeBenchStep.CARD -> R.string.lime_place_card
+            LimeBenchStep.READY -> R.string.lime_start
+          })
+          VlPrimaryButton(action, { if (ready) running = true else bench = bench.prepareNext() }, Modifier.fillMaxWidth())
+        } else {
+          VlPrimaryButton(stringResource(if (s.clarity.micActive) R.string.lime_pause_voice else R.string.lime_enable_voice), {
+            if (s.clarity.micActive) {
+              j.setChemistryMicrophoneEnabled(false)
+            } else if (ContextCompat.checkSelfPermission(context, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+              j.stopSpeaking()
+              j.setChemistryMicrophoneEnabled(true)
+            } else {
+              startWithMicRequested = true
+              micPermission.launch(Manifest.permission.RECORD_AUDIO)
+            }
+          }, Modifier.fillMaxWidth())
+          if (s.clarity.micActive) {
+            LinearProgressIndicator(
+              progress = { ((s.clarity.dbLevel + 60f) / 45f).coerceIn(0f, 1f) },
+              modifier = Modifier.fillMaxWidth(),
+            )
+            Text(stringResource(R.string.lime_voice_puffs, breaths), style = MaterialTheme.typography.titleMedium, color = VlColors.SkyDeep)
+          }
+          VlSecondaryButton(stringResource(R.string.lime_save_clear), { j.finishNoChangeTrial() }, Modifier.fillMaxWidth(), enabled = breaths > 0)
+        }
+      }
+    }
     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
       LimeReading(stringResource(R.string.lime_clarity), stringResource(R.string.lime_percent, clarity.toInt()), Modifier.weight(1f))
       LimeReading(stringResource(if (trial == 0) R.string.lime_pumps else R.string.lime_breaths), breaths.toString(), Modifier.weight(1f))
@@ -143,21 +189,7 @@ internal fun MilkMeasurePage(s: JourneyUiState, j: JourneyController, onClose: (
       Text(stringResource(R.string.lime_complete), style = MaterialTheme.typography.titleLarge, color = VlColors.GrassDeep)
       VlPrimaryButton(stringResource(R.string.lime_continue), { j.completeStage(StageKind.MEASURE); onClose() }, Modifier.fillMaxWidth())
     } else {
-      if (!running) {
-        val action = stringResource(when (bench.step) {
-          LimeBenchStep.POUR -> R.string.lime_pour
-          LimeBenchStep.TUBE -> R.string.lime_insert_tube
-          LimeBenchStep.CARD -> R.string.lime_place_card
-          LimeBenchStep.READY -> R.string.lime_start
-        })
-        VlPrimaryButton(action, { if (ready) running = true else bench = bench.prepareNext() }, Modifier.fillMaxWidth())
-      } else {
-        VlPrimaryButton(stringResource(if (trial == 0) R.string.lime_add_air else R.string.lime_add_breath), { j.addManualBreath() }, Modifier.fillMaxWidth())
-        VlSecondaryButton(stringResource(R.string.lime_save_clear), { j.finishNoChangeTrial() }, Modifier.fillMaxWidth(), enabled = breaths > 0)
-      }
       VlSecondaryButton(stringResource(R.string.lime_reset), { j.stopChemistryTrial(); running = false; bench = LimeBenchState() }, Modifier.fillMaxWidth())
-      if (!running && !micGranted) VlSecondaryButton(stringResource(R.string.lime_enable_mic), { micPermission.launch(Manifest.permission.RECORD_AUDIO) }, Modifier.fillMaxWidth())
-      if (running) Text(stringResource(if (s.clarity.micActive) R.string.lime_mic_on else R.string.lime_touch_mode), style = MaterialTheme.typography.labelMedium, color = VlColors.SkyDeep)
     }
     Text(stringResource(R.string.lime_equation), style = MaterialTheme.typography.titleMedium, color = VlColors.SkyDeep)
     Text(stringResource(R.string.lime_safety), style = MaterialTheme.typography.bodySmall, color = VlColors.Muted)

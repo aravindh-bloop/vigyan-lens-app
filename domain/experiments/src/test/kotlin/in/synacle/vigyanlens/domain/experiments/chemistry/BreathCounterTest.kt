@@ -56,4 +56,20 @@ class BreathCounterTest {
     assertEquals(1, feed(c, seq))
     assertEquals(1, c.count)
   }
+
+  @Test
+  fun soundModeCountsVoiceAndBlowSeparatedByQuiet() {
+    val c = BreathCounter(minLowBandRatio = 0f)
+    val seq = quiet(0, 5) + blow(500, 8, lowRatio = 0.25f) +
+      quiet(1300, 5) + blow(1800, 8) + quiet(2600, 5)
+    assertEquals(2, feed(c, seq))
+  }
+
+  @Test
+  fun soundModeStillIgnoresShortClicksAndCountsLongVoiceOnce() {
+    val c = BreathCounter(minLowBandRatio = 0f)
+    val seq = quiet(0, 5) + blow(500, 2, lowRatio = 0.25f) +
+      quiet(700, 5) + blow(1200, 30, lowRatio = 0.25f) + quiet(4200, 5)
+    assertEquals(1, feed(c, seq))
+  }
 }

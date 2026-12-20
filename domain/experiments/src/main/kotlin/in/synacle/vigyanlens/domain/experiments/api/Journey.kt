@@ -266,6 +266,8 @@ interface JourneyController {
 
   fun stopChemistryTrial() {}
 
+  fun setChemistryMicrophoneEnabled(enabled: Boolean) {}
+
   fun updateCrossBox(x: Float, y: Float, size: Float) {}
 
   fun confirmCrossSeen() {}

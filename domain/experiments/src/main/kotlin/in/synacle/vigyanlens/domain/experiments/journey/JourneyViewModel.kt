@@ -145,7 +145,9 @@ internal constructor(
   // ---- Lime Water (chemistry) live measurement ----
 
   private val milkAnalyzer = MilkAnalyzer()
-  private val breathCounter = BreathCounter()
+  // The virtual bench accepts spoken sounds as well as blows; duration and
+  // quiet-gap checks still count each sustained sound only once.
+  private val breathCounter = BreathCounter(minLowBandRatio = 0f)
   private var chemJob: Job? = null
   private var chemDemoJob: Job? = null
   private var lastMilkSample: MilkSample? = null
@@ -191,10 +193,20 @@ internal constructor(
       1 -> "AR beaker ready. Blow gently toward the mic or tap Blow into AR straw."
       else -> "AR beaker ready. Do 20 jumps, then blow toward the mic or tap Blow into AR straw."
     }
+    setChemistryMicrophoneEnabled(true)
+    publishClarity(prompt)
+  }
+
+  override fun setChemistryMicrophoneEnabled(enabled: Boolean) {
+    if (!chemCameraActive || chemDemoMode) return
+    chemJob?.cancel(); chemJob = null
+    chemMicActive = false
     val audio = audioLevels
-    if (audio != null && audio.hasPermission()) {
+    val currentSpec = spec ?: return
+    val label = JourneyEngine.state(currentSpec, progress, today()).nextTrialLabel ?: return
+    if (enabled && audio != null && audio.hasPermission()) {
+      breathCounter.reset()
       chemMicActive = true
-      publishClarity(prompt)
       chemJob = viewModelScope.launch(dispatchers.default) {
         audio.levels().collect { sample ->
           chemDbLevel = sample.rmsDbfs
@@ -205,10 +217,8 @@ internal constructor(
           }
         }
       }
-    } else {
-      chemCountedByHand = true
-      publishClarity("$prompt (Mic off — use the button.)")
     }
+    publishClarity()
   }
 
   /**
