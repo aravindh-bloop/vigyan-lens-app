@@ -44,14 +44,14 @@ class AiTutorViewModel
 constructor(private val models: ModelManager, device: DeviceProfileProvider) : ViewModel() {
   private val mobile = MutableStateFlow(false)
   private val note = MutableStateFlow<String?>(null)
-  private val model: LlmModel? get() = LlmModels.ALL.firstOrNull { it.id == deviceModelId }
-  private var deviceModelId: String? = device.profile.value.chosenLlmId
+  private val profile = device.profile
+  private val model: LlmModel? get() = LlmModels.ALL.firstOrNull { it.id == profile.value.chosenLlmId }
 
   val ui: StateFlow<AiTutorUi> =
-    combine(models.statuses, mobile, note) { statuses, m, n -> build(statuses[model?.id], m, n) }
+    combine(models.statuses, mobile, note, profile) { statuses, m, n, _ -> build(statuses[model?.id], m, n) }
       .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), build(null, false, null))
 
-  init { viewModelScope.launch { models.refresh() } }
+  init { viewModelScope.launch { device.refresh(); models.refresh() } }
 
   private fun build(s: ModelStatus?, mobileData: Boolean, message: String?): AiTutorUi {
     val m = model ?: return AiTutorUi(supported = false, message = message)

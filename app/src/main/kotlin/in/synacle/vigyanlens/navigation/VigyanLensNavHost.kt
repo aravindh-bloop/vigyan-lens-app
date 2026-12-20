@@ -67,7 +67,7 @@ fun VigyanLensNavHost(
       ) {
         composable(Routes.HOME) {
           // Developer tools live in the Home settings sheet (top right), debug builds only.
-          val tutorAction = HomeToolAction("Offline AI tutor", "Get the tutor that works with no internet") { navController.navigate(Routes.AI_TUTOR) }
+          val tutorAction = HomeToolAction("Offline AI tutor", "Works with no internet") { navController.navigate(Routes.AI_TUTOR) }
           val tools = listOf(tutorAction) +
             if (BuildConfig.DEBUG)
               listOf(
