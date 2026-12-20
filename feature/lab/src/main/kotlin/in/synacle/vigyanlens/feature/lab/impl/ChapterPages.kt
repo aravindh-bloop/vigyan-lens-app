@@ -766,6 +766,10 @@ private fun WhyPage(title: String, s: JourneyUiState, j: JourneyController, onCl
     s.tutor.question?.let { q ->
       Bubble("You asked", q, VlColors.Paper)
       when {
+        s.tutor.fromLesson -> {
+          Bubble("From your lesson", "The AI is not available right now (the phone may be warm, or offline), so here is the part of your lesson that matches your question:", VlColors.Coral.copy(alpha = 0.15f))
+          Bubble("Your lesson says", s.tutor.answer, VlColors.Paper) { j.speak(s.tutor.answer) }
+        }
         s.tutor.failed -> Bubble("Your tutor", "I could not answer that just now. Try asking in a different way, or read the big idea above.", VlColors.Coral.copy(alpha = 0.15f))
         s.tutor.answer.isEmpty() -> Bubble("Your tutor", "Thinking…", VlColors.Grass.copy(alpha = 0.2f))
         else -> Bubble("Your AI tutor", s.tutor.answer, VlColors.Grass.copy(alpha = 0.2f), s.tutor.source) { j.speak(s.tutor.answer) }

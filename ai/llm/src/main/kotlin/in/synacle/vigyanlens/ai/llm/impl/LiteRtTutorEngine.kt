@@ -103,7 +103,7 @@ constructor(
   init {
     scope.launch {
       thermal.state.collect { s ->
-        if (s.status.atLeast(ThermalStatus.SEVERE) && isLoaded) {
+        if (s.status.atLeast(ThermalStatus.CRITICAL) && isLoaded) {
           Log.i(TAG, "thermal ${s.status}: unloading")
           cancel()
           unload()

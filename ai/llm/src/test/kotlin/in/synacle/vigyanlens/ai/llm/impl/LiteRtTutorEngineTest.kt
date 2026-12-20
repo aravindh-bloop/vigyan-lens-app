@@ -273,11 +273,11 @@ class LiteRtTutorEngineTest {
   }
 
   @Test
-  fun thermalSevereUnloadsEvenWhileHeld() = runTest {
+  fun thermalCriticalUnloadsEvenWhileHeld() = runTest {
     val r = Rig(this)
     r.engine.load(model)
     val h = r.engine.hold("lab")
-    r.thermal.set(ThermalStatus.SEVERE)
+    r.thermal.set(ThermalStatus.CRITICAL)
     advanceTimeBy(10)
     runCurrent()
     assertFalse(r.engine.isLoaded)
@@ -285,13 +285,13 @@ class LiteRtTutorEngineTest {
   }
 
   @Test
-  fun unloadsAtThermalSevere() = runTest {
+  fun unloadsAtThermalCritical() = runTest {
     val r = Rig(this)
     r.engine.load(model)
     r.thermal.set(ThermalStatus.MODERATE)
     runCurrent()
     assertTrue(r.engine.isLoaded)
-    r.thermal.set(ThermalStatus.SEVERE)
+    r.thermal.set(ThermalStatus.CRITICAL)
     advanceTimeBy(10)
     runCurrent()
     assertFalse(r.engine.isLoaded)

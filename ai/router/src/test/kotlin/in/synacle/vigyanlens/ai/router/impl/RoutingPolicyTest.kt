@@ -85,8 +85,14 @@ class RoutingPolicyTest {
   }
 
   @Test
+  fun aWarmPhoneAtQualityLowStillRunsTheShortTextTutorOnDevice() {
+    val d = route(textTasks[0], base.copy(quality = QualityTier.LOW))
+    assertEquals(DEVICE, d.target)
+  }
+
+  @Test
   fun unhealthyDeviceSkipsTheLocalLlm() {
-    for (s in listOf(base.copy(quality = QualityTier.LOW), base.copy(quality = QualityTier.CRITICAL), base.copy(batteryPct = 15, charging = false))) {
+    for (s in listOf(base.copy(quality = QualityTier.CRITICAL), base.copy(batteryPct = 15, charging = false))) {
       val d = route(textTasks[0], s)
       assertEquals(CLOUD, d.target)
       assertEquals(listOf(PREWRITTEN), d.fallbacks)

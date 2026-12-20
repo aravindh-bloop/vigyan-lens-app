@@ -120,7 +120,10 @@ data class WhyUi(val bigIdea: String, val directionLine: String?, val periodLine
 enum class RunPhase { IDLE, HANG, PULL, SWING }
 
 /** The AI tutor in the chapter: [answer] fills in as it streams; [source] says where it came from (the device works offline). */
-data class TutorUi(val question: String? = null, val answer: String = "", val streaming: Boolean = false, val source: AiSource? = null, val failed: Boolean = false)
+data class TutorUi(val question: String? = null, val answer: String = "", val streaming: Boolean = false, val source: AiSource? = null, val failed: Boolean = false,
+  /** No AI could answer, so [answer] is the best-matching passage of the lesson itself. */
+  val fromLesson: Boolean = false,
+)
 
 /** A live trial on the Measure stage. */
 data class TrialRunUi(
